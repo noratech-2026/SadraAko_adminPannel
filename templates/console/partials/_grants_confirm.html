@@ -1,0 +1,13 @@
+<div class="overlay" data-autoopen hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gc-title">
+      <div class="modal__head"><h2 id="gc-title">تأیید تغییر مجوزها</h2><button class="icon-btn" type="button" data-close aria-label="بستن">{% icon "close" %}</button></div>
+      <div class="modal__body"><div class="stack">{% if change.count %}<p>مجوزهای نقش <b>{{ r.name }}</b> برای {{ r.members|fa_num }} کارمند دارای این نقش تغییر می‌کند.</p><dl class="summary-list confirm-facts">
+        {% if change.added %}<div><dt>افزوده</dt><dd><ul class="change-list">{% for p, s in change.added|slice:":12" %}<li>{{ p.domain_label }} {{ p.label }}{% if p.scope_policy %} — <span class="scope-badge scope-{{ s }}">{{ s|scope_label }}</span>{% endif %}</li>{% endfor %}{% if change.added|length > 12 %}<li class="t-caption">و {{ change.added|length|add:"-12"|fa_num }} مورد دیگر</li>{% endif %}</ul></dd></div>{% endif %}
+        {% if change.removed %}<div><dt>حذف‌شده</dt><dd><ul class="change-list">{% for p in change.removed|slice:":12" %}<li>{{ p.label }}</li>{% endfor %}{% if change.removed|length > 12 %}<li class="t-caption">و {{ change.removed|length|add:"-12"|fa_num }} مورد دیگر</li>{% endif %}</ul></dd></div>{% endif %}
+        {% if change.scoped %}<div><dt>تغییر محدوده</dt><dd><ul class="change-list">{% for p, a, b in change.scoped|slice:":12" %}<li>{{ p.label }}: {{ a|scope_label }} ← {{ b|scope_label }}</li>{% endfor %}</ul></dd></div>{% endif %}
+        <div><dt>سطح ریسک</dt><dd>{% risk_badge change.risk %}</dd></div></dl>
+        {% if change.risk == "high" %}<div class="alert alert-warning">{% icon "alert" %}<div>این تغییر شامل مجوزهای حساس (مالی، کنترل دسترسی یا عملیات حساس) است و در لاگ تغییرات ثبت می‌شود.</div></div>{% endif %}
+        {% else %}<p class="t-muted">تغییری نسبت به مجوزهای فعلی نقش وجود ندارد.</p>{% endif %}</div></div>
+      <div class="modal__foot"><button class="btn btn-ghost" type="button" data-close>انصراف</button>{% if change.count %}<form method="post" action="/roles/{{ r.id }}/permissions" style="display:contents">{% csrf_token %}<input type="hidden" name="grants" value="{{ after_json }}"><button class="btn btn-primary">تأیید و اعمال</button></form>{% endif %}</div>
+    </div>
+  </div>

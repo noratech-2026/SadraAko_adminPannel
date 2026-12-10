@@ -1,0 +1,47 @@
+[project]
+name = "sadra-ako-admin"
+version = "0.1.0"
+description = "Sadra Ako staff back office: Django + HTMX backend-for-frontend over the core internal API (no business database)"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django==5.2.18",
+    "django-environ>=0.12,<0.13",
+    "django-htmx>=1.23,<2",
+    "django-redis>=6,<7",
+    "httpx>=0.28,<0.29",
+    "gunicorn>=23,<24",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-django>=4.11,<5",
+    "ruff>=0.12,<1",
+    "playwright==1.64.0",
+    "pillow>=12,<13",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["apps"]
+addopts = "--strict-markers -ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = ["node_modules", "static/dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Persian text legitimately contains "ambiguous" Unicode
+
+[tool.ruff.lint.per-file-ignores]
+"apps/console/icons.py" = ["E501"]  # generated SVG path data
+"**/tests/**" = ["S101", "S105", "S106"]
+"config/settings/test.py" = ["S105"]
+"scripts/dev_*.py" = ["S603", "S607"]  # local dev helpers that run docker compose

@@ -1,0 +1,7 @@
+{% extends "console/shell.html" %}
+{% block title %}قطعه‌ی جدید{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های انبار" %}
+<form class="card mt-4 inv-form" method="post" action="/inventory/parts/new" novalidate>{% csrf_token %}<div class="card__head"><h3>{% icon "plus" %} قطعه‌ی جدید</h3></div><div class="card__body stack">
+  <div class="alert alert-info">{% icon "info" %}<div>بعد از ثبت، در صفحه‌ی قطعه تصویر، دستگاه‌های سازگار، قیمت و موجودی هر انبار را اضافه می‌کنید. قطعه تا انتشار در فروشگاه دیده نمی‌شود.</div></div>
+  {% include "console/inventory/_part_fields.html" with new=True %}
+  <div class="row"><button class="btn btn-primary">{% icon "check" %}ثبت قطعه</button><a class="btn btn-ghost" href="/inventory/parts">انصراف</a></div></div></form>{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "console/shell.html" %}
+{% block title %}قیمت‌گذاری قطعات{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های انبار" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">قیمت‌گذاری قطعات</h2><p class="t-small t-muted">قیمت واحد = قیمت فهرست × (۱ − تخفیف سطح) × (۱ − تخفیف تعداد)، گرد به هزار تومان؛ مجموع تخفیف‌ها (همراه کد تخفیف) هرگز بیشتر از {{ data.cap|fa_num }}٪ قیمت فهرست نمی‌شود. هر سفارش درصدهای زمان خودش را نگه می‌دارد.</p></div></div>
+<div class="pricing-grid mt-4" data-pricing data-cap="{{ data.cap }}" data-sample="{{ data.sample_toman }}">
+  <section class="card" aria-labelledby="h-tiers"><div class="card__head"><h3 id="h-tiers">{% icon "users" %} سطوح قیمت مشتری</h3><span class="t-caption">سطح هر مشتری در پرونده‌ی مشتری تعیین می‌شود</span></div>
+    <form class="card__body stack" method="post">{% csrf_token %}<input type="hidden" name="action" value="tiers">
+      <div class="tier-cards">{% for t in data.tiers %}<div class="tier-card tier-card--{{ t.key }}"><div class="row row-between"><b>{{ t.label }}</b>{% for m in data.matrix %}{% if m.tier == t.key %}<span class="t-caption">{{ m.customers|fa_num }} مشتری</span>{% endif %}{% endfor %}</div><p class="t-caption">{{ t.description }}</p>
+        <label class="tier-card__input"><span class="sr-only">درصد تخفیف {{ t.label }}</span><input class="input input-ltr" name="tier_{{ t.key }}" inputmode="decimal" value="{{ t.percent }}" data-tier="{{ t.key }}"{% if not data.can.pricing or t.key == "retail" %} disabled{% endif %}><span>٪</span></label></div>{% endfor %}</div>
+      {% if data.can.pricing %}<div class="row"><button class="btn btn-primary btn-sm">{% icon "check" %}ذخیره‌ی سطوح</button></div>{% endif %}</form></section>
+  <section class="card" aria-labelledby="h-ladder"><div class="card__head"><h3 id="h-ladder">{% icon "layers" %} پله‌های تخفیف تعداد (کل فروشگاه)</h3>{% if data.own_ladders %}<span class="t-caption">{{ data.own_ladders|fa_num }} قطعه پله‌ی اختصاصی دارد</span>{% endif %}</div>
+    <form class="card__body stack" method="post">{% csrf_token %}<input type="hidden" name="action" value="ladder">
+      <div class="stack" data-spec-rows data-ladder-rows>{% for b in data.ladder %}{% include "console/inventory/_ladder_row.html" %}{% endfor %}</div>
+      {% if data.can.pricing %}<div class="row row-wrap"><button type="button" class="btn btn-ghost btn-sm" data-add-row="tpl-ladder-row">{% icon "plus" %}پله</button><button class="btn btn-primary btn-sm">{% icon "check" %}ذخیره‌ی پله‌ها</button></div>{% endif %}
+      <p class="t-caption">برای قطعه‌ای با پله‌ی اختصاصی (مثلاً تیپ مصرفی)، فقط پله‌های خودش استفاده می‌شود؛ از ویرایش قطعه تنظیم کنید.</p></form></section>
+</div>
+<section class="card mt-4" aria-labelledby="h-prev"><div class="card__head"><h3 id="h-prev">{% icon "grid" %} پیش‌نمایش تخفیف مؤثر</h3><span class="t-caption">برای قطعه‌ای با قیمت فهرست {{ data.sample_toman|toman }}</span></div>
+  <div class="table-wrap"><table class="data-table pricing-matrix"><caption class="sr-only">تخفیف مؤثر بر اساس سطح و تعداد</caption><thead><tr><th scope="col">سطح</th>{% for q in data.steps %}<th scope="col" class="num">{{ q|fa_num }}+ عدد</th>{% endfor %}</tr></thead>
+    <tbody>{% for m in data.matrix %}<tr><th scope="row">{{ m.label }}</th>{% for c in m.cells %}<td class="num"><b>{{ c.percent|floatformat:"-1"|fa_digits }}٪</b><div class="cell-sub">{{ c.unit|toman }}</div></td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+<template id="tpl-ladder-row">{% include "console/inventory/_ladder_row.html" with b=None %}</template>
+{% endblock %}

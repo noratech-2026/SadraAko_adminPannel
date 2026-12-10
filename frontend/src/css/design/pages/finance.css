@@ -1,0 +1,170 @@
+/* «مالی و حسابداری» (core proposal 009 D14–D15): KPI rows, action alerts, the invoice page (A4 document + side
+   panel), the editor (line grid + sticky totals), cheque board, aging tiles, settings rows, print layout. */
+.fin-kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.fin-kpis .kpi__value { font-size: 1.2rem; }
+.fin-action { align-items: center; }
+.fin-action .btn { flex: none; }
+.fin-total { display: grid; justify-items: end; gap: 2px; }
+.fin-total b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.fin-method { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fin-method .icon { width: 16px; height: 16px; color: var(--color-primary); }
+.fin-backend { display: grid; justify-items: end; gap: 4px; }
+.fin-errors p { margin: 0 0 var(--space-1); max-width: 46ch; }
+
+.kv { display: grid; gap: var(--space-2); margin: 0; font-size: var(--fs-small); }
+.kv > div { display: flex; justify-content: space-between; gap: var(--space-3); border-bottom: 1px dashed var(--color-border); padding-bottom: var(--space-2); }
+.kv > div:last-child { border-bottom: 0; }
+.kv dt { color: var(--color-text-muted); }
+.kv dd { margin: 0; text-align: left; overflow-wrap: anywhere; }
+
+.fin-sum { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.fin-sum span { color: var(--color-text-muted); }
+.fin-sum--total { border-top: 1px solid var(--color-border); padding-top: var(--space-3); font-size: var(--fs-body); }
+.fin-sum--total b { color: var(--color-primary-dark); font-size: 1.15rem; }
+
+/* invoice page */
+.fin-invoice { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-4); align-items: start; }
+.fin-invoice__side { position: sticky; top: calc(var(--header-height) + var(--space-4)); }
+.inv-list__row.is-muted { opacity: 0.6; }
+
+/* the official document (A4) */
+.tax-doc { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); display: grid; gap: var(--space-4); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+.tax-doc.is-draft::after { content: "پیش‌نویس"; position: absolute; inset: 40% 0 auto; text-align: center; font-size: 4.5rem; font-weight: var(--fw-black); color: rgba(0, 71, 173, 0.07); transform: rotate(-12deg); pointer-events: none; }
+.tax-doc__head { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--space-4); align-items: start; border-bottom: 2px solid var(--color-ink); padding-bottom: var(--space-3); }
+.tax-doc__brand { display: grid; gap: 2px; }
+.tax-doc__title { font-size: var(--fs-h4); text-align: center; margin: 0; }
+.tax-doc__meta { display: grid; gap: 4px; margin: 0; font-size: var(--fs-small); justify-self: end; }
+.tax-doc__meta div { display: flex; gap: var(--space-2); justify-content: flex-end; }
+.tax-doc__meta dt { color: var(--color-text-muted); }
+.tax-doc__meta dd { margin: 0; font-weight: var(--fw-semibold); }
+.tax-doc__party { border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.tax-doc__party h3 { margin: 0; padding: var(--space-2) var(--space-3); background: var(--color-surface-alt); font-size: var(--fs-small); border-bottom: 1px solid var(--color-border); }
+.tax-doc__party dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); margin: 0; padding: var(--space-3); font-size: var(--fs-small); }
+.tax-doc__party dl .wide { grid-column: 1 / -1; }
+.tax-doc__party dt { color: var(--color-text-muted); font-size: var(--fs-caption); }
+.tax-doc__party dd { margin: 0; overflow-wrap: anywhere; }
+.tax-doc__table-wrap { overflow-x: auto; }
+.tax-doc__table { width: 100%; border-collapse: collapse; font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+.tax-doc__table th, .tax-doc__table td { border: 1px solid var(--color-border-strong); padding: 6px 8px; text-align: center; vertical-align: middle; }
+.tax-doc__table thead th { background: var(--color-surface-alt); font-weight: var(--fw-semibold); }
+.tax-doc__table td.num { text-align: left; white-space: nowrap; }
+.tax-doc__table .tax-doc__desc { text-align: right; min-width: 160px; }
+.tax-doc__table tfoot th, .tax-doc__table tfoot td { background: var(--color-surface-alt); font-weight: var(--fw-bold); }
+.tax-doc__rate { display: block; color: var(--color-text-subtle); font-size: var(--fs-micro); }
+.tax-doc__foot { display: grid; gap: var(--space-2); }
+.tax-doc__words { margin: 0; }
+.tax-doc__words span { color: var(--color-text-muted); }
+.tax-doc__signs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-top: var(--space-4); }
+.tax-doc__signs div { border-top: 1px dashed var(--color-border-strong); padding-top: var(--space-2); min-height: 72px; text-align: center; font-size: var(--fs-caption); color: var(--color-text-muted); }
+
+/* editor */
+.fin-editor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-4); align-items: start; }
+.fin-editor__sum { position: sticky; top: calc(var(--header-height) + var(--space-4)); }
+.fin-line { display: grid; grid-template-columns: 130px minmax(180px, 1fr) 64px 140px 110px 150px 110px 36px; gap: var(--space-2); align-items: center; }
+.fin-line--head { font-size: var(--fs-caption); color: var(--color-text-muted); }
+.fin-line__total { text-align: left; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.lookup { position: relative; }
+.lookup__list { position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: var(--z-drawer); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-md); list-style: none; margin: 0; padding: 4px; max-height: 260px; overflow: auto; }
+.lookup__list [role="option"] { padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--fs-small); }
+.lookup__list [role="option"]:hover, .lookup__list [role="option"]:focus { background: var(--color-primary-soft); outline: none; }
+
+/* cheques, aging, settings, exports */
+.fin-board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: var(--space-3); overflow-x: auto; align-items: start; }
+.fin-cheque { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); display: grid; gap: var(--space-1); background: var(--color-surface); }
+.fin-cheque p { margin: 0; }
+.fin-cheque.is-due { border-color: var(--color-warning-accent); box-shadow: inset 3px 0 0 var(--color-warning-accent); }
+.fin-aging { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.fin-aging__cell { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); display: grid; gap: 2px; }
+.fin-aging__cell:last-child b { color: var(--color-danger); }
+.fin-export { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: var(--space-3); align-items: end; }
+.fin-upload { display: grid; gap: var(--space-3); max-width: 640px; }
+.fin-cat { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); }
+.fin-cat summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.fin-assign { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 220px) auto; gap: var(--space-2); align-items: center; padding-block: 4px; font-size: var(--fs-small); }
+
+@media (max-width: 1100px) {
+  .fin-invoice, .fin-editor { grid-template-columns: 1fr; }
+  .fin-invoice__side, .fin-editor__sum { position: static; }
+  .fin-export { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .tax-doc { padding: var(--space-4); }
+  .tax-doc__head { grid-template-columns: 1fr; }
+  .tax-doc__title { text-align: right; }
+  .tax-doc__meta { justify-self: stretch; }
+  .tax-doc__meta div { justify-content: space-between; }
+  .tax-doc__party dl { grid-template-columns: 1fr 1fr; }
+  .fin-line { grid-template-columns: 1fr 1fr; }
+  .fin-line .fin-line__desc { grid-column: 1 / -1; order: -1; }
+  .fin-line--head { display: none; }
+  .fin-aging { grid-template-columns: 1fr 1fr; }
+  .fin-export, .fin-assign { grid-template-columns: 1fr; }
+  .fin-board { grid-template-columns: repeat(5, minmax(240px, 82vw)); }
+}
+
+/* print: the document alone on A4 */
+.tax-print { background: var(--color-bg); padding: var(--space-6); }
+.tax-print__bar { display: flex; gap: var(--space-2); justify-content: center; margin-bottom: var(--space-4); }
+.tax-print .tax-doc { max-width: 210mm; margin-inline: auto; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  .no-print, .subnav, .inv-head, .fin-invoice__side, .alert { display: none !important; }
+  .tax-print { padding: 0; background: #fff; }
+  .fin-invoice { display: block; }
+  .tax-doc { border: 0; box-shadow: none; padding: 0; max-width: none; }
+  .tax-doc__table th, .tax-doc__table td { border-color: #555; }
+}
+
+/* 2026-10-19 UI review: compact table, readable meta, stacked lines on phones */
+.tax-doc__meta { grid-template-columns: auto auto; column-gap: var(--space-3); }
+.tax-doc__meta div { display: contents; }
+.tax-doc__meta dt { white-space: nowrap; }
+.tax-doc__table { font-size: 0.74rem; }
+.tax-doc__table th, .tax-doc__table td { padding: 5px 6px; }
+.tax-doc__table td.num, .tax-doc__table td:nth-child(4) { white-space: nowrap; }
+.tax-doc__table .tax-doc__desc { min-width: 120px; }
+@media (max-width: 640px) {
+  .tax-doc__table, .tax-doc__table tbody, .tax-doc__table tfoot, .tax-doc__table tr, .tax-doc__table td, .tax-doc__table th { display: block; width: 100%; }
+  .tax-doc__table thead { display: none; }
+  .tax-doc__table tr { border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); margin-bottom: var(--space-2); overflow: hidden; }
+  .tax-doc__table td, .tax-doc__table th { border: 0; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; gap: var(--space-3); text-align: left; }
+  .tax-doc__table td:last-child { border-bottom: 0; }
+  .tax-doc__table td::before { content: attr(data-label); color: var(--color-text-muted); text-align: right; }
+  .tax-doc__table .tax-doc__desc { min-width: 0; font-weight: var(--fw-semibold); }
+  .tax-doc__table td.num { white-space: normal; }
+  .tax-doc__rate { display: inline; margin-inline-start: 4px; }
+  .tax-doc__table-wrap { overflow: visible; }
+}
+@media print {
+  .tax-doc__table, .tax-doc__table tbody, .tax-doc__table tfoot { display: table-row-group; }
+  .tax-doc__table { display: table; }
+  .tax-doc__table thead { display: table-header-group; }
+  .tax-doc__table tr { display: table-row; }
+  .tax-doc__table td, .tax-doc__table th { display: table-cell; }
+  .tax-doc__table td::before { content: none; }
+}
+
+/* invoice page: status cards above the document below 1500px; editor lines on two rows */
+@media (max-width: 1500px) {
+  .fin-invoice { grid-template-columns: 1fr; }
+  .fin-invoice__side { position: static; order: -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4); align-items: start; }
+  .fin-invoice__side.stack > * + * { margin-top: 0; }
+}
+.fin-line { grid-template-columns: 130px minmax(0, 1fr) 100px 150px; padding-bottom: var(--space-3); border-bottom: 1px dashed var(--color-border); }
+.fin-line--head { display: none; }
+.fin-line .fin-line__total { justify-self: end; }
+.fin-line [data-remove-row] { justify-self: end; }
+.fin-soon { font-size: var(--fs-small); }
+@media (max-width: 640px) {
+  .fin-line { grid-template-columns: 1fr 1fr; }
+  .fin-line .fin-line__desc { grid-column: 1 / -1; order: -1; }
+}
+.fin-invoice > *, .fin-editor > * { min-width: 0; }
+@media (max-width: 1500px) { .fin-invoice__side { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); } }
+@media (max-width: 640px) {
+  .tax-doc { max-width: 100%; }
+  .tax-doc__meta { grid-template-columns: auto minmax(0, 1fr); }
+  .tax-doc__meta dd, .tax-doc__party dd, .tax-doc__table td { min-width: 0; overflow-wrap: anywhere; }
+  .tax-doc .t-code { white-space: normal; word-break: break-all; }
+  .tax-doc__party dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

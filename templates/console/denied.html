@@ -1,0 +1,9 @@
+{% extends "console/shell.html" %}
+{% block title %}دسترسی محدود{% endblock %}
+{% block content %}<div class="denied" role="alert"><svg class="state__art" viewBox="0 0 120 90" aria-hidden="true"><rect x="38" y="38" width="44" height="36" rx="7" fill="#fbeced" stroke="#b83a40" stroke-width="2.5"/><path d="M47 38v-8a13 13 0 0 1 26 0v8" stroke="#b83a40" stroke-width="3" fill="none"/><circle cx="60" cy="55" r="4" fill="#b83a40"/></svg>
+    <span class="badge badge-danger">۴۰۳ — دسترسی غیرمجاز</span>
+    <h2 class="t-h2">{% if label %}به بخش «{{ label }}» دسترسی ندارید{% elif error %}این عملیات برای شما مجاز نیست{% else %}این بخش وجود ندارد یا در دسترس شما نیست{% endif %}</h2>
+    <p class="t-muted">{% if error and error.status == 403 %}{{ error.message }}{% else %}نقش‌های فعلی شما مجوز لازم برای این بخش را ندارند. این محدودیت در سرور اعمال می‌شود؛ درخواست مستقیم به API هم رد می‌شود.{% endif %}</p>
+    <dl class="denied__facts"><div><dt>کاربر</dt><dd>{{ staff.full_name }}</dd></div><div><dt>نقش فعلی</dt><dd>{% for r in staff.roles %}{{ r.name }}{% if not forloop.last %}، {% endif %}{% empty %}بدون نقش{% endfor %}</dd></div>{% if label %}<div><dt>بخش درخواستی</dt><dd>{{ label }}</dd></div>{% endif %}</dl>
+    <div class="row row-wrap" style="justify-content:center"><a class="btn btn-primary" href="/dashboard">{% icon "arrowRight" %}بازگشت به داشبورد</a>
+      <a class="btn btn-ghost" href="/profile">{% icon "key" %}دسترسی‌های من</a></div></div>{% endblock %}

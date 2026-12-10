@@ -1,0 +1,28 @@
+{% extends "console/shell.html" %}
+{% block title %}{{ a.code }}{% endblock %}
+{% block content %}{% include "console/partials/_showroom_tabs.html" %}
+<section class="card card-pad profile-head mt-4"><div class="row row-wrap row-between"><div><div class="row row-wrap" style="--row-gap:8px"><h2 class="t-h3">{{ a.customer.full_name }}</h2>{% include "console/partials/_appt_status.html" %}</div>
+  <p class="t-caption"><bdi class="ltr">{{ a.code }}</bdi> · {{ a.starts_at|weekday }} {{ a.starts_at|jdate }}، {{ a.starts_at|hm }} تا {{ a.ends_at|hm }} · کارشناس {{ a.rep.full_name }}{% if a.reschedules %} · {{ a.reschedules|fa_num }} بار جابه‌جا شده{% endif %}</p></div>
+  <a class="btn btn-secondary btn-sm" href="tel:{{ a.customer.phone|phone }}" hx-boost="false">{% icon "phone" %}تماس <bdi class="ltr">{{ a.customer.phone|phone }}</bdi></a></div></section>
+<div class="device-grid mt-4">
+  <section class="card"><div class="card__head"><h3>{% icon "device" %} بازدید</h3></div><div class="card__body stack"><dl class="summary-list">
+    <div><dt>دستگاه</dt><dd><bdi class="ltr">{{ a.device.model }}</bdi> — {{ a.device.title }} (<bdi class="ltr">{{ a.device.sku }}</bdi>)</dd></div>
+    <div><dt>نوع مشتری</dt><dd>{{ a.customer.persona }}</dd></div>
+    <div><dt>بازدیدهای دیگر این مشتری</dt><dd>{{ a.other_visits|fa_num }}</dd></div>
+    <div><dt>پیام مشتری</dt><dd>{{ a.customer_note|default:"—" }}</dd></div>
+    {% if a.cancel_reason %}<div><dt>دلیل لغو</dt><dd>{{ a.cancel_reason }}</dd></div>{% endif %}</dl>
+    {% if a.can.this and a.status != "cancelled" %}{% if a.past_start %}<form method="post" action="/showroom/appointments/{{ a.id }}" class="stack visit-form" id="visit">{% csrf_token %}<input type="hidden" name="action" value="visit">
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="field__label">نتیجه‌ی بازدید</legend><div class="row row-wrap"><label class="check"><input type="radio" name="status" value="attended" {% if a.status != "no_show" %}checked{% endif %}><span>حاضر شد</span></label><label class="check"><input type="radio" name="status" value="no_show" {% if a.status == "no_show" %}checked{% endif %}><span>نیامد</span></label></div></fieldset>
+      <div class="field" data-when="status" data-values="attended"><label class="field__label" for="vo">نتیجه</label><select id="vo" name="outcome" class="select">{% for k, label in outcomes %}<option value="{{ k }}" {% if a.outcome == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label class="field__label" for="vn">یادداشت داخلی</label><textarea id="vn" name="staff_note" class="textarea" rows="3">{{ a.staff_note }}</textarea></div>
+      <div class="row"><button class="btn btn-primary btn-sm">{% icon "check" %}ثبت نتیجه</button></div></form>
+    {% else %}<p class="t-caption">نتیجه‌ی بازدید بعد از شروع وقت ثبت می‌شود.</p>
+      <form method="post" action="/showroom/appointments/{{ a.id }}" class="stack">{% csrf_token %}<input type="hidden" name="action" value="note"><div class="field"><label class="field__label" for="sn">یادداشت داخلی (آماده‌سازی دمو)</label><textarea id="sn" name="staff_note" class="textarea" rows="3">{{ a.staff_note }}</textarea></div><div class="row"><button class="btn btn-secondary btn-sm">ذخیره‌ی یادداشت</button></div></form>{% endif %}{% elif a.staff_note %}<p class="t-small">یادداشت: {{ a.staff_note }}</p>{% endif %}
+  </div></section>
+  <section class="card"><div class="card__head"><h3>{% icon "calendar" %} تغییر وقت</h3></div><div class="card__body stack">
+    {% if a.can.this and a.status == "confirmed" %}{% if a.free_slots %}<form method="post" action="/showroom/appointments/{{ a.id }}" class="stack">{% csrf_token %}<input type="hidden" name="action" value="move"><div class="field"><label class="field__label" for="ms">زمان جدید (۱۰ روز آینده)</label><select id="ms" name="slot_id" class="select">{% for s in a.free_slots %}<option value="{{ s.id }}">{{ s.starts_at|weekday }} {{ s.starts_at|jdate }} — {{ s.starts_at|hm }} ({{ s.rep }})</option>{% endfor %}</select></div><div class="row"><button class="btn btn-secondary btn-sm">{% icon "refresh" %}جابه‌جایی</button></div></form>{% else %}<p class="t-caption">زمان آزاد دیگری در ۱۰ روز آینده نیست.</p>{% endif %}
+      <form method="post" action="/showroom/appointments/{{ a.id }}" class="stack" data-confirm data-confirm-title="لغو وقت" data-confirm-intro="وقت مشتری لغو می‌شود؛ لطفاً قبل از لغو با او تماس بگیرید." data-confirm-danger data-confirm-ok="لغو وقت">{% csrf_token %}<input type="hidden" name="action" value="cancel"><template data-confirm-rows><div><dt>مشتری</dt><dd>{{ a.customer.full_name }}</dd></div></template><div class="field"><label class="field__label" for="cr">دلیل لغو</label><input id="cr" name="reason" class="input" required placeholder="درخواست مشتری، تعطیلی شوروم…"></div><div class="row"><button class="btn btn-ghost btn-sm">{% icon "close" %}لغو وقت</button></div></form>
+    {% elif not a.can.this %}<p class="t-caption">{% icon "lock" %} فقط کارشناس همین وقت یا مدیر فروش می‌تواند آن را تغییر دهد.</p>{% else %}<p class="t-caption">این وقت دیگر قابل تغییر نیست.</p>{% endif %}
+  </div></section></div>
+<section class="card mt-4" id="messages" hx-get="/messages/for?ref={{ a.code|urlencode }}&amp;label=وقت&amp;mt=1" hx-trigger="load" hx-swap="outerHTML" aria-live="polite"><div class="card__body"><p class="t-caption">در حال بارگذاری پیام‌ها…</p></div></section>
+<section class="card mt-4"><div class="card__head"><h3>{% icon "history" %} تاریخچه</h3></div><div class="card__body">{% include "console/partials/_audit_list.html" with events=a.history empty="تغییری ثبت نشده است" %}</div></section>{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "console/shell.html" %}
+{% load orders_admin %}
+{% block title %}سفارش‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های سفارش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">سفارش‌های فروشگاه قطعات</h2><p class="t-small t-muted">پرداخت فقط پس از تأیید بانک ثبت می‌شود؛ موجودی هر سفارش از ثبت تا ارسال رزرو است و با ارسال از انبار کسر می‌شود.{% if not data.can.money %} مبالغ برای نقش شما نمایش داده نمی‌شود.{% endif %}</p></div>
+  <a class="btn btn-secondary btn-sm" href="/orders/list?status=open">{% icon "list" %}سفارش‌های باز</a></div>
+<div class="sr-kpis order-kpis mt-4">{% for q in queues %}<a class="kpi kpi--link" href="/orders/list?queue={{ q.key }}"><span class="kpi__label">{% if q.key == "to_prepare" %}{% icon "box" %}{% elif q.key == "waiting_supply" %}{% icon "printer" %}{% elif q.key == "awaiting_balance" or q.key == "pending_payment" %}{% icon "wallet" %}{% elif q.key == "shipped" %}{% icon "truck" %}{% else %}{% icon "clock" %}{% endif %}{{ q.label }}</span><span class="kpi__value{% if q.key == 'to_prepare' and q.count %} t-warning{% endif %}">{{ q.count|fa_num }}</span></a>{% endfor %}</div>
+{% if data.money %}<div class="sr-kpis order-kpis mt-3"><div class="kpi"><span class="kpi__label">{% icon "wallet" %}فروش ۳۰ روز</span><span class="kpi__value">{{ data.money.revenue_30|toman }}</span><span class="t-caption">{{ data.money.orders_30|fa_num }} سفارش پرداخت‌شده</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "cart" %}میانگین سفارش</span><span class="kpi__value">{{ data.money.average_30|toman }}</span></div>
+  <a class="kpi kpi--link" href="/orders/payments"><span class="kpi__label">{% icon "refresh" %}بازپرداخت در انتظار</span><span class="kpi__value{% if data.money.refunds_pending %} t-danger{% endif %}">{{ data.money.refunds_pending|fa_num }}</span><span class="t-caption">{{ data.money.refunds_pending_toman|toman }}</span></a>
+  <div class="kpi"><span class="kpi__label">{% icon "truck" %}ارسال امروز</span><span class="kpi__value">{{ data.shipped_today|fa_num }}</span></div>
+  {% if data.abandoned is not None %}<a class="kpi kpi--link" href="/orders/carts"><span class="kpi__label">{% icon "cart" %}سبد رهاشده</span><span class="kpi__value">{{ data.abandoned|fa_num }}</span></a>{% endif %}</div>{% endif %}
+<div class="repair-overview mt-4">
+  <section class="card" aria-labelledby="h-q"><div class="card__head"><h3 id="h-q">{% icon "box" %} منتظر آماده‌سازی</h3><a class="t-small" href="/orders/list?queue=to_prepare">همه</a></div>
+    {% if data.queue %}<ul class="inv-list">{% for o in data.queue %}{% include "console/orders/_row.html" %}{% endfor %}</ul>{% else %}<div class="card__body">{% include "components/state.html" with title="صف آماده‌سازی خالی است" text="سفارش پرداخت‌شده‌ی تازه این‌جا می‌آید." compact=True %}</div>{% endif %}</section>
+  <div class="stack">
+    <section class="card" aria-labelledby="h-w"><div class="card__head"><h3 id="h-w">{% icon "printer" %} منتظر ساخت یا رسیدن کالا</h3></div>
+      {% if data.waiting %}<ul class="inv-list">{% for o in data.waiting %}{% include "console/orders/_row.html" %}{% endfor %}</ul>{% else %}<div class="card__body"><p class="t-caption">سفارش پیش‌سفارش یا پرینتی در انتظار نیست.</p></div>{% endif %}</section>
+    <section class="card" aria-labelledby="h-r"><div class="card__head"><h3 id="h-r">{% icon "refresh" %} مرجوعی‌های باز</h3><a class="t-small" href="/orders/returns">همه</a></div>
+      {% if data.returns %}<ul class="inv-list">{% for r in data.returns %}<li class="inv-list__row"><a class="grow repair-row" href="/orders/{{ r.order.id }}"><b><bdi class="ltr">{{ r.code }}</bdi> — {{ r.reason_label }}</b><span class="t-caption">{{ r.order.customer }} · <bdi class="ltr">{{ r.order.code }}</bdi></span></a><span class="badge badge-dot {{ r.status|return_tone }}">{{ r.status_label }}</span></li>{% endfor %}</ul>{% else %}<div class="card__body"><p class="t-caption">مرجوعی بازی نیست.</p></div>{% endif %}</section>
+  </div></div>{% endblock %}

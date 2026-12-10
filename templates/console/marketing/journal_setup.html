@@ -1,0 +1,25 @@
+{% extends "console/shell.html" %}
+{% block title %}دسته‌ها و نویسندگان{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های محتوا و کمپین" %}
+<section class="mt-4" id="categories" aria-labelledby="cat-h">
+  <div class="inv-head"><div><h2 id="cat-h" class="t-h3">دسته‌ها</h2><p class="t-small t-muted">هر دسته صفحه‌ی خودش را دارد (<bdi class="ltr">/blog/category/…</bdi>) با معرفی و عنوان و توضیح سئو. دسته‌ی غیرفعال در سایت دیده نمی‌شود.</p></div>
+    {% if data.can.publish %}<button type="button" class="btn btn-secondary btn-sm" data-open-drawer="cat-new">{% icon "plus" %}دسته‌ی تازه</button>{% endif %}</div>
+  <div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">دسته‌های مجله</caption><thead><tr><th scope="col">دسته</th><th scope="col">نشانی</th><th scope="col" class="num">مطلب منتشرشده</th><th scope="col">وضعیت</th><th scope="col"><span class="sr-only">ویرایش</span></th></tr></thead><tbody>
+    {% for c in data.categories %}<tr><td><b>{{ c.name }}</b>{% if c.intro %}<div class="cell-sub">{{ c.intro|truncatechars:90 }}</div>{% endif %}</td><td><a href="{{ public_site_url }}/blog/category/{{ c.slug }}" target="_blank" rel="noopener" hx-boost="false"><bdi class="ltr">{{ c.slug }}</bdi></a></td><td class="num">{{ c.posts|fa_num }}</td>
+      <td>{% if c.is_active %}<span class="badge badge-success">فعال</span>{% else %}<span class="badge badge-outline">غیرفعال</span>{% endif %}</td>
+      <td>{% if data.can.publish %}<button type="button" class="btn btn-ghost btn-sm" data-open-drawer="cat-{{ c.id }}">{% icon "edit" %}ویرایش</button>
+        <template id="cat-{{ c.id }}">{% include "console/marketing/_category_drawer.html" %}</template>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% if data.can.publish %}<template id="cat-new">{% include "console/marketing/_category_drawer.html" with c=None %}</template>{% endif %}
+</section>
+<section class="mt-6" id="authors" aria-labelledby="au-h">
+  <div class="inv-head"><div><h2 id="au-h" class="t-h3">نویسندگان</h2><p class="t-small t-muted">کارشناس‌های خودمان یا مهمان (پزشک، مهندس سازنده). صفحه‌ی نویسنده با عکس و معرفی کوتاه، اعتماد خواننده و گوگل را بیشتر می‌کند.</p></div>
+    {% if data.can.publish %}<button type="button" class="btn btn-secondary btn-sm" data-open-drawer="au-new">{% icon "plus" %}نویسنده‌ی تازه</button>{% endif %}</div>
+  {% if data.authors %}<ul class="jr-authors mt-4">{% for a in data.authors %}<li class="card card-pad-sm jr-author{% if not a.is_active %} is-off{% endif %}">
+    {% if a.photo %}<img class="avatar avatar-lg" src="{{ public_site_url }}{{ a.photo }}" alt="">{% else %}<span class="avatar avatar-lg avatar-brand">{{ a.name|initials }}</span>{% endif %}
+    <div class="grow"><b>{{ a.name }}</b>{% if not a.is_active %} <span class="badge badge-outline">غیرفعال</span>{% endif %}<div class="t-caption">{{ a.title|default:"—" }}</div></div>
+    {% if data.can.publish %}<button type="button" class="btn btn-ghost btn-sm" data-open-drawer="au-{{ a.id }}">{% icon "edit" %}<span class="sr-only">ویرایش {{ a.name }}</span></button>
+    <template id="au-{{ a.id }}">{% include "console/marketing/_author_drawer.html" %}</template>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="t-muted mt-4">هنوز نویسنده‌ای نیست؛ برای نوشتن مطلب دست‌کم یک نویسنده لازم است.</p>{% endif %}
+  {% if data.can.publish %}<template id="au-new">{% include "console/marketing/_author_drawer.html" with a=None %}</template>{% endif %}
+</section>
+{% endblock %}

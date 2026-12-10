@@ -1,0 +1,8 @@
+{% load repairs_admin %}<li class="kanban-card repair-card{% if t.sla == 'breached' %} is-sla{% endif %}"><a class="repair-card__link" href="/repairs/{{ t.id }}" aria-label="{{ t.code }} — {{ t.model.name }} — {{ t.problem_label }}">
+  <div class="row row-between"><span class="kanban-card__code">{{ t.code }}</span><span class="priority priority-{{ t.priority }}">{{ t.priority_label }}{% if t.express %} · فوری{% endif %}</span></div>
+  <div class="kanban-card__title"><bdi class="ltr">{{ t.model.name }}</bdi> — {{ t.problem_label }}</div>
+  <div class="kanban-card__meta">{% icon "user" %}{{ t.customer.full_name }}{% if t.coverage != "none" %} <span class="badge badge-success">{{ t.coverage_label }}</span>{% endif %}{% if t.customer_waiting %} <span class="badge badge-warning">{% icon "message" %}پیام مشتری</span>{% endif %}</div>
+  <div class="kanban-card__foot"><span class="t-caption">{% if t.technician %}{% icon "wrench" %} {{ t.technician.full_name }}{% else %}<span class="t-warning">بدون کارشناس</span>{% endif %}</span>
+    <span class="t-caption">{% if t.sla == "breached" %}<span class="t-danger">عبور از SLA</span>{% elif t.sla == "paused" %}{% icon "clock" %} متوقف{% elif t.sla_due_at %}{{ t.sla_due_at|relative }}{% endif %}</span></div>
+  {% if t.quote_total is not None %}<span class="t-caption">پیش‌فاکتور: {{ t.quote_total|toman }}{% if t.quote_status == "sent" %} · منتظر مشتری{% elif t.quote_status == "draft" %} · پیش‌نویس{% endif %}</span>{% endif %}
+</a></li>

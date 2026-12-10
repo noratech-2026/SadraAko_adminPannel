@@ -1,0 +1,1 @@
+<div class="tabs" role="tablist">{% for t in tabs %}<button class="tab" role="tab" hx-get="?tab={{ t.key }}" hx-target="body" hx-push-url="true" aria-selected="{% if t.key == tab %}true{% endif %}">{% icon t.icon %}{{ t.label }}{% if t.count is not None %}<span class="tab__count">{{ t.count }}</span>{% endif %}</button>{% endfor %}</div>

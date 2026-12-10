@@ -1,0 +1,31 @@
+{% extends "console/shell.html" %}
+{% block title %}{{ data.customer.name }} — باشگاه{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های باشگاه" %}
+{% with s=data.standing %}<div class="inv-head mt-4"><div><h2 class="t-h3">{{ data.customer.name }} {% if s.tier %}<span class="tier-chip tier-chip--{{ s.tier.color }}">{% icon "star" %}{{ s.tier.name }}</span>{% endif %}</h2>
+  <p class="t-small t-muted"><bdi class="ltr">{{ data.customer.phone|phone }}</bdi> · کد دعوت <span class="t-code"><bdi class="ltr">{{ data.code }}</bdi></span>{% if data.referred_by %} · معرف: {{ data.referred_by }}{% endif %} · عضو از {{ data.joined_at|jdate }}{% if data.birth_date %} · تولد {{ data.birth_date|jdate }}{% endif %}</p></div>
+  <div class="row row-wrap"><a class="btn btn-ghost btn-sm" href="/customers/{{ data.customer.id }}">{% icon "user" %}پرونده‌ی مشتری</a>{% if data.can.adjust %}<button type="button" class="btn btn-primary btn-sm" data-open-drawer="drawer-adjust">{% icon "edit" %}اصلاح امتیاز</button>{% endif %}</div></div>
+<div class="sr-kpis club-kpis mt-4">
+  <div class="kpi"><span class="kpi__label">{% icon "wallet" %}قابل استفاده</span><span class="kpi__value">{{ s.balance|fa_num }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "clock" %}در انتظار مهلت مرجوعی</span><span class="kpi__value">{{ s.pending|fa_num }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "trend" %}امتیاز ۱۲ ماه</span><span class="kpi__value">{{ s.points|fa_num }}</span>{% if s.next_tier %}<span class="t-caption">{{ s.to_next|fa_num }} تا {{ s.next_tier.name }}</span>{% endif %}</div>
+  <div class="kpi"><span class="kpi__label">{% icon "sms" %}پیامک تبلیغاتی</span><span class="kpi__value kpi__value--text">{% if data.marketing_sms %}موافق{% else %}مخالف{% endif %}</span></div>
+</div>{% endwith %}
+<div class="grid grid-2 mt-4" style="align-items:start">
+  <section class="card"><div class="card__head"><h2>تاریخچه‌ی امتیاز</h2></div><div class="card__body">{% if data.history %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">تاریخ</th><th scope="col">شرح</th><th scope="col" class="num">امتیاز</th></tr></thead><tbody>
+    {% for e in data.history %}<tr><td>{{ e.created_at|jdate }}</td><td><b>{{ e.kind_label }}</b>{% if e.order %} — <a href="/orders/list?q={{ e.order }}"><bdi class="ltr">{{ e.order }}</bdi></a>{% elif e.ticket %} — <bdi class="ltr">{{ e.ticket }}</bdi>{% elif e.reward %} — {{ e.reward }}{% endif %}{% if e.note %}<div class="cell-sub">{{ e.note }}{% if e.by %} — {{ e.by }}{% endif %}</div>{% endif %}</td><td class="num"><b class="{% if e.points > 0 %}t-success{% else %}t-danger{% endif %}"><bdi>{% if e.points > 0 %}+{% endif %}{{ e.points|fa_num }}</bdi></b></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="t-small t-muted">هنوز امتیازی ندارد.</p>{% endif %}</div></section>
+  <div class="stack">
+    <section class="card"><div class="card__head"><h2>جایزه‌ها و کدها</h2></div><div class="card__body">{% if data.redemptions %}<ul class="plain-list">{% for r in data.redemptions %}<li class="row row-between row-wrap"><span>{{ r.reward }}<span class="cell-sub"><bdi class="ltr">{{ r.code }}</bdi> · {{ r.points|fa_num }} امتیاز · {{ r.created_at|jdate }}</span></span><span class="badge">{{ r.state }}</span></li>{% endfor %}</ul>{% else %}<p class="t-small t-muted">—</p>{% endif %}</div></section>
+    <section class="card"><div class="card__head"><h2>دعوت‌ها</h2></div><div class="card__body">{% if data.referrals %}<ul class="plain-list">{% for f in data.referrals %}<li class="row row-between"><span>{{ f.name }}</span><span class="badge">{{ f.state }}</span></li>{% endfor %}</ul>{% else %}<p class="t-small t-muted">—</p>{% endif %}</div></section>
+    <section class="card"><div class="card__head"><h2>علاقه‌مندی‌ها</h2></div><div class="card__body">{% if data.likes.parts or data.likes.models %}<ul class="plain-list">{% for f in data.likes.parts %}<li class="row row-between"><span>{{ f.name }} <span class="cell-sub"><bdi class="ltr">{{ f.sku }}</bdi></span></span>{% if f.waiting %}<span class="badge badge-warning">منتظر موجودی</span>{% endif %}</li>{% endfor %}{% for f in data.likes.models %}<li><bdi class="ltr">{{ f.name }}</bdi> <span class="cell-sub">دستگاه</span></li>{% endfor %}</ul>{% else %}<p class="t-small t-muted">—</p>{% endif %}</div></section>
+  </div>
+</div>
+{% if data.can.adjust %}<template id="drawer-adjust"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-adj">
+  <div class="drawer__head"><h2 id="dr-adj" class="t-h4">{% icon "edit" %} اصلاح امتیاز {{ data.customer.name }}</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/club/members/{{ data.customer.id }}">{% csrf_token %}
+    <fieldset class="fieldset-plain"><legend class="field__label">نوع</legend><div class="row"><label class="check"><input type="radio" name="direction" value="plus" checked>افزودن</label><label class="check"><input type="radio" name="direction" value="minus">کسر</label></div></fieldset>
+    <div class="field"><label class="field__label" for="adj-p">امتیاز<span class="req">*</span></label><input id="adj-p" name="points" class="input input-ltr" inputmode="numeric" required></div>
+    <div class="field"><label class="field__label" for="adj-n">دلیل (به مشتری هم نمایش داده می‌شود)<span class="req">*</span></label><input id="adj-n" name="note" class="input" required placeholder="مثلاً جبران تأخیر ارسال سفارش SA-O-…"></div>
+    <p class="t-caption">اصلاح دستی در سطح مشتری حساب نمی‌شود (فقط امتیاز خرید، تعمیر، نظر، تولد و دعوت) و در لاگ تغییرات ثبت می‌شود.</p>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">{% icon "check" %}ثبت</button></div></form></aside></div></template>{% endif %}
+{% endblock %}

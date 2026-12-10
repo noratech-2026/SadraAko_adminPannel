@@ -1,0 +1,23 @@
+{% extends "console/shell.html" %}
+{% load audit %}
+{% block title %}{{ r.name }}{% endblock %}
+{% block content %}<section class="card card-pad profile-head"><div class="row row-wrap row-between" style="--row-gap:12px"><div><div class="row row-wrap" style="--row-gap:8px"><h2 class="t-h3">{{ r.name }}</h2>{% if r.is_system %}<span class="badge">{% icon "lock" %}سیستمی</span>{% else %}<span class="badge badge-outline">سفارشی</span>{% endif %}{% if not r.is_active %}<span class="badge badge-danger">غیرفعال</span>{% endif %}{% risk_badge r.risk %}</div>
+        <p class="t-small t-muted">{{ r.description }}</p><p class="t-caption"><bdi class="ltr">{{ r.key }}</bdi></p></div>
+        <div class="row row-wrap">{% if r.can.edit %}<a class="btn btn-secondary btn-sm" href="/roles/{{ r.id }}/edit">{% icon "edit" %}ویرایش نام</a>{% endif %}{% if r.can.duplicate %}<form method="post" action="/roles/{{ r.id }}/duplicate" style="display:contents">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% icon "layers" %}کپی</button></form>{% endif %}
+          <a class="btn btn-ghost btn-sm" href="/permissions?role={{ r.id }}">{% icon "grid" %}نمای ماتریسی</a></div></div></section>
+      {% include "console/partials/_tabs.html" %}
+      <div class="tab-panel">{% if tab == "overview" %}<div class="kpi-row kpi-row--compact"><div class="kpi"><span class="kpi__label">مجوز</span><span class="kpi__value">{{ r.permissions|fa_num }}</span></div><div class="kpi"><span class="kpi__label">مجوز حساس</span><span class="kpi__value">{{ r.sensitive|fa_num }}</span></div>
+          <div class="kpi"><span class="kpi__label">محدوده‌دار</span><span class="kpi__value">{{ r.scoped|fa_num }}</span></div><div class="kpi"><span class="kpi__label">کارکنان فعال</span><span class="kpi__value">{{ r.members|fa_num }}</span></div></div>
+        <section class="card card-pad"><h3 class="t-h4 mb-2">ماژول‌های تحت پوشش</h3><div class="tag-list">{% for x in r.domains %}<span class="badge badge-primary">{{ x.label }}</span>{% endfor %}</div>
+          <p class="t-caption mt-4">{% if r.is_system %}نقش سیستمی: حذف یا غیرفعال نمی‌شود و فقط مدیر کل می‌تواند مجوزهایش را تغییر دهد.{% else %}نقش سفارشی: ترکیبی از مجوزهای موجود؛ قابل ویرایش، کپی، غیرفعال‌سازی و حذف (اگر کارمندی نداشته باشد).{% endif %}</p></section>
+      {% elif tab == "permissions" %}{% include "console/partials/_grant_editor.html" %}
+      {% elif tab == "scopes" %}{% if scoped %}<div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col" class="">ماژول</th><th scope="col" class="">مجوز</th><th scope="col" class="">محدوده</th></tr></thead>
+    <tbody>{% for x in scoped %}<tr><td class=" ">{{ x.p.domain_label }}</td><td class=" ">{{ x.p.label }}</td><td class=" "><span class="scope-badge scope-{{ x.scope }}">{{ x.scope|scope_label }}</span></td></tr>{% endfor %}</tbody></table></div>
+        {% if r.can.edit %}<p class="t-caption mt-2">برای تغییر محدوده‌ها از زبانه‌ی «مجوزها» استفاده کنید.</p>{% endif %}
+        {% else %}{% include "components/state.html" with title="این نقش مجوز محدوده‌دار ندارد" text="محدوده فقط برای پرونده‌های تعمیر، سرنخ‌ها و وقت‌های شوروم معنا دارد." compact=True %}{% endif %}
+      {% elif tab == "users" %}{% if r.member_list %}<div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col" class="">کارمند</th><th scope="col" class="">وضعیت</th><th scope="col" class="">تاریخ تخصیص</th></tr></thead>
+    <tbody>{% for m in r.member_list %}<tr><td class=" "><a href="/users/{{ m.id }}"><b>{{ m.full_name }}</b></a></td><td class=" ">{% include "console/partials/_status_chip.html" with active=m.is_active %}</td><td class=" ">{{ m.assigned_at|relative }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="table-wrap"><div class="state state-compact"><p class="state__text">هیچ کارمندی این نقش را ندارد.</p></div></div>{% endif %}
+      {% else %}{% include "console/partials/_audit_list.html" with events=r.activity empty="تغییری روی این نقش ثبت نشده است" %}{% endif %}</div>
+<div id="grants-confirm"></div>{% endblock %}

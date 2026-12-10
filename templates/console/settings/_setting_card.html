@@ -1,0 +1,43 @@
+{% load settings_admin %}{% with mine=pending.key|default:""|stringformat:"s" %}{% with p=pending.post %}
+<article class="card set-card{% if mine == s.key %} is-pending{% endif %}" id="{{ s.key|anchor }}" data-setting-label="{{ s.label }} {{ s.key }}">
+  <div class="set-card__head">
+    <div class="set-card__name"><h4 class="set-card__title">{{ s.label }}</h4>
+      <div class="set-card__chips">{% if s.sensitive %}<span class="badge badge-warning">{% icon "shield" %}حساس</span>{% endif %}{% if s.is_default %}<span class="badge">پیش‌فرض</span>{% else %}<span class="badge badge-primary">تغییر یافته</span>{% endif %}{% if s.scheduled %}<span class="badge badge-ink">{% icon "clock" %}زمان‌بندی‌شده</span>{% endif %}</div></div>
+    <div class="set-card__value" aria-label="مقدار فعلی">{{ s.value|setting_display:s.kind }}</div>
+  </div>
+  {% if s.applies %}<p class="set-card__applies">{% icon "info" %}<span>{{ s.applies }}</span></p>{% endif %}
+  <p class="t-caption set-card__meta">پیش‌فرض: {{ s.default|setting_display:s.kind }}{% if s.changed %} · آخرین تغییر: {{ s.changed.by|default:"—" }}، {{ s.changed.effective_from|relative }}{% if s.changed.reason %} — «{{ s.changed.reason }}»{% endif %}{% endif %}{% if s.help %} · {{ s.help }}{% endif %}</p>
+  {% for v in s.scheduled %}<div class="set-scheduled">{% icon "clock" %}<span class="grow">از <b>{{ v.effective_from|jdatetime }}</b> ← <b>{{ v.value|setting_display:s.kind }}</b> <span class="t-caption">({{ v.by }}{% if v.reason %}، «{{ v.reason }}»{% endif %})</span></span>
+    {% if s.can_edit %}<form method="post" action="/settings?group={{ group.key }}">{% csrf_token %}<input type="hidden" name="action" value="cancel"><input type="hidden" name="key" value="{{ s.key }}"><input type="hidden" name="version" value="{{ v.id }}"><button class="btn btn-ghost btn-sm">{% icon "close" %}لغو زمان‌بندی</button></form>{% endif %}</div>{% endfor %}
+  {% if mine == s.key and pending.notes %}<div class="alert alert-warning set-confirm" role="alert">{% icon "alert" %}<div class="grow"><b class="alert__title">تأیید لازم است</b>
+    <ul>{% for n in pending.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+    <p class="t-small">{{ s.value|setting_display:s.kind }} ← <b>{% if s.kind == "shipping" %}جدول تازه{% else %}{{ p.value|fa_digits }}{% if s.unit %} {{ s.unit }}{% endif %}{% endif %}</b> · {% if p.when == "later" %}از {{ p.effective_from|fa_digits }}{% else %}از همین حالا{% endif %}</p></div></div>{% endif %}
+  {% if mine == s.key and pending.message and not pending.notes %}<p class="field__error" role="alert">{% icon "alert" %}{{ pending.message }}</p>{% endif %}
+  {% if s.can_edit %}<div class="set-card__foot"><details class="inline-edit set-edit"{% if mine == s.key %} open{% endif %}><summary class="btn btn-secondary btn-sm">{% icon "edit" %}تغییر مقدار</summary>
+  <form class="set-form" method="post" action="/settings?group={{ group.key }}" novalidate>{% csrf_token %}
+    <input type="hidden" name="action" value="save"><input type="hidden" name="key" value="{{ s.key }}"><input type="hidden" name="kind" value="{{ s.kind }}">{% if mine == s.key and pending.notes %}<input type="hidden" name="confirm" value="1">{% endif %}
+    {% if s.kind == "shipping" %}<div class="table-wrap"><table class="data-table set-ship"><caption class="sr-only">هزینه‌ی روش‌های ارسال</caption><thead><tr><th scope="col">روش</th><th scope="col">هزینه (تومان)</th><th scope="col">تحویل (روز)</th><th scope="col">رایگان بالای (تومان)</th></tr></thead><tbody>
+      {% for m, label in shipping %}{% with row=s.value|get:m %}<tr><th scope="row">{{ label }}</th>
+        <td><label class="sr-only" for="fee-{{ m }}">هزینه‌ی {{ label }}</label><input id="fee-{{ m }}" name="fee_{{ m }}" class="input input-sm input-ltr" inputmode="numeric" data-money value="{{ row.fee }}"></td>
+        <td><label class="sr-only" for="days-{{ m }}">روز تحویل {{ label }}</label><input id="days-{{ m }}" name="days_{{ m }}" class="input input-sm input-ltr" inputmode="numeric" value="{{ row.days }}"></td>
+        <td><label class="sr-only" for="free-{{ m }}">رایگان بالای ({{ label }})</label><input id="free-{{ m }}" name="free_{{ m }}" class="input input-sm input-ltr" inputmode="numeric" data-money value="{{ row.free_over|default_if_none:'' }}" placeholder="ندارد"></td></tr>{% endwith %}{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="field"><label class="field__label" for="v-{{ s.key|anchor }}">مقدار تازه{% if s.min is not None and s.kind != "text" %} <span class="t-caption">({{ s.min|fa_num }} تا {{ s.max|fa_num }})</span>{% endif %}</label>
+      {% if s.kind == "time" %}<input id="v-{{ s.key|anchor }}" name="value" type="time" class="input input-ltr set-input" value="{% if mine == s.key %}{{ p.value }}{% else %}{{ s.value }}{% endif %}">
+      {% elif s.kind == "date" %}<input id="v-{{ s.key|anchor }}" name="value" type="date" class="input input-ltr set-input" value="{% if mine == s.key %}{{ p.value }}{% else %}{{ s.value|default:'' }}{% endif %}">
+      {% elif s.kind == "text" or s.kind == "url" %}<input id="v-{{ s.key|anchor }}" name="value" class="input{% if s.kind == 'url' %} input-ltr{% endif %}" value="{% if mine == s.key %}{{ p.value }}{% else %}{{ s.value|default:'' }}{% endif %}"{% if s.kind == "url" %} placeholder="https://"{% endif %}>
+      {% else %}<div class="input-group set-input"><input id="v-{{ s.key|anchor }}" name="value" class="input input-ltr" inputmode="numeric"{% if s.kind == "toman" %} data-money data-reading{% endif %} value="{% if mine == s.key %}{{ p.value }}{% else %}{{ s.value }}{% endif %}" aria-describedby="r-{{ s.key|anchor }}">{% if s.unit %}<span class="input-group__suffix">{{ s.unit }}</span>{% endif %}</div>{% if s.kind == "toman" %}<span class="field__hint" id="r-{{ s.key|anchor }}" data-reading-out></span>{% endif %}{% endif %}
+      {% if mine == s.key and pending.errors.value %}<span class="field__error">{% icon "alert" %}{{ pending.errors.value }}</span>{% endif %}</div>{% endif %}
+    <div class="set-form__row">
+      <fieldset class="field"><legend class="field__label">از کی؟</legend><div class="segmented"><label><input type="radio" name="when" value="now"{% if mine != s.key or p.when != "later" %} checked{% endif %}>از همین حالا</label><label><input type="radio" name="when" value="later"{% if mine == s.key and p.when == "later" %} checked{% endif %}>زمان‌بندی</label></div></fieldset>
+      <div class="field" data-when="when" data-values="later"><label class="field__label" for="f-{{ s.key|anchor }}">شروع از</label><input id="f-{{ s.key|anchor }}" name="effective_from" type="datetime-local" class="input input-ltr" value="{% if mine == s.key %}{{ p.effective_from }}{% endif %}">{% if mine == s.key and pending.errors.effective_from %}<span class="field__error">{% icon "alert" %}{{ pending.message }}</span>{% endif %}</div>
+      <div class="field grow"><label class="field__label" for="w-{{ s.key|anchor }}">دلیل{% if s.sensitive %} <span class="set-required">(الزامی)</span>{% else %} <span class="t-caption">(اختیاری)</span>{% endif %}</label><input id="w-{{ s.key|anchor }}" name="reason" class="input" maxlength="300" value="{% if mine == s.key %}{{ p.reason }}{% endif %}" placeholder="مثلاً: افزایش هزینه‌ی پیک">{% if mine == s.key and pending.errors.reason %}<span class="field__error">{% icon "alert" %}{{ pending.errors.reason }}</span>{% endif %}</div>
+    </div>
+    <div class="set-form__actions"><button class="btn btn-primary btn-sm">{% icon "check" %}{% if mine == s.key and pending.notes %}تأیید و ذخیره{% else %}ذخیره{% endif %}</button>
+      {% if mine == s.key and pending.notes %}<a class="btn btn-ghost btn-sm" href="/settings?group={{ group.key }}#{{ s.key|anchor }}">انصراف</a>{% endif %}</div>
+  </form></details>
+    <button type="button" class="btn btn-ghost btn-sm" hx-get="/settings/history/{{ s.key }}?group={{ group.key }}" hx-target="body" hx-swap="beforeend">{% icon "history" %}تاریخچه</button>
+    {% if not s.is_default %}<button class="btn btn-ghost btn-sm" form="d-{{ s.key|anchor }}">{% icon "refresh" %}بازگشت به پیش‌فرض</button>{% endif %}</div>
+  {% if not s.is_default %}<form id="d-{{ s.key|anchor }}" method="post" action="/settings?group={{ group.key }}" hidden>{% csrf_token %}<input type="hidden" name="action" value="default"><input type="hidden" name="key" value="{{ s.key }}"></form>{% endif %}
+  {% else %}<div class="set-form__actions"><span class="t-caption">{% icon "lock" %}فقط مشاهده</span><button type="button" class="btn btn-ghost btn-sm" hx-get="/settings/history/{{ s.key }}?group={{ group.key }}" hx-target="body" hx-swap="beforeend">{% icon "history" %}تاریخچه</button></div>{% endif %}
+</article>{% endwith %}{% endwith %}

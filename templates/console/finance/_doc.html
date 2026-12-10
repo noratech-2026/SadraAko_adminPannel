@@ -1,0 +1,39 @@
+{% load finance_admin %}{% comment %}009 D14: the official A4 «صورتحساب فروش کالا و خدمات» — same structure as the customer's copy on the
+site. Amounts in toman (CLAUDE.md 5b); rial exists only in the Moadian payload.{% endcomment %}
+<article class="tax-doc{% if inv.status == 'draft' %} is-draft{% endif %}" aria-label="صورتحساب {{ inv.number|default:'پیش‌نویس' }}">
+  <header class="tax-doc__head">
+    <div class="tax-doc__brand"><b>{{ inv.seller.name|default:"صدرا آکو" }}</b><span class="t-caption">صورتحساب الکترونیکی {% if inv.type == 1 %}نوع اول{% else %}نوع دوم{% endif %}</span></div>
+    <h2 class="tax-doc__title">صورتحساب فروش کالا و خدمات{% if inv.subject != "original" %} <span class="badge {{ inv.subject|subject_tone }}">{{ inv.subject_label }}</span>{% endif %}</h2>
+    <dl class="tax-doc__meta">
+      <div><dt>شماره</dt><dd>{% if inv.number %}<bdi class="ltr">{{ inv.number }}</bdi>{% else %}پیش‌نویس{% endif %}</dd></div>
+      <div><dt>تاریخ</dt><dd>{% if inv.issued_at %}{{ inv.issued_at|jdate }}{% else %}—{% endif %}</dd></div>
+      <div><dt>شماره‌ی منحصربه‌فرد مالیاتی</dt><dd>{% if inv.submissions %}<bdi class="ltr t-code">{{ inv.submissions.0.tax_id }}</bdi>{% else %}—{% endif %}</dd></div>
+      {% if inv.corrects %}<div><dt>مرجع</dt><dd><bdi class="ltr">{{ inv.corrects.number }}</bdi></dd></div>{% endif %}
+    </dl>
+  </header>
+  <section class="tax-doc__party"><h3>مشخصات فروشنده</h3><dl>
+    <div><dt>نام</dt><dd>{{ inv.seller.name|default:"—" }}</dd></div>
+    <div><dt>شماره‌ی اقتصادی</dt><dd><bdi class="ltr">{{ inv.seller.economic_no|default:"—" }}</bdi></dd></div>
+    <div><dt>شناسه‌ی ملی</dt><dd><bdi class="ltr">{{ inv.seller.national_id|default:"—" }}</bdi></dd></div>
+    <div><dt>کد پستی</dt><dd><bdi class="ltr">{{ inv.seller.postal_code|default:"—" }}</bdi></dd></div>
+    <div class="wide"><dt>نشانی و تلفن</dt><dd>{{ inv.seller.address|default:"—" }}{% if inv.seller.phone %} — <bdi class="ltr">{{ inv.seller.phone }}</bdi>{% endif %}</dd></div>
+  </dl></section>
+  <section class="tax-doc__party"><h3>مشخصات خریدار</h3><dl>
+    <div><dt>نام</dt><dd>{{ inv.buyer.name|default:inv.customer.name }}</dd></div>
+    {% if inv.type == 1 %}<div><dt>{% if inv.buyer.kind == "legal" %}شناسه‌ی ملی{% else %}کد ملی{% endif %}</dt><dd><bdi class="ltr">{{ inv.buyer.national_id }}</bdi></dd></div>
+    <div><dt>شماره‌ی اقتصادی</dt><dd><bdi class="ltr">{{ inv.buyer.economic_no|default:"—" }}</bdi></dd></div>
+    <div><dt>کد پستی</dt><dd><bdi class="ltr">{{ inv.buyer.postal_code }}</bdi></dd></div>
+    <div class="wide"><dt>نشانی و تلفن</dt><dd>{{ inv.buyer.address|default:"—" }} — <bdi class="ltr">{{ inv.buyer.phone|phone }}</bdi></dd></div>
+    {% else %}<div><dt>نوع خریدار</dt><dd>مصرف‌کننده‌ی نهایی</dd></div><div><dt>تلفن</dt><dd><bdi class="ltr">{{ inv.buyer.phone|phone }}</bdi></dd></div>{% endif %}
+  </dl></section>
+  <div class="tax-doc__table-wrap"><table class="tax-doc__table"><caption class="sr-only">ردیف‌های صورتحساب (مبالغ به تومان)</caption>
+    <thead><tr><th scope="col">ردیف</th><th scope="col">شناسه‌ی کالا / خدمت</th><th scope="col">شرح</th><th scope="col">تعداد</th><th scope="col">مبلغ واحد</th><th scope="col">مبلغ کل</th><th scope="col">تخفیف</th><th scope="col">پس از تخفیف</th><th scope="col">مالیات و عوارض</th><th scope="col">جمع</th></tr></thead>
+    <tbody>{% for ln in inv.lines %}<tr><td data-label="ردیف">{{ ln.row|fa_num }}</td><td data-label="شناسه‌ی کالا / خدمت">{% if ln.goods_id %}<bdi class="ltr">{{ ln.goods_id }}</bdi>{% else %}<span class="t-danger">ندارد</span>{% endif %}</td><td data-label="شرح" class="tax-doc__desc">{{ ln.description }}</td><td data-label="تعداد">{{ ln.quantity|fa_digits }} {{ ln.unit_label }}</td><td data-label="مبلغ واحد" class="num">{{ ln.unit_price|fa_num }}</td><td data-label="مبلغ کل" class="num">{{ ln.gross|fa_num }}</td><td data-label="تخفیف" class="num">{{ ln.discount|fa_num }}</td><td data-label="پس از تخفیف" class="num">{{ ln.net|fa_num }}</td><td data-label="مالیات و عوارض" class="num">{{ ln.vat|fa_num }}<span class="tax-doc__rate">{{ ln.vat_percent|fa_digits }}٪</span></td><td data-label="جمع" class="num"><b>{{ ln.total|fa_num }}</b></td></tr>{% endfor %}</tbody>
+    <tfoot><tr><th scope="row" colspan="5">جمع (تومان)</th><td class="num" data-label="مبلغ کل">{{ inv.list_total|fa_num }}</td><td class="num" data-label="تخفیف">{{ inv.discount|fa_num }}</td><td class="num" data-label="پس از تخفیف">{{ inv.net|fa_num }}</td><td class="num" data-label="مالیات و عوارض">{{ inv.vat|fa_num }}</td><td class="num" data-label="جمع"><b>{{ inv.total|fa_num }}</b></td></tr></tfoot>
+  </table></div>
+  <div class="tax-doc__foot">
+    <p class="tax-doc__words"><b>مبلغ قابل پرداخت:</b> {{ inv.total|toman }} — <span>{{ inv.words }} تومان</span></p>
+    <p class="t-caption">شرایط و نحوه‌ی فروش: نقدی{% if inv.note %} · {{ inv.note }}{% endif %}{% if inv.reason %} · {{ inv.reason }}{% endif %}</p>
+    <div class="tax-doc__signs"><div>مهر و امضای فروشنده</div><div>مهر و امضای خریدار</div></div>
+  </div>
+</article>

@@ -1,0 +1,11 @@
+{% extends "console/shell.html" %}
+{% block title %}نظر هنرجویان{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های آموزش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">نظر هنرجویان</h2><p class="t-small t-muted">فقط هنرجویی که دوره را تمام کرده نظر می‌دهد. نظر منتشرشده در صفحه‌ی دوره و امتیاز ستاره‌ای (داده‌ی ساختاریافته‌ی گوگل) دیده می‌شود و ۲۰ امتیاز باشگاه می‌گیرد.</p></div></div>
+<nav class="segmented mt-4" aria-label="وضعیت نظر"><a href="?status=pending" aria-pressed="{% if status_f == 'pending' %}true{% else %}false{% endif %}">در انتظار</a><a href="?status=published" aria-pressed="{% if status_f == 'published' %}true{% else %}false{% endif %}">منتشرشده</a><a href="?status=rejected" aria-pressed="{% if status_f == 'rejected' %}true{% else %}false{% endif %}">ردشده</a></nav>
+<div class="stack mt-4">{% for r in data.items %}<article class="card card-pad stack stack-sm"><div class="row row-between"><b>{{ r.course }}</b><span class="badge badge-warning">{% icon "star" %}{{ r.rating|fa_num }} از ۵</span></div>
+  {% if r.body %}<blockquote class="t-small">«{{ r.body }}»</blockquote>{% endif %}<p class="t-caption">{{ r.student }} · {{ r.format_label }} · {{ r.created_at|jdate }}{% if r.reject_reason %} · رد: {{ r.reject_reason }}{% endif %}</p>
+  {% if r.status == "pending" %}<div class="row row-wrap"><form method="post">{% csrf_token %}<input type="hidden" name="review" value="{{ r.id }}"><input type="hidden" name="action" value="publish"><button class="btn btn-primary btn-sm">{% icon "check" %}انتشار</button></form>
+    <form class="row" method="post">{% csrf_token %}<input type="hidden" name="review" value="{{ r.id }}"><input type="hidden" name="action" value="reject"><input name="reason" class="input" placeholder="دلیل رد" aria-label="دلیل رد" required><button class="btn btn-ghost btn-sm btn-danger-text">رد</button></form></div>{% endif %}</article>
+{% empty %}<div class="card"><div class="card__body">{% include "components/state.html" with title="نظری در این بخش نیست" compact=True %}</div></div>{% endfor %}</div>
+{% endblock %}

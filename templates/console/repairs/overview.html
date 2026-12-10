@@ -1,0 +1,22 @@
+{% extends "console/shell.html" %}
+{% load repairs_admin %}
+{% block title %}تعمیرات{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های تعمیرات" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">تعمیرات و اورهال</h2><p class="t-small t-muted">{% if data.can.all %}همه‌ی پرونده‌ها{% else %}فقط پرونده‌هایی که به شما (یا تیم شما) ارجاع شده‌اند{% endif %} — زمان هدف (SLA) تا «آماده‌ی تحویل» است و هنگام انتظار برای مشتری یا قطعه متوقف می‌شود.</p></div>
+  <div class="row row-wrap"><a class="btn btn-secondary btn-sm" href="/repairs/board">{% icon "grid" %}کارتابل</a>{% if data.can.create %}<a class="btn btn-primary btn-sm" href="/repairs/new">{% icon "plus" %}پرونده‌ی جدید</a>{% endif %}</div></div>
+<div class="sr-kpis repair-kpis mt-4">
+  <a class="kpi kpi--link" href="/repairs/board"><span class="kpi__label">{% icon "wrench" %}پرونده‌ی باز</span><span class="kpi__value">{{ data.kpis.open|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/repairs/board?technician=none"><span class="kpi__label">{% icon "user" %}بدون کارشناس</span><span class="kpi__value{% if data.kpis.unassigned %} t-warning{% endif %}">{{ data.kpis.unassigned|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/repairs/board?status=awaiting_approval"><span class="kpi__label">{% icon "invoice" %}منتظر تأیید مشتری</span><span class="kpi__value">{{ data.kpis.awaiting|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/repairs/board?sla=breached"><span class="kpi__label">{% icon "alert" %}عبور از SLA</span><span class="kpi__value{% if data.kpis.breached %} t-danger{% endif %}">{{ data.kpis.breached|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/repairs/board?status=ready"><span class="kpi__label">{% icon "checkCircle" %}آماده‌ی تحویل</span><span class="kpi__value{% if data.kpis.ready %} t-success{% endif %}">{{ data.kpis.ready|fa_num }}</span></a>
+  <div class="kpi"><span class="kpi__label">{% icon "clock" %}میانگین زمان تعمیر</span><span class="kpi__value">{% if data.kpis.tat_days is not None %}{{ data.kpis.tat_days|fa_num }} <small>روز</small>{% else %}—{% endif %}</span><span class="t-caption">{{ data.kpis.delivered_30d|fa_num }} تحویل در ۳۰ روز</span></div></div>
+<div class="repair-overview mt-4">
+  <section class="card" aria-labelledby="h-att"><div class="card__head"><h3 id="h-att">{% icon "alert" %} نیازمند اقدام</h3><span class="t-caption">بدون کارشناس، عبور از SLA، آماده‌ی تحویل، پیش‌فاکتور منقضی</span></div>
+    {% if data.attention %}<ul class="inv-list">{% for t in data.attention %}<li class="inv-list__row"><a class="grow repair-row" href="/repairs/{{ t.id }}"><b><bdi class="ltr">{{ t.model.name }}</bdi> — {{ t.problem_label }}</b><span class="t-caption"><bdi class="ltr">{{ t.code }}</bdi> · {{ t.customer.full_name }}{% if t.technician %} · {{ t.technician.full_name }}{% endif %}</span></a>
+      <span class="badge {% if t.reason == 'عبور از SLA' %}badge-danger{% elif t.reason == 'آماده‌ی تحویل' %}badge-success{% else %}badge-warning{% endif %}">{{ t.reason }}</span></li>{% endfor %}</ul>
+    {% else %}<div class="card__body">{% include "components/state.html" with title="چیزی عقب نیفتاده است" text="پرونده‌ی بدون کارشناس، دیرکرد یا آماده‌ی تحویلی نیست." compact=True %}</div>{% endif %}</section>
+  <section class="card" aria-labelledby="h-load"><div class="card__head"><h3 id="h-load">{% icon "users" %} بار کاری کارشناس‌ها</h3></div>
+    {% if data.load %}<ul class="inv-list">{% for r in data.load %}<li class="inv-list__row"><a class="grow" href="/repairs/board?technician={{ r.id }}"><b>{{ r.full_name }}</b></a><span class="badge">{{ r.open|fa_num }} باز</span>{% if r.late %}<span class="badge badge-danger">{{ r.late|fa_num }} دیرکرد</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<div class="card__body"><p class="t-caption">هنوز پرونده‌ای ارجاع نشده است.</p></div>{% endif %}</section>
+</div>{% endblock %}

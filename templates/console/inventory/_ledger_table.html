@@ -1,0 +1,8 @@
+<div class="table-wrap"><table class="data-table inv-ledger"><caption class="sr-only">حرکات کالا</caption><thead><tr><th scope="col">زمان</th>{% if not compact %}<th scope="col">قطعه</th>{% endif %}<th scope="col">انبار</th><th scope="col">نوع</th><th scope="col">تعداد</th><th scope="col">مانده</th><th scope="col">جزئیات</th><th scope="col">کاربر</th></tr></thead><tbody>
+  {% for m in items %}<tr><td><span class="t-nowrap">{{ m.created_at|jdate }}</span><div class="cell-sub">{{ m.created_at|hm }}</div></td>
+    {% if not compact %}<td><a href="/inventory/parts/{{ m.part.id }}"><b>{{ m.part.name_fa }}</b></a><div class="cell-sub"><bdi class="ltr">{{ m.part.sku }}</bdi></div></td>{% endif %}
+    <td>{{ m.warehouse.name }}</td><td><span class="badge inv-kind inv-kind--{{ m.kind }}">{{ m.kind_label }}</span></td>
+    <td>{% include "console/inventory/_qty.html" with q=m.quantity %}</td><td><b>{{ m.balance_after|fa_num }}</b></td>
+    <td class="inv-ledger__detail">{% if m.supplier %}{{ m.supplier }}{% endif %}{% if m.reference %}{% if m.supplier %} · {% endif %}<bdi class="ltr">{{ m.reference }}</bdi>{% endif %}{% if m.print_job %}<bdi class="ltr">{{ m.print_job }}</bdi>{% endif %}{% if m.reason %}<div class="cell-sub">{{ m.reason }}</div>{% endif %}{% if m.unit_cost_toman %}<div class="cell-sub">خرید: {{ m.unit_cost_toman|toman }}</div>{% endif %}{% if not m.supplier and not m.reference and not m.reason and not m.print_job %}—{% endif %}</td>
+    <td class="t-small">{{ m.by }}</td></tr>{% endfor %}
+</tbody></table></div>

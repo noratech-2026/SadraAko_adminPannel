@@ -1,0 +1,1 @@
+<nav class="subnav" aria-label="بخش‌های شوروم">{% for t in tabs %}<a class="subnav__item" href="{{ t.href }}" {% if t.active %}aria-current="page"{% endif %}>{% icon t.icon %}<span>{{ t.label }}</span></a>{% endfor %}</nav>

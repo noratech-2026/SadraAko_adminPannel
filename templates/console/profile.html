@@ -1,0 +1,5 @@
+{% extends "console/shell.html" %}
+{% block title %}دسترسی من{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="دسترسی من" subtitle="آنچه با نقش‌های فعلی‌تان می‌توانید ببینید و انجام دهید. اگر به بخشی نیاز دارید، از مدیر سیستم درخواست کنید." %}
+    {% include "console/partials/_summary_tiles.html" with s=me.summary %}<div class="tag-list">{% for role in me.roles %}{% include "console/partials/_role_chip.html" %}{% endfor %}</div>
+    <form class="filter-bar" method="get" action="/profile" data-autosubmit><label class="sr-only" for="mf">فیلتر</label><input id="mf" name="q" class="input" type="search" placeholder="فیلتر مجوزها…" value="{{ q }}"></form><div id="my-eff">{% include "console/partials/_effective_table.html" with rows=effective %}</div>{% endblock %}

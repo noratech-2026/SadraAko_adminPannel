@@ -1,0 +1,15 @@
+{% extends "console/shell.html" %}{% load finance_admin %}
+{% block title %}سامانه‌ی مودیان{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">سامانه‌ی مودیان</h2><p class="t-small t-muted">هر صورتحساب صادرشده خودکار فرستاده و پاسخش پیگیری می‌شود. این فهرست، صورتحساب‌هایی است که هنوز «پذیرفته شد» نگرفته‌اند. مهلت ارسال: {{ data.deadline_days|fa_num }} روز از صدور.</p></div>
+  <div class="fin-backend"><span class="badge {% if data.backend == 'fake' %}badge-warning{% else %}badge-success{% endif %}">{% if data.backend == "fake" %}محیط آزمایشی (بدون ارسال واقعی){% else %}اتصال مستقیم{% endif %}</span>{% if data.last_accepted %}<span class="t-caption">آخرین پذیرش {{ data.last_accepted|relative }}</span>{% endif %}</div></div>
+<nav class="tabs mt-3" aria-label="وضعیت"><a class="tab" href="/finance/moadian" {% if not state %}aria-selected="true"{% endif %}>همه<span class="tab__count">{{ data.items|length|fa_num }}</span></a>{% for s in data.states %}{% if s.key != "accepted" %}<a class="tab" href="?state={{ s.key }}" {% if state == s.key %}aria-selected="true"{% endif %}>{{ s.label }}</a>{% endif %}{% endfor %}</nav>
+{% if items %}<div class="table-wrap mt-4"><table class="data-table"><thead><tr><th scope="col">صورتحساب</th><th scope="col">صدور</th><th scope="col">وضعیت</th><th scope="col">علت و راه حل</th><th scope="col"></th></tr></thead><tbody>
+  {% for i in items %}<tr><td><a class="cell-main" href="/finance/invoices/{{ i.id }}"><bdi class="ltr">{{ i.number }}</bdi></a><div class="cell-sub">{{ i.buyer_name }} · {{ i.total|toman }}</div></td>
+    <td>{{ i.issued_at|jdate }}<div class="cell-sub{% if i.late %} t-danger{% elif i.warn %} t-warning{% endif %}">{{ i.days|fa_num }} روز{% if i.late %} — از مهلت گذشته{% endif %}</div></td>
+    <td><span class="badge {{ i.moadian.state|moadian_tone }}">{{ i.moadian.state_label|default:"در صف ارسال" }}</span>{% if i.moadian %}<div class="cell-sub">تلاش {{ i.moadian.attempt|fa_num }}</div>{% endif %}</td>
+    <td class="fin-errors">{% for e in i.moadian.errors %}<p class="t-small"><b>{{ e.message }}</b>{% if e.fix %}<br><span class="t-caption">{{ e.fix }}</span>{% endif %}</p>{% empty %}—{% endfor %}</td>
+    <td>{% if data.can.moadian_submit and i.moadian.state != "sent" %}<form method="post">{% csrf_token %}<input type="hidden" name="invoice" value="{{ i.id }}"><button class="btn btn-soft btn-sm">{% icon "refresh" %}ارسال</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="card mt-4"><div class="card__body">{% include "components/state.html" with title="همه‌ی صورتحساب‌ها پذیرفته شده‌اند" text="صف مودیان خالی است." compact=True %}</div></div>{% endif %}
+{% endblock %}

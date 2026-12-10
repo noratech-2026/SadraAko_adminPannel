@@ -1,0 +1,21 @@
+{% extends "console/shell.html" %}
+{% load catalog_admin %}
+{% block title %}{{ v.sku }}{% endblock %}
+{% block content %}<section class="card card-pad profile-head"><div class="row row-wrap row-between" style="--row-gap:12px"><div><div class="row row-wrap" style="--row-gap:8px"><h2 class="t-h3"><bdi class="ltr">{{ v.model.name }}</bdi> — {{ v.title }}</h2>{% condition_badge v.condition %}{% availability_badge v.availability v.import_eta %}{% if not v.is_active %}<span class="badge badge-danger">غیرفعال</span>{% endif %}</div>
+        <p class="t-caption"><bdi class="ltr">{{ v.sku }}</bdi>{% if v.price_updated_at %} · آخرین تغییر قیمت {{ v.price_updated_at|relative }}{% endif %}</p></div>
+        <a class="btn btn-ghost btn-sm" href="/catalog/models/{{ v.model.id }}">{% icon "arrowRight" %}مدل</a><a class="btn btn-ghost btn-sm" href="{{ public_site_url }}/devices/{{ v.model.slug }}?variant={{ v.id }}" target="_blank" rel="noopener" hx-boost="false">{% icon "external" %}مشاهده در سایت</a></div></section>
+<section class="card mt-4"><div class="card__head"><h3>{% icon "wallet" %} قیمت (تومان)</h3>{% if not v.can.pricing %}<span class="badge">{% icon "lock" %}فقط کارکنان دارای مجوز تغییر قیمت</span>{% endif %}</div><div class="card__body stack">
+    <div class="kpi"><span class="kpi__label">بازه‌ی قیمت فعلی</span><span class="kpi__value kpi__value--text">{% toman_range v.price_min_toman v.price_max_toman %}</span></div>
+    {% if v.can.pricing %}<form method="post" action="/catalog/variants/{{ v.id }}" class="stack" data-confirm data-confirm-title="تأیید تغییر قیمت" data-confirm-intro="قیمت این واریانت در سایت تغییر می‌کند و تغییر با نام شما در لاگ ثبت می‌شود." data-confirm-risk="high" data-confirm-ok="ثبت قیمت">{% csrf_token %}<input type="hidden" name="form" value="price">
+      <template data-confirm-rows><div><dt>واریانت</dt><dd><bdi class="ltr">{{ v.sku }}</bdi></dd></div><div><dt>قیمت فعلی</dt><dd>{% toman_range v.price_min_toman v.price_max_toman %}</dd></div><div><dt>سطح ریسک</dt><dd>{% risk_badge "high" %}</dd></div></template>
+      <div class="form-grid"><div class="field"><label class="field__label" for="pmin">حداقل قیمت (تومان)</label><input id="pmin" name="price_min" class="input input-ltr" inputmode="numeric" value="{{ v.price_min_toman|default_if_none:'' }}" data-money></div>
+        <div class="field"><label class="field__label" for="pmax">حداکثر قیمت (تومان)</label><input id="pmax" name="price_max" class="input input-ltr" inputmode="numeric" value="{{ v.price_max_toman|default_if_none:'' }}" data-money></div></div>
+      <p class="field__hint">هر دو را خالی بگذارید تا در سایت «استعلام قیمت» نمایش داده شود.</p>
+      <div class="row"><button class="btn btn-primary">{% icon "check" %}ذخیره‌ی قیمت</button></div></form>{% endif %}
+  </div></section>
+  <section class="card mt-4"><div class="card__head"><h3>{% icon "edit" %} مشخصات واریانت</h3>{% if not v.can.variant_update %}<span class="badge">{% icon "eye" %}فقط خواندنی برای نقش شما</span>{% endif %}</div><div class="card__body">
+    <form method="post" action="/catalog/variants/{{ v.id }}" class="stack">{% csrf_token %}<input type="hidden" name="form" value="details"><fieldset class="stack" style="border:0;padding:0;margin:0" {% if not v.can.variant_update %}disabled{% endif %}>
+      {% include "console/partials/_variant_fields.html" %}
+      {% if v.can.variant_update %}<div class="row"><button class="btn btn-secondary">ذخیره‌ی مشخصات</button></div>{% endif %}</fieldset></form>
+  </div></section>
+<section class="card mt-4"><div class="card__head"><h3>{% icon "history" %} تاریخچه‌ی تغییرات</h3></div><div class="card__body">{% include "console/partials/_audit_list.html" with events=v.activity empty="تغییری ثبت نشده است" %}</div></section>{% endblock %}

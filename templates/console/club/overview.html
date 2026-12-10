@@ -1,0 +1,27 @@
+{% extends "console/shell.html" %}
+{% block title %}باشگاه مشتریان{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های باشگاه" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">باشگاه مشتریان</h2><p class="t-small t-muted">هر مشتری عضو است. امتیاز خرید پس از مهلت مرجوعی قابل استفاده می‌شود؛ سطح بر اساس امتیاز ۱۲ ماه اخیر است و جایزه‌ها کد تخفیف شخصی می‌شوند.</p></div>
+  <a class="btn btn-secondary btn-sm" href="/club/members">{% icon "search" %}جست‌وجوی عضو</a></div>
+<div class="sr-kpis club-kpis mt-4">
+  <a class="kpi kpi--link" href="/club/members"><span class="kpi__label">{% icon "users" %}اعضا</span><span class="kpi__value">{{ data.members|fa_num }}</span></a>
+  {% for t in data.tiers %}<a class="kpi kpi--link" href="/club/members?tier={{ t.key }}"><span class="kpi__label"><span class="tier-chip tier-chip--{{ t.color }}">{% icon "star" %}{{ t.name }}</span></span><span class="kpi__value">{{ t.count|fa_num }}</span></a>{% endfor %}
+</div>
+<div class="sr-kpis club-kpis mt-3">
+  <div class="kpi"><span class="kpi__label">{% icon "trend" %}امتیاز داده‌شده — ۳۰ روز</span><span class="kpi__value">{{ data.earned_month|fa_num }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "gift" %}امتیاز خرج‌شده — ۳۰ روز</span><span class="kpi__value">{{ data.spent_month|fa_num }}</span><span class="t-caption">{{ data.redemptions_month|fa_num }} جایزه</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "wallet" %}امتیاز باز مشتریان</span><span class="kpi__value">{{ data.outstanding|fa_num }}</span><span class="t-caption">ارزش تقریبی {{ data.liability_toman|toman }}</span></div>
+</div>
+<div class="grid grid-2 mt-4" style="align-items:start">
+  <section class="card"><div class="card__head"><h2>بیشترین علاقه‌مندی — قطعات</h2></div><div class="card__body">
+    {% if data.liked.parts %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">قطعه</th><th scope="col" class="num">پسند</th><th scope="col" class="num">منتظر موجودی</th></tr></thead><tbody>{% for r in data.liked.parts %}<tr><td><span class="cell-main">{{ r.part__name_fa }}</span><div class="cell-sub"><bdi class="ltr">{{ r.part__sku }}</bdi></div></td><td class="num">{{ r.n|fa_num }}</td><td class="num">{% if r.waiting %}<span class="badge badge-warning">{{ r.waiting|fa_num }}</span>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="t-small t-muted">هنوز قطعه‌ای پسندیده نشده است.</p>{% endif %}
+    <p class="t-caption mt-3">«منتظر موجودی» = مشتریانی که «خبرم کن» زده‌اند؛ با ورود کالا خودکار پیامک می‌گیرند.</p></div></section>
+  <div class="stack">
+    <section class="card"><div class="card__head"><h2>بیشترین علاقه‌مندی — دستگاه‌ها</h2></div><div class="card__body">
+      {% if data.liked.models %}<ul class="plain-list">{% for r in data.liked.models %}<li class="row row-between"><bdi class="ltr">{{ r.device_model__name }}</bdi><span class="badge">{{ r.n|fa_num }}</span></li>{% endfor %}</ul>{% else %}<p class="t-small t-muted">—</p>{% endif %}</div></section>
+    <section class="card"><div class="card__head"><h2>بهترین معرف‌ها</h2></div><div class="card__body">
+      {% if data.top_referrers %}<ul class="plain-list">{% for r in data.top_referrers %}<li class="row row-between"><a href="/club/members/{{ r.customer_id }}">{{ r.customer__full_name }}</a><span class="badge badge-success">{{ r.n|fa_num }} دعوت موفق</span></li>{% endfor %}</ul>{% else %}<p class="t-small t-muted">هنوز دعوت موفقی ثبت نشده است.</p>{% endif %}</div></section>
+  </div>
+</div>
+{% endblock %}

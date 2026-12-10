@@ -1,0 +1,19 @@
+{
+  "name": "sadra-ako-admin-frontend",
+  "private": true,
+  "description": "Build-time tooling for the Sadra Ako back office: compiles frontend/src/css/admin.css to static/dist/admin.css and vendors HTMX. Never part of the runtime image.",
+  "scripts": {
+    "build:css": "tailwindcss -i frontend/src/css/admin.css -o static/dist/admin.css --minify",
+    "watch:css": "tailwindcss -i frontend/src/css/admin.css -o static/dist/admin.css --watch=always",
+    "build:js": "mkdir -p static/dist && cp node_modules/htmx.org/dist/htmx.min.js static/dist/htmx.min.js",
+    "build": "npm run build:css && npm run build:js"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3",
+    "htmx.org": "2.0.11",
+    "tailwindcss": "4.3.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

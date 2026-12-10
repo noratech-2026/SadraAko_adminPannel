@@ -1,0 +1,10 @@
+{% extends "console/shell.html" %}
+{% block title %}برند جدید{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="برند جدید" %}
+<form class="card card-pad stack" method="post" action="/catalog/brands/new" style="max-width:560px">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  <div class="form-grid"><div class="field"><label class="field__label" for="bn">نام لاتین</label><input id="bn" name="name" class="input input-ltr" value="{{ values.name|default:'' }}" required placeholder="Alma Lasers"></div>
+    <div class="field"><label class="field__label" for="bs">نامک</label><input id="bs" name="slug" class="input input-ltr" value="{{ values.slug|default:'' }}" required pattern="[a-z0-9-]+" placeholder="alma" data-slug-from="#bn"></div>
+    <div class="field"><label class="field__label" for="bnf">نام فارسی</label><input id="bnf" name="name_fa" class="input" value="{{ values.name_fa|default:'' }}"></div>
+    <div class="field"><label class="field__label" for="bc">کشور (لاتین)</label><input id="bc" name="country" class="input input-ltr" value="{{ values.country|default:'' }}" required placeholder="Israel"></div>
+    <div class="field"><label class="field__label" for="bcf">کشور (فارسی)</label><input id="bcf" name="country_fa" class="input" value="{{ values.country_fa|default:'' }}" required placeholder="اسرائیل"></div></div>
+  <div class="row row-wrap"><a class="btn btn-ghost" href="{{ next }}">انصراف</a><button class="btn btn-primary">ثبت برند</button></div></form>{% endblock %}

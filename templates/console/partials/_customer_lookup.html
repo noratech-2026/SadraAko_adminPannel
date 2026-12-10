@@ -1,0 +1,5 @@
+{% if found.found %}<p class="alert alert-success">{% icon "checkCircle" %}<span>مشتری: <b>{{ found.full_name }}</b>{% if found.devices %} — {{ found.devices|fa_num }} دستگاه ثبت‌شده{% endif %}</span></p>
+{% elif found.found is False or values.full_name %}<div class="stack"><p class="alert alert-info">{% icon "info" %}<span>مشتری با این شماره ثبت نشده است؛ با نام و نوع مشتری همین‌جا ساخته می‌شود.</span></p>
+  <div class="form-grid"><div class="field"><label class="field__label" for="cn">نام مشتری / کلینیک</label><input id="cn" name="full_name" class="input" value="{{ values.full_name|default:'' }}" required>{% include "console/partials/_field_error.html" with msg=errors.full_name %}</div>
+    <div class="field"><label class="field__label" for="cp">نوع مشتری</label><select id="cp" name="persona" class="select" required><option value="">انتخاب کنید</option>{% for k, label in personas %}<option value="{{ k }}" {% if values.persona == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></div></div>
+{% else %}<p class="field__hint">شماره‌ی موبایل مالک را وارد کنید؛ اگر مشتری ثبت نشده باشد همین‌جا ساخته می‌شود.</p>{% endif %}

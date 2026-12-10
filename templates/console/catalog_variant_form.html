@@ -1,0 +1,7 @@
+{% extends "console/shell.html" %}
+{% load catalog_admin %}
+{% block title %}واریانت جدید{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="واریانت جدید — "|add:m.name subtitle="هر واریانت یک پیکربندی قابل فروش یا یک دستگاه کارکرده‌ی مشخص است؛ مشخصات فنی، قیمت و موجودی روی واریانت ثبت می‌شود." %}
+<form class="card card-pad stack" method="post" action="/catalog/models/{{ m.id }}/variants/new" novalidate>{% csrf_token %}
+  {% include "console/partials/_variant_fields.html" %}
+  <div class="row row-wrap"><a class="btn btn-ghost" href="/catalog/models/{{ m.id }}">انصراف</a><button class="btn btn-primary">{% icon "plus" %}ساخت واریانت</button></div></form>{% endblock %}

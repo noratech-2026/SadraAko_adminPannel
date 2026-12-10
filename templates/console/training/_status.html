@@ -1,0 +1,1 @@
+{% if s == "active" or s == "passed" or s == "completed" or s == "open" or s == "paid" %}badge-success{% elif s == "held" or s == "offered" or s == "waitlisted" or s == "running" or s == "pending" or s == "paused" %}badge-warning{% elif s == "failed" or s == "cancelled" or s == "revoked" or s == "expired" %}badge-danger{% endif %}

@@ -1,0 +1,40 @@
+{% load settings_admin %}{% with r=d.rule e=d.event v=d.v err=d.errors %}<div class="overlay drawer-overlay" data-autoopen hidden><aside class="drawer drawer-wide msg-drawer" role="dialog" aria-modal="true" aria-labelledby="rd-title">
+  <div class="drawer__head"><div><h2 id="rd-title" class="t-h4">{% if r %}{{ r.name }}{% else %}پیام تازه{% endif %}</h2><span class="t-caption">رویداد: {{ e.label }}{% if r.builtin %} · پیام پیش‌فرض سامانه{% endif %}</span></div><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <div class="drawer__body msg-editor" data-msg-editor data-anchor="{% if e.timed %}{{ e.anchor_label }}{% endif %}" data-date-anchor="{% if e.date_anchor %}1{% endif %}" data-samples="{{ d.samples }}">
+    {% if d.error %}<div class="alert alert-danger" role="alert">{% icon "alert" %}<span>{{ d.error }}</span></div>{% endif %}
+    <form class="msg-editor__form stack" method="post" action="/messages?family={{ family }}" id="rule-form" novalidate>{% csrf_token %}
+      <input type="hidden" name="action" value="save"><input type="hidden" name="id" value="{{ r.id|default:'' }}"><input type="hidden" name="event" value="{{ e.key }}"><input type="hidden" name="family" value="{{ family }}">
+      <div class="form-grid">
+        <div class="field span-2"><label class="field__label" for="rf-name">نام پیام <span class="t-caption">(در پنل مشتری عنوان اعلان است)</span></label><input id="rf-name" name="name" class="input" maxlength="80" value="{{ v.name }}" required{% if not d.can.manage %} disabled{% endif %}>{% if err.name %}<span class="field__error">{% icon "alert" %}{{ err.name }}</span>{% endif %}</div>
+        <div class="field"><label class="field__label" for="rf-cat">نوع پیام</label>
+          {% if r.locked_essential %}<input type="hidden" name="category" value="essential"><span class="input input-static"><span class="msg-dot msg-dot--essential"></span>ضروری <span class="t-caption">(همیشه پیامک)</span></span>
+          {% else %}<select id="rf-cat" name="category" class="select"{% if not d.can.manage %} disabled{% endif %}>{% for key, label in categories %}{% if key != "essential" or r.category == "essential" %}<option value="{{ key }}"{% if v.category == key %} selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select>{% endif %}
+          <span class="field__hint">«یادآوری» و «تبلیغاتی» در ساعت سکوت صبر می‌کنند و مشتری می‌تواند خاموششان کند.</span>{% if err.category %}<span class="field__error">{% icon "alert" %}{{ err.category }}</span>{% endif %}</div>
+        <div class="field"><span class="field__label">وضعیت</span><label class="switch msg-switch"><input type="checkbox" name="is_active" value="1"{% if v.is_active %} checked{% endif %}{% if not d.can.manage %} disabled{% endif %}><span>فعال</span></label>{% if err.is_active %}<span class="field__error">{% icon "alert" %}{{ err.is_active }}</span>{% endif %}</div>
+      </div>
+      <fieldset class="msg-timing"><legend class="field__label">کی فرستاده شود؟</legend>
+        <div class="segmented" role="radiogroup">{% if not e.timed %}<label><input type="radio" name="timing" value="now"{% if v.timing == "now" %} checked{% endif %}>فوراً</label>{% endif %}{% if e.timed %}<label><input type="radio" name="timing" value="before"{% if v.timing == "before" %} checked{% endif %}>قبل از {{ e.anchor_label }}</label>{% endif %}<label><input type="radio" name="timing" value="after"{% if v.timing == "after" %} checked{% endif %}>بعد از {% if e.timed %}{{ e.anchor_label }}{% else %}رویداد{% endif %}</label></div>
+        <div class="msg-timing__row" data-when="timing" data-values="after before">
+          <div class="field"><label class="field__label" for="rf-amount">مقدار</label><input id="rf-amount" name="amount" class="input input-ltr" inputmode="numeric" value="{{ v.amount }}"></div>
+          <div class="field"><label class="field__label" for="rf-unit">واحد</label><select id="rf-unit" name="unit" class="select">{% for key, label in units %}<option value="{{ key }}"{% if v.unit == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+          <div class="field"><label class="field__label" for="rf-at">ساعت ارسال <span class="t-caption">(اختیاری)</span></label><input id="rf-at" name="send_at" type="time" class="input input-ltr" value="{{ v.send_at }}"></div>
+        </div>
+        <p class="msg-timing__summary" aria-live="polite">{% icon "clock" %}<b data-msg-summary></b></p>
+        {% if err.timing or err.amount or err.send_at %}<span class="field__error">{% icon "alert" %}{{ err.timing|default:err.amount|default:err.send_at }}</span>{% endif %}
+      </fieldset>
+      <div class="field"><label class="field__label" for="rf-text">متن پیام</label>
+        <div class="msg-vars" role="group" aria-label="متغیرها">{% for x in e.variables %}<button type="button" class="chip msg-var" data-insert="{{ x.name }}" title="مثلاً: {{ x.sample }}">{{ x.label }}</button>{% endfor %}</div>
+        <textarea id="rf-text" name="text" class="textarea" rows="4" maxlength="500" data-msg-text{% if not d.can.manage %} disabled{% endif %}>{{ v.text }}</textarea>
+        <span class="field__hint" data-msg-count></span>{% if err.text %}<span class="field__error">{% icon "alert" %}{{ err.text }}</span>{% endif %}</div>
+      <div class="form-grid">
+        <div class="field"><label class="field__label" for="rf-tpl">شناسه‌ی قالب sms.ir</label><input id="rf-tpl" name="sms_template_id" class="input input-ltr" inputmode="numeric" value="{{ v.sms_template_id }}" placeholder="بدون قالب: فقط پنل و بله"{% if not d.can.manage %} disabled{% endif %}><span class="field__hint">متن بالا را با همین متغیرها در sms.ir به‌عنوان قالب Verify ثبت کنید.</span>{% if err.sms_template_id %}<span class="field__error">{% icon "alert" %}{{ err.sms_template_id }}</span>{% endif %}</div>
+        {% if r.locked_essential %}<div class="field"><label class="field__label" for="rf-reason">دلیل <span class="t-caption">(برای خاموش کردن پیام ضروری؛ فقط مدیر کل)</span></label><input id="rf-reason" name="reason" class="input" maxlength="300" value="{{ v.reason }}"></div>{% endif %}
+      </div>
+    </form>
+    <div class="msg-preview" aria-label="پیش‌نمایش با داده‌ی نمونه"><div class="msg-phone"><div class="msg-phone__top"><span>{% icon "sms" %}</span><b>صدرا آکو</b></div><div class="msg-phone__screen"><p class="msg-bubble" data-msg-preview></p></div></div><p class="t-caption">پیش‌نمایش با داده‌ی نمونه؛ متن واقعی هنگام ارسال پر می‌شود.</p></div>
+    {% if d.history %}<details class="msg-history"><summary>{% icon "history" %} تاریخچه‌ی تغییرات ({{ d.history|length|fa_num }})</summary><ul class="inv-list">{% for h in d.history %}<li class="inv-list__row"><span class="grow">{% if h.action == "rule.created" %}ساخته شد{% elif h.action == "rule.deleted" %}حذف شد{% elif h.action == "rule.test_sent" %}ارسال آزمایشی{% else %}ویرایش شد{% endif %}{% if h.after.reason %} — «{{ h.after.reason }}»{% endif %}<span class="cell-sub">{{ h.by|default:"—" }}</span></span><span class="t-caption">{{ h.at|jdatetime }}</span></li>{% endfor %}</ul></details>{% endif %}
+  </div>
+  {% if d.can.manage %}<div class="drawer__foot msg-editor__actions"><button class="btn btn-primary" form="rule-form">{% icon "check" %}ذخیره</button>
+    {% if r %}<form method="post" action="/messages?family={{ family }}">{% csrf_token %}<input type="hidden" name="action" value="test"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="event" value="{{ e.key }}"><button class="btn btn-ghost">{% icon "sms" %}ارسال آزمایشی به شماره‌ی من</button></form>
+    {% if r.deletable %}<form method="post" action="/messages?family={{ family }}" data-confirm="این پیام حذف شود؟">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="event" value="{{ e.key }}"><button class="btn btn-ghost btn-danger-text">{% icon "trash" %}حذف</button></form>{% endif %}{% endif %}</div>{% endif %}
+</aside></div>{% endwith %}

@@ -1,0 +1,9 @@
+{% comment %}The prototype's confirmAccess() dialog. Filled by static/js/admin.js from the submitting form's
+data-confirm-* attributes and its <template data-confirm-rows>.{% endcomment %}<div class="overlay" id="confirm-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal__head"><h2 id="confirm-title"></h2><button class="icon-btn" type="button" data-close aria-label="بستن">{% icon "close" %}</button></div>
+      <div class="modal__body"><div class="stack"><p data-confirm-intro></p><dl class="summary-list confirm-facts" data-confirm-facts></dl>
+        <div class="alert alert-warning" data-confirm-high hidden>{% icon "alert" %}<div>این تغییر شامل مجوزهای حساس (مالی، کنترل دسترسی یا عملیات حساس) است و در لاگ تغییرات ثبت می‌شود.</div></div></div></div>
+      <div class="modal__foot"><button class="btn btn-ghost" type="button" data-close>انصراف</button><button class="btn btn-primary" type="button" data-ok></button></div>
+    </div>
+  </div>

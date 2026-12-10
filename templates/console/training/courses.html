@@ -1,0 +1,14 @@
+{% extends "console/shell.html" %}
+{% block title %}دوره‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های آموزش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">دوره‌ها</h2><p class="t-small t-muted">هر دوره می‌تواند حضوری، آنلاین زنده و ویدیویی (اسپات‌پلیر) باشد؛ هر قالب قیمت و شرط مدرک خودش را دارد.</p></div>{% if can.create %}<a class="btn btn-primary btn-sm" href="/training/courses/new">{% icon "plus" %}دوره‌ی تازه</a>{% endif %}</div>
+<form class="filter-bar card card-pad-sm mt-4" method="get" data-autosubmit aria-label="فیلتر دوره‌ها"><label class="sr-only" for="cq">جستجو</label><input id="cq" name="q" class="input" type="search" placeholder="نام یا نشانی دوره…" value="{{ f.q }}">
+  <select name="status" class="select" aria-label="وضعیت"><option value="">همه</option><option value="published" {% if f.status == "published" %}selected{% endif %}>منتشرشده</option><option value="draft" {% if f.status == "draft" %}selected{% endif %}>پیش‌نویس</option></select></form>
+{% if data.items %}<div class="training-cards mt-4">{% for c in data.items %}<a class="card card-pad training-card" href="/training/courses/{{ c.id }}">
+  <div class="row row-between"><span class="badge badge-primary">{{ c.level_label }}</span>{% if c.is_published %}<span class="badge badge-success">منتشرشده</span>{% else %}<span class="badge">پیش‌نویس</span>{% endif %}</div>
+  <h3 class="t-h4">{{ c.title }}</h3><p class="t-caption">{{ c.summary }}</p>
+  <div class="row row-wrap training-card__formats">{% if c.price_in_person_toman %}<span class="badge">{% icon "academy" %}حضوری {{ c.price_in_person_toman|toman }}</span>{% endif %}{% if c.price_live_toman %}<span class="badge">{% icon "video" %}آنلاین {{ c.price_live_toman|toman }}</span>{% endif %}{% if c.price_recorded_toman %}<span class="badge">{% icon "play" %}ویدیویی {{ c.price_recorded_toman|toman }}</span>{% endif %}</div>
+  <div class="row row-wrap t-caption training-card__meta"><span>{{ c.hours|fa_num }} ساعت</span><span>{{ c.lesson_count|fa_num }} درس</span><span>{{ c.cohort_count|fa_num }} کلاس</span><span>{{ c.enrolled|fa_num }} هنرجو</span>{% if c.price_recorded_toman %}<span>{{ c.question_count|fa_num }} سؤال</span>{% endif %}</div>
+</a>{% endfor %}</div>
+{% else %}<div class="card mt-4"><div class="card__body">{% include "components/state.html" with title="دوره‌ای پیدا نشد" compact=True %}</div></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+# Admin BFF. No database service: it joins the core's private network and calls
+# http://sadra-ako-core:8000/api/internal/v1. Sessions use the core's Redis (database 4).
+# Start the core stack first (sadra-ako: `make up`).
+name: sadra-ako-admin
+
+services:
+  admin:
+    build: .
+    image: sadra-ako-admin:local
+    env_file: .env
+    environment:
+      CORE_API_URL: http://sadra-ako-core:8000/api/internal/v1
+      REDIS_URL: redis://sadra-ako-redis:6379/4
+    networks: [backend]
+
+networks:
+  backend:
+    name: sadra-ako-backend
+    external: true

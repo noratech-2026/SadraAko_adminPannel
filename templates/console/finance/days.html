@@ -1,0 +1,16 @@
+{% extends "console/shell.html" %}{% load finance_admin %}
+{% block title %}روزبسته{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">روزبسته‌ی صندوق</h2><p class="t-small t-muted">پایان هر روز، نقد صندوق و کارت‌خوان را بشمارید و با سیستم تطبیق دهید. روز بسته‌شده دریافت تازه نمی‌پذیرد؛ مغایرت توضیح لازم دارد.</p></div></div>
+<div class="table-wrap mt-4"><table class="data-table"><thead><tr><th scope="col">روز</th>{% for m in data.methods %}<th scope="col" class="num">{{ m.label }}</th>{% endfor %}<th scope="col" class="num">جمع</th><th scope="col">وضعیت</th></tr></thead><tbody>
+  {% for d in data.days %}<tr><td>{{ d.day|jdate }}</td>{% for m in data.methods %}<td class="num">{% with v=d.totals|get:m.key %}{% if v %}{{ v|fa_num }}{% else %}<span class="t-muted">—</span>{% endif %}{% endwith %}</td>{% endfor %}<td class="num"><b>{{ d.sum|fa_num }}</b></td>
+    <td>{% if d.closed %}<span class="badge badge-dot badge-success">بسته شد</span><div class="cell-sub">{{ d.closed_by }} · {{ d.closed_at|relative }}</div>{% if d.note %}<div class="cell-sub">{{ d.note }}</div>{% endif %}{% elif data.can.reconcile %}<button type="button" class="btn btn-soft btn-sm" data-open-drawer="drawer-close-{{ forloop.counter }}">بستن روز</button>
+      <template id="drawer-close-{{ forloop.counter }}"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dc-{{ forloop.counter }}">
+        <div class="drawer__head"><h2 id="dc-{{ forloop.counter }}" class="t-h4">روزبسته‌ی {{ d.day|jdate }}</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+        <form class="drawer__body stack" method="post">{% csrf_token %}<input type="hidden" name="day" value="{{ d.day }}">
+          {% for m in data.methods %}{% if m.key == "cash" or m.key == "pos" %}<div class="field"><label class="field__label" for="c-{{ m.key }}-{{ forloop.parentloop.counter }}">{{ m.label }} شمرده‌شده (سیستم: {% with v=d.totals|get:m.key %}{{ v|default:0|toman }}{% endwith %})</label><input id="c-{{ m.key }}-{{ forloop.parentloop.counter }}" name="counted_{{ m.key }}" class="input input-ltr" inputmode="numeric" data-money value="{% with v=d.totals|get:m.key %}{{ v|default:0 }}{% endwith %}"></div>{% endif %}{% endfor %}
+          <div class="field"><label class="field__label" for="dn-{{ forloop.counter }}">توضیح (برای مغایرت الزامی است)</label><input id="dn-{{ forloop.counter }}" name="note" class="input"></div>
+          <p class="t-caption">درگاه، واریز، چک و اعتبار خرید از سیستم خوانده می‌شوند.</p>
+          <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">{% icon "lock" %}بستن روز</button></div></form></aside></div></template>{% else %}<span class="badge badge-outline">باز</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

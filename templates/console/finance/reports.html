@@ -1,0 +1,38 @@
+{% extends "console/shell.html" %}
+{% block title %}گزارش‌ها و خروجی حسابداری{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+{% with v=data.vat %}<div class="inv-head mt-4"><div><h2 class="t-h3">گزارش‌ها و خروجی حسابداری</h2><p class="t-small t-muted">فروش خالص هر صورتحساب یک بار حساب می‌شود (نسخه‌ی اصلاحی جای اصلی را می‌گیرد، ابطالی صفر می‌کند و برگشت از فروش کم می‌شود). خروجی‌ها اکسل راست‌به‌چپ است و در لاگ تغییرات ثبت می‌شود.</p></div>
+  <form method="get" class="row row-wrap" data-autosubmit aria-label="انتخاب فصل"><label class="sr-only" for="rq">فصل</label><select id="rq" name="period" class="select">{% for p in data.quarters %}<option value="{{ p.year }}-{{ p.q }}" {% if p.year == v.year and p.q == v.quarter %}selected{% endif %}>{{ p.label }}</option>{% endfor %}</select></form></div>
+
+<section class="card mt-4" aria-labelledby="h-vat"><div class="card__head"><h2 id="h-vat">گزارش فصلی ارزش افزوده — {{ v.label }}</h2><span class="t-caption">{{ v.start|jdate }} تا {{ v.end|jdate }}</span></div><div class="card__body stack">
+  <div class="sr-kpis fin-kpis">
+    <div class="kpi kpi--accent"><span class="kpi__label">مالیات و عوارض فصل</span><span class="kpi__value">{{ v.totals.vat|toman }}</span></div>
+    <div class="kpi"><span class="kpi__label">فروش خالص (بدون مالیات)</span><span class="kpi__value">{{ v.totals.net|toman }}</span></div>
+    <div class="kpi"><span class="kpi__label">برگشت از فروش</span><span class="kpi__value">{{ v.returns.total|toman }}</span></div>
+    <div class="kpi"><span class="kpi__label">مالیاتِ هنوز پذیرفته‌نشده در مودیان</span><span class="kpi__value{% if v.unaccepted_vat %} t-warning{% endif %}">{{ v.unaccepted_vat|toman }}</span></div>
+  </div>
+  {% if v.rows %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">نوع صورتحساب</th><th scope="col">وضعیت مالیاتی</th><th scope="col" class="num">بدون مالیات</th><th scope="col" class="num">مالیات و عوارض</th><th scope="col" class="num">جمع</th></tr></thead><tbody>
+    {% for r in v.rows %}<tr><td>{% if r.type == 1 %}نوع اول (رسمی){% else %}نوع دوم{% endif %}</td><td>{% if r.kind == "exempt" %}معاف{% else %}مشمول{% endif %}</td><td class="num">{{ r.net|fa_num }}</td><td class="num">{{ r.vat|fa_num }}</td><td class="num">{{ r.total|fa_num }}</td></tr>{% endfor %}
+    <tr><td colspan="2">برگشت از فروش</td><td class="num">−{{ v.returns.net|fa_num }}</td><td class="num">−{{ v.returns.vat|fa_num }}</td><td class="num">−{{ v.returns.total|fa_num }}</td></tr></tbody>
+    <tfoot><tr><th scope="row" colspan="2">جمع خالص فصل</th><td class="num"><b>{{ v.totals.net|fa_num }}</b></td><td class="num"><b>{{ v.totals.vat|fa_num }}</b></td><td class="num"><b>{{ v.totals.total|fa_num }}</b></td></tr></tfoot></table></div>
+  {% else %}<p class="t-small t-muted">در این فصل صورتحسابی صادر نشده است.</p>{% endif %}
+  {% if data.can.export %}<div class="row row-wrap"><a class="btn btn-secondary btn-sm" hx-boost="false" href="/finance/export?kind=vat&year={{ v.year }}&q={{ v.quarter }}">{% icon "download" %}اکسل گزارش فصل</a></div>{% endif %}
+</div></section>{% endwith %}
+
+{% if data.can.export %}<section class="card mt-4" aria-labelledby="h-exp"><div class="card__head"><h2 id="h-exp">خروجی برای نرم‌افزار حسابداری</h2></div><div class="card__body stack">
+  <form method="get" action="/finance/export" class="fin-export" hx-boost="false">
+    <div class="field"><label class="field__label" for="ex-k">خروجی</label><select id="ex-k" name="kind" class="select"><option value="journal">دفتر فروش (ردیف به ردیف با شناسه‌ی کالا)</option><option value="voucher">سند حسابداری روزانه (بدهکار / بستانکار با کدینگ شما)</option><option value="receivables">مطالبات</option><option value="cheques">چک‌های دریافتی</option></select></div>
+    <div class="field"><label class="field__label" for="ex-s">از</label><input id="ex-s" name="start" type="date" class="input input-ltr" value="{{ data.vat.start }}"></div>
+    <div class="field"><label class="field__label" for="ex-e">تا</label><input id="ex-e" name="end" type="date" class="input input-ltr" value="{{ data.vat.end }}"></div>
+    <div class="field"><label class="field__label" for="ex-f">قالب</label><select id="ex-f" name="file" class="select"><option value="xlsx">Excel (xlsx)</option><option value="csv">CSV (UTF-8)</option></select></div>
+    <button class="btn btn-primary btn-sm">{% icon "download" %}دریافت فایل</button></form>
+  <p class="t-caption">سند روزانه برای هر روز تراز است (جمع بدهکار = جمع بستانکار). کد حساب‌ها را در «تنظیمات ← کدینگ حساب‌ها» وارد کنید؛ ردیف بدون کد با نام حساب می‌آید.</p>
+</div></section>{% endif %}
+
+<section class="card mt-4" id="receivables" aria-labelledby="h-rcv"><div class="card__head"><h2 id="h-rcv">مطالبات (سن بدهی)</h2><b>{{ data.receivables.total|toman }}</b></div><div class="card__body stack">
+  <div class="fin-aging">{% for amount in data.receivables.buckets %}<div class="fin-aging__cell"><span class="t-caption">{% cycle "۰ تا ۳۰ روز" "۳۱ تا ۶۰ روز" "۶۱ تا ۹۰ روز" "بیش از ۹۰ روز" %}</span><b>{{ amount|toman }}</b></div>{% endfor %}</div>
+  {% if data.receivables.items %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">صورتحساب</th><th scope="col">مشتری</th><th scope="col" class="num">مبلغ</th><th scope="col" class="num">مانده</th><th scope="col" class="num">سن</th></tr></thead><tbody>
+    {% for r in data.receivables.items %}<tr><td><a href="/finance/invoices/{{ r.id }}"><bdi class="ltr">{{ r.number }}</bdi></a></td><td>{{ r.customer }}</td><td class="num">{{ r.total|fa_num }}</td><td class="num"><b>{{ r.due|fa_num }}</b></td><td class="num{% if r.age > 30 %} t-danger{% endif %}">{{ r.age|fa_num }} روز</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="t-small t-muted">مطالبه‌ی بازی نیست.</p>{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% if pagination %}<nav class="pagination" aria-label="صفحه‌بندی">
+    <button hx-get="?{{ query }}{% if query %}&amp;{% endif %}page={{ pagination.prev }}" hx-target="body" hx-push-url="true" {% if pagination.current <= 1 %}disabled{% endif %} aria-label="صفحه‌ی قبل">{% icon "chevronRight" %}</button>
+    {% for n in pagination.items %}{% if n == "…" %}<span class="t-muted">…</span>{% else %}<button hx-get="?{{ query }}{% if query %}&amp;{% endif %}page={{ n }}" hx-target="body" hx-push-url="true" {% if n == pagination.current %}aria-current="page"{% endif %}>{{ n|fa_num }}</button>{% endif %}{% endfor %}
+    <button hx-get="?{{ query }}{% if query %}&amp;{% endif %}page={{ pagination.next }}" hx-target="body" hx-push-url="true" {% if pagination.current >= pagination.pages %}disabled{% endif %} aria-label="صفحه‌ی بعد">{% icon "chevronLeft" %}</button></nav>{% endif %}

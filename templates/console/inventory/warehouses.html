@@ -1,0 +1,32 @@
+{% extends "console/shell.html" %}
+{% block title %}انبارها و دسته‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های انبار" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">انبارها و دسته‌های قطعه</h2><p class="t-small t-muted">انبار مرکزی، شوروم و کارگاه تعمیرات؛ و دسته‌هایی که در فروشگاه و فیلترها نمایش داده می‌شوند.</p></div></div>
+<div class="inv-wh-grid mt-4">{% for w in data.items %}<form class="card inv-wh{% if not w.is_active %} is-off{% endif %}" method="post" action="/inventory/warehouses">{% csrf_token %}<input type="hidden" name="action" value="warehouse_edit"><input type="hidden" name="id" value="{{ w.id }}">
+  <div class="card__head"><h3>{% icon "box" %} {{ w.name }} <span class="badge"><bdi class="ltr">{{ w.code }}</bdi></span></h3>{% if not w.is_active %}<span class="badge">غیرفعال</span>{% endif %}</div>
+  <div class="card__body stack"><div class="inv-wh__stats"><div><b>{{ w.items|fa_num }}</b><span class="t-caption">قلم موجود</span></div><div><b>{{ w.units|fa_num }}</b><span class="t-caption">عدد کل</span></div></div>
+    <fieldset class="stack" style="border:0;padding:0;margin:0" {% if not data.can.reorder %}disabled{% endif %}>
+      <div class="form-grid"><div class="field"><label class="field__label" for="wn-{{ w.id }}">نام</label><input id="wn-{{ w.id }}" name="name" class="input" value="{{ w.name }}" required></div>
+        <div class="field"><label class="field__label" for="wk-{{ w.id }}">نوع</label><select id="wk-{{ w.id }}" name="kind" class="select">{% for k, label in data.kinds %}<option value="{{ k }}" {% if w.kind == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="field span-2"><label class="field__label" for="wa-{{ w.id }}">نشانی</label><input id="wa-{{ w.id }}" name="address" class="input" value="{{ w.address }}"></div></div>
+      <label class="switch"><input type="checkbox" name="is_active" value="1" {% if w.is_active %}checked{% endif %}><span>فعال (ورود و خروج کالا)</span></label></fieldset>
+    {% if data.can.reorder %}<div class="row"><button class="btn btn-secondary btn-sm">{% icon "check" %}ذخیره</button><a class="btn btn-ghost btn-sm" href="/inventory/ledger?warehouse={{ w.id }}">{% icon "history" %}کاردکس</a></div>{% endif %}</div></form>{% endfor %}
+  {% if data.can.reorder %}<form class="card inv-wh inv-wh--new" method="post" action="/inventory/warehouses">{% csrf_token %}<input type="hidden" name="action" value="warehouse_new"><div class="card__head"><h3>{% icon "plus" %} انبار جدید</h3></div><div class="card__body stack">
+    <div class="form-grid"><div class="field"><label class="field__label" for="nwc">کد (لاتین)</label><input id="nwc" name="code" class="input input-ltr" required maxlength="10" placeholder="SHZ"></div>
+      <div class="field"><label class="field__label" for="nwk">نوع</label><select id="nwk" name="kind" class="select">{% for k, label in data.kinds %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field span-2"><label class="field__label" for="nwn">نام</label><input id="nwn" name="name" class="input" required placeholder="انبار شیراز"></div>
+      <div class="field span-2"><label class="field__label" for="nwa">نشانی</label><input id="nwa" name="address" class="input"></div></div>
+    <div class="row"><button class="btn btn-primary btn-sm">{% icon "plus" %}افزودن انبار</button></div></div></form>{% endif %}
+</div>
+<section class="card mt-4" aria-labelledby="h-cats"><div class="card__head"><h3 id="h-cats">{% icon "layers" %} دسته‌های قطعه</h3></div><div class="card__body stack">
+  <div class="table-wrap"><table class="data-table"><caption class="sr-only">دسته‌ها</caption><thead><tr><th scope="col">ترتیب</th><th scope="col">نام</th><th scope="col">آیکن</th><th scope="col">نامک</th><th scope="col"><span class="sr-only">ذخیره</span></th></tr></thead><tbody>
+    {% for c in meta.categories %}<tr><form method="post" action="/inventory/warehouses" id="cat-{{ c.id }}">{% csrf_token %}<input type="hidden" name="action" value="category_edit"><input type="hidden" name="id" value="{{ c.id }}"></form>
+      <td><input form="cat-{{ c.id }}" name="sort_order" class="input input-ltr input-sm inv-num" value="{{ c.sort_order }}" aria-label="ترتیب {{ c.name_fa }}" {% if not meta.can.parts %}disabled{% endif %}></td>
+      <td><input form="cat-{{ c.id }}" name="name_fa" class="input input-sm" value="{{ c.name_fa }}" aria-label="نام دسته" {% if not meta.can.parts %}disabled{% endif %}></td>
+      <td><span class="row" style="--row-gap:6px">{% icon c.icon %}<input form="cat-{{ c.id }}" name="icon" class="input input-ltr input-sm inv-icon" value="{{ c.icon }}" aria-label="آیکن {{ c.name_fa }}" {% if not meta.can.parts %}disabled{% endif %}></span></td>
+      <td><bdi class="ltr t-caption">{{ c.slug }}</bdi></td>
+      <td class="t-end">{% if meta.can.parts %}<button form="cat-{{ c.id }}" class="btn btn-ghost btn-xs">{% icon "check" %}ذخیره</button>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if meta.can.parts %}<form method="post" action="/inventory/warehouses" class="filter-bar">{% csrf_token %}<input type="hidden" name="action" value="category_new"><label class="sr-only" for="cn">نام دسته</label><input id="cn" name="name_fa" class="input" required placeholder="نام دسته‌ی جدید"><label class="sr-only" for="cs">نامک</label><input id="cs" name="slug" class="input input-ltr" required placeholder="slug"><label class="sr-only" for="ci">آیکن</label><input id="ci" name="icon" class="input input-ltr inv-icon" value="part"><button class="btn btn-secondary btn-sm">{% icon "plus" %}افزودن دسته</button></form>{% endif %}
+</div></section>
+{% endblock %}

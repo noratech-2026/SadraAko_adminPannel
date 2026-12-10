@@ -1,0 +1,37 @@
+# secrets / local env
+.env
+.env.*
+!.env.example
+!.env.dev
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# node / build output
+node_modules/
+static/dist/
+staticfiles/
+
+# local data
+media/
+logs/
+*.sqlite3
+
+# editors / OS / Windows download markers
+.idea/
+.vscode/
+*:Zone.Identifier
+
+# Playwright / screenshots of the moment (baselines live in docs/ui-parity/baseline)
+docs/ui-parity/compare/
+test-results/
+playwright-report/
+.playwright-cli/
+# Prototype baseline screenshots (~40 MB) — regenerate with the command in docs/ui-parity/README.md
+docs/ui-parity/baseline/*.png

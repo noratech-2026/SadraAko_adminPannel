@@ -1,0 +1,20 @@
+{% extends "console/shell.html" %}
+{% load repairs_admin %}
+{% block title %}فهرست پرونده‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های تعمیرات" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">فهرست پرونده‌ها</h2><p class="t-small t-muted">{{ data.items|length|fa_num }} پرونده{% if f.closed %} بسته‌شده{% else %} باز{% endif %}</p></div>
+  <div class="row row-wrap"><div class="segmented" role="group" aria-label="نمایش"><a class="segmented__btn{% if not f.closed %} is-on{% endif %}" href="/repairs/list">باز</a><a class="segmented__btn{% if f.closed %} is-on{% endif %}" href="/repairs/list?closed=1">بسته‌شده</a></div>
+    <a class="btn btn-secondary btn-sm" href="/repairs/list?{{ request.GET.urlencode }}&format=csv" hx-boost="false">{% icon "download" %}CSV</a></div></div>
+<form class="filter-bar card card-pad-sm mt-4" method="get" action="/repairs/list" data-autosubmit aria-label="فیلتر پرونده‌ها"><label class="sr-only" for="lq">جستجو</label><input id="lq" name="q" class="input" type="search" placeholder="کد، سریال، نام یا موبایل مشتری…" value="{{ f.q }}">
+  <select name="status" class="select" aria-label="وضعیت"><option value="">همه‌ی وضعیت‌ها</option>{% for k, label in meta.statuses %}<option value="{{ k }}" {% if f.status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="service_type" class="select" aria-label="نوع سرویس"><option value="">همه‌ی سرویس‌ها</option>{% for k, label in meta.service_types %}<option value="{{ k }}" {% if f.service_type == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="sort" class="select" aria-label="مرتب‌سازی"><option value="">نزدیک‌ترین SLA</option><option value="new" {% if f.sort == "new" %}selected{% endif %}>جدیدترین</option><option value="old" {% if f.sort == "old" %}selected{% endif %}>قدیمی‌ترین</option></select>
+  {% if f.closed %}<input type="hidden" name="closed" value="1">{% endif %}</form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">پرونده‌های تعمیر</caption><thead><tr><th scope="col">کد / دستگاه</th><th scope="col">مشتری</th><th scope="col">وضعیت</th><th scope="col">اولویت</th><th scope="col">کارشناس</th><th scope="col">SLA</th><th scope="col" class="num">پیش‌فاکتور</th></tr></thead><tbody>
+  {% for t in data.items %}<tr><td><a class="cell-main" href="/repairs/{{ t.id }}"><bdi class="ltr">{{ t.code }}</bdi></a><div class="cell-sub"><bdi class="ltr">{{ t.model.name }}</bdi> — {{ t.problem_label }}</div></td>
+    <td>{{ t.customer.full_name }}<div class="cell-sub"><bdi class="ltr">{{ t.customer.phone|phone }}</bdi></div></td>
+    <td><span class="badge badge-dot {{ t.status|repair_tone }}">{{ t.status_label }}</span></td><td><span class="priority priority-{{ t.priority }}">{{ t.priority_label }}</span></td>
+    <td>{{ t.technician.full_name|default:"—" }}</td><td>{% if t.sla == "breached" %}<span class="badge badge-danger">عبور</span>{% elif t.sla == "paused" %}<span class="t-caption">متوقف</span>{% elif t.sla_due_at and t.sla %}{{ t.sla_due_at|relative }}{% elif t.closed_at %}<span class="t-caption">{{ t.closed_at|jdate }}</span>{% else %}—{% endif %}</td>
+    <td class="num">{% if t.quote_total is not None %}{{ t.quote_total|toman }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card mt-4"><div class="card__body">{% include "components/state.html" with title="پرونده‌ای پیدا نشد" compact=True %}</div></div>{% endif %}
+{% endblock %}

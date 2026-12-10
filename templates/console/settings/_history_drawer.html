@@ -1,0 +1,12 @@
+{% load settings_admin %}<div class="overlay drawer-overlay" data-autoopen hidden><aside class="drawer drawer-wide" role="dialog" aria-modal="true" aria-labelledby="hist-title">
+  <div class="drawer__head"><h2 id="hist-title" class="t-h4">{% icon "history" %} تاریخچه — {{ h.label }}</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <div class="drawer__body stack">
+    <p class="t-small t-muted">پیش‌فرض: <b>{{ h.default|setting_display:h.kind }}</b>. هر ردیف یک نسخه است؛ «بازگشت به این نسخه» نسخه‌ی تازه‌ای با همان مقدار می‌سازد.</p>
+    {% if h.versions %}<ol class="timeline">{% for v in h.versions %}<li class="timeline__item{% if v.state == 'current' %} is-current{% elif v.state == 'scheduled' %} is-alert{% elif v.state == 'past' %} is-done{% endif %}"><span class="timeline__dot">{% if v.state == "scheduled" %}{% icon "clock" %}{% elif v.state == "cancelled" %}{% icon "close" %}{% else %}{% icon "check" %}{% endif %}</span>
+      <div class="stack-sm"><div class="row row-wrap"><b class="set-hist__value">{{ v.value|setting_display:h.kind }}</b><span class="badge{% if v.state == 'current' %} badge-success{% elif v.state == 'scheduled' %} badge-warning{% endif %}">{{ v.state_label }}</span>{% if v.reverts %}<span class="badge badge-outline">{% icon "refresh" %}بازگشت</span>{% endif %}</div>
+        <span class="t-caption">از {{ v.effective_from|jdatetime }} · {{ v.by|default:"—" }}{% if v.cancelled_by %} · لغو: {{ v.cancelled_by }}{% endif %}</span>
+        {% if v.reason %}<span class="t-small">«{{ v.reason }}»</span>{% endif %}
+        {% if h.can_edit and v.state == "past" %}<form class="row row-wrap" method="post" action="/settings?group={{ group }}">{% csrf_token %}<input type="hidden" name="action" value="revert"><input type="hidden" name="key" value="{{ h.key }}"><input type="hidden" name="version" value="{{ v.id }}"><label class="sr-only" for="rr-{{ v.id }}">دلیل بازگشت</label><input id="rr-{{ v.id }}" name="reason" class="input input-sm grow" placeholder="دلیل بازگشت (الزامی)" required><button class="btn btn-secondary btn-sm">{% icon "refresh" %}بازگشت به این نسخه</button></form>{% endif %}
+      </div></li>{% endfor %}</ol>
+    {% else %}{% include "components/state.html" with title="هنوز تغییری ثبت نشده؛ مقدار پیش‌فرض اعمال می‌شود." compact=True %}{% endif %}
+  </div></aside></div>

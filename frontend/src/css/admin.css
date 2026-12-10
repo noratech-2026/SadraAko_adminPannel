@@ -1,0 +1,29 @@
+/* Sadra Ako back office — the single stylesheet (compiled to static/dist/admin.css).
+   Same design system as the public site (owned copy; the admin repo deploys independently), loaded in the
+   order the prototype used for /admin: tokens → typography → base → layout → components → app → flows →
+   admin → responsive. Unlayered, so it always wins over the prefixed, layered Tailwind utilities. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./design/variables.css";
+@import "./design/typography.css";
+@import "./design/base.css";
+@import "./design/layout.css";
+@import "./design/components.css";
+@import "./design/jdate-picker.css";
+@import "./design/pages/app.css";
+@import "./design/pages/flows.css";
+@import "./design/pages/admin.css";
+@import "./design/pages/repairs.css";
+@import "./design/pages/orders.css";
+@import "./design/pages/club.css";
+@import "./design/pages/finance.css";
+@import "./design/pages/training.css";
+@import "./design/pages/settings.css";
+@import "./design/pages/messages.css";
+@import "./design/pages/journal.css";
+@import "./design/responsive.css";
+
+@source "../../../templates";
+@source "../../../apps";
+@source "../../../static/js";

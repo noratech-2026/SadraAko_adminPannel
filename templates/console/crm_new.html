@@ -1,0 +1,17 @@
+{% extends "console/shell.html" %}
+{% block title %}سرنخ جدید{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های CRM" %}
+<form class="card card-pad stack mt-4" method="post" action="/crm/new" novalidate style="max-width:880px">{% csrf_token %}
+  <div><h2 class="t-h3">سرنخ جدید</h2><p class="t-small t-muted">اگر برای این شماره سرنخ بازی وجود داشته باشد، این درخواست به تاریخچه‌ی همان اضافه می‌شود (سرنخ تکراری ساخته نمی‌شود).</p></div>
+  <fieldset class="form-section"><legend>{% icon "user" %} تماس</legend><div class="form-grid">
+    <div class="field"><label class="field__label" for="ln">نام</label><input id="ln" name="full_name" class="input" value="{{ values.full_name|default:'' }}" required>{% include "console/partials/_field_error.html" with msg=errors.full_name %}</div>
+    <div class="field"><label class="field__label" for="lp">موبایل</label><input id="lp" name="phone" class="input input-ltr" inputmode="tel" placeholder="0912…" value="{{ values.phone|default:'' }}" required>{% include "console/partials/_field_error.html" with msg=errors.phone %}</div>
+    <div class="field"><label class="field__label" for="lo">نام کلینیک / سالن</label><input id="lo" name="org_name" class="input" value="{{ values.org_name|default:'' }}"></div>
+    <div class="field"><label class="field__label" for="lpe">نوع مشتری</label><select id="lpe" name="persona" class="select">{% for k, label in data.personas %}<option value="{{ k }}" {% if values.persona == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></div></fieldset>
+  <fieldset class="form-section"><legend>{% icon "trend" %} فرصت فروش</legend><div class="form-grid">
+    <div class="field"><label class="field__label" for="ls">منبع</label><select id="ls" name="source" class="select">{% for k, label in data.sources %}<option value="{{ k }}" {% if values.source == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label class="field__label" for="lv">ارزش برآوردی (تومان)</label><input id="lv" name="value_estimate_toman" class="input input-ltr" inputmode="numeric" data-money value="{{ values.value_estimate_toman|default_if_none:'' }}"></div>
+    <div class="field" style="grid-column:1/-1"><label class="field__label" for="li">علاقه‌مندی</label><input id="li" name="interest" class="input" value="{{ values.interest|default:'' }}" placeholder="هایفو برای سالن، بودجه ۲ میلیارد"></div>
+    {% if data.owners %}<div class="field"><label class="field__label" for="low">مسئول</label><select id="low" name="owner_id" class="select"><option value="">خودم</option>{% for o in data.owners %}<option value="{{ o.id }}" {% if values.owner_id == o.id|stringformat:"s" %}selected{% endif %}>{{ o.full_name }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="field" style="grid-column:1/-1"><label class="field__label" for="lnote">یادداشت اول (اختیاری)</label><textarea id="lnote" name="note" class="textarea" rows="2">{{ values.note|default:'' }}</textarea></div></div></fieldset>
+  <div class="row row-wrap"><a class="btn btn-ghost" href="/crm">انصراف</a><button class="btn btn-primary">{% icon "plus" %}ثبت سرنخ</button></div></form>{% endblock %}

@@ -1,0 +1,10 @@
+<div class="spec-row fin-line" data-fin-line>
+  <select name="line_kind" class="select select-sm" aria-label="نوع ردیف" data-line-kind>{% for k in settings.line_kinds %}<option value="{{ k.key }}" {% if ln.kind == k.key %}selected{% elif not ln.kind and k.key == "device" %}selected{% endif %}>{{ k.label }}</option>{% endfor %}</select>
+  <div class="lookup fin-line__desc"><input name="line_description" class="input input-sm" aria-label="شرح ردیف" placeholder="شرح، یا نام قطعه / مدل دستگاه برای جست‌وجو" value="{{ ln.description|default:'' }}" data-lookup="part" autocomplete="off"><input type="hidden" name="line_part_id" value="{{ ln.part_id|default:'' }}" data-lookup-id="part"><input type="hidden" name="line_device_model_id" value="{{ ln.device_model_id|default:'' }}" data-lookup-id="model"><ul class="lookup__list" role="listbox" hidden></ul></div>
+  <input name="line_quantity" class="input input-sm input-ltr fin-line__qty" inputmode="decimal" aria-label="تعداد" placeholder="تعداد" value="{{ ln.quantity|default:1 }}" data-line-qty>
+  <input name="line_unit_price" class="input input-sm input-ltr" inputmode="numeric" data-money aria-label="مبلغ واحد با مالیات (تومان)" placeholder="مبلغ واحد (تومان)" value="{{ ln.unit_price|default:'' }}" data-line-price>
+  <input name="line_discount" class="input input-sm input-ltr" inputmode="numeric" data-money aria-label="تخفیف ردیف (تومان)" placeholder="تخفیف ردیف (تومان)" value="{% if ln.discount %}{{ ln.discount }}{% endif %}" data-line-discount>
+  <select name="line_tax_category" class="select select-sm" aria-label="دسته‌ی مالیاتی" data-line-tax><option value="">خودکار</option>{% for c in settings.categories %}<option value="{{ c.key }}" {% if ln.tax_category == c.key %}selected{% endif %}>{{ c.name }} ({{ c.rate|default:"—"|fa_digits }}٪)</option>{% endfor %}</select>
+  <output class="fin-line__total num" data-line-total>—</output>
+  <button type="button" class="icon-btn" data-remove-row aria-label="حذف ردیف">{% icon "trash" %}</button>
+</div>

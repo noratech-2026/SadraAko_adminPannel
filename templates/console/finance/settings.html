@@ -1,0 +1,46 @@
+{% extends "console/shell.html" %}
+{% block title %}تنظیمات مالی و مالیاتی{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">تنظیمات مالی و مالیاتی</h2><p class="t-small t-muted">نرخ‌ها و معافیت‌ها را حسابدار تعیین می‌کند (ماده‌ی ۹ قانون مالیات بر ارزش افزوده). نرخ تازه از تاریخ شروعش اعمال می‌شود و صورتحساب‌های قبلی تغییر نمی‌کنند.</p></div></div>
+{% with can=data.can.settings %}
+<section class="card mt-4" id="category"><div class="card__head"><h2>دسته‌های مالیاتی و شناسه‌ی کالا / خدمت</h2></div><div class="card__body stack">
+  {% for c in data.categories %}<details class="fin-cat"{% if not c.goods_id %} open{% endif %}><summary><b>{{ c.name }}</b> <span class="badge">{% if c.rate == "0" %}معاف{% else %}{{ c.rate|default:"—"|fa_digits }}٪{% endif %}</span> {% if c.goods_id %}<span class="t-caption">شناسه <bdi class="ltr">{{ c.goods_id }}</bdi></span>{% else %}<span class="badge badge-warning">شناسه‌ی کالا ندارد — ارسال به مودیان متوقف است</span>{% endif %}</summary>
+    <div class="grid grid-2 mt-3" style="align-items:start">
+      <form method="post" class="stack">{% csrf_token %}<input type="hidden" name="what" value="category"><input type="hidden" name="key" value="{{ c.key }}">
+        <div class="field"><label class="field__label" for="cn-{{ c.key }}">نام</label><input id="cn-{{ c.key }}" name="name" class="input" value="{{ c.name }}" {% if not can %}disabled{% endif %}></div>
+        <div class="form-grid"><div class="field"><label class="field__label" for="cg-{{ c.key }}">شناسه‌ی کالا / خدمت (۱۳ رقم)</label><input id="cg-{{ c.key }}" name="goods_id" class="input input-ltr" inputmode="numeric" maxlength="13" value="{{ c.goods_id }}" {% if not can %}disabled{% endif %}></div>
+          <div class="field"><label class="field__label" for="cu-{{ c.key }}">واحد</label><input id="cu-{{ c.key }}" name="unit_label" class="input" value="{{ c.unit_label }}" {% if not can %}disabled{% endif %}></div></div>
+        <label class="check"><input type="checkbox" name="is_active" value="1" {% if c.is_active %}checked{% endif %} {% if not can %}disabled{% endif %}>فعال</label>
+        {% if can %}<button class="btn btn-secondary btn-sm">ذخیره</button>{% endif %}</form>
+      <div class="stack"><h3 class="t-small">تاریخچه‌ی نرخ</h3><ul class="inv-list">{% for r in c.rates %}<li class="inv-list__row"><span class="grow">از {{ r.valid_from|jdate }}{% if r.note %}<span class="cell-sub">{{ r.note }}</span>{% endif %}</span><b>{% if r.percent == "0" %}معاف{% else %}{{ r.percent|fa_digits }}٪{% endif %}</b></li>{% endfor %}</ul>
+        {% if can %}<form method="post" class="form-grid" id="rate">{% csrf_token %}<input type="hidden" name="what" value="rate"><input type="hidden" name="key" value="{{ c.key }}">
+          <div class="field"><label class="field__label" for="rp-{{ c.key }}">نرخ تازه ٪ (۰ = معاف)</label><input id="rp-{{ c.key }}" name="percent" class="input input-ltr" inputmode="decimal" required></div>
+          <div class="field"><label class="field__label" for="rv-{{ c.key }}">از تاریخ</label><input id="rv-{{ c.key }}" name="valid_from" type="date" class="input input-ltr" required></div>
+          <div class="field"><label class="field__label" for="rn-{{ c.key }}">مرجع (مثلاً قانون بودجه)</label><input id="rn-{{ c.key }}" name="note" class="input"></div>
+          <div class="field"><span class="field__label">&nbsp;</span><button class="btn btn-soft btn-sm">افزودن نرخ</button></div></form>{% endif %}</div>
+    </div></details>{% endfor %}
+</div></section>
+
+<div class="grid grid-2 mt-4" style="align-items:start">
+  <section class="card" id="assign"><div class="card__head"><h2>دسته‌های کالا ← دسته‌ی مالیاتی</h2></div><div class="card__body stack">
+    <p class="t-caption">بدون انتخاب: قطعه‌ها «قطعات و لوازم مصرفی» و دستگاه‌ها «دستگاه لیزر و زیبایی».</p>
+    <h3 class="t-small">قطعات</h3>{% for pc in data.part_categories %}<form method="post" class="fin-assign" data-autosubmit>{% csrf_token %}<input type="hidden" name="what" value="assign"><input type="hidden" name="part_category_id" value="{{ pc.id }}"><label for="pa-{{ pc.id }}">{{ pc.name }}</label><select id="pa-{{ pc.id }}" name="key" class="select select-sm" {% if not can %}disabled{% endif %}><option value="">پیش‌فرض</option>{% for c in data.categories %}<option value="{{ c.key }}" {% if pc.tax_category == c.key %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></form>{% endfor %}
+    <h3 class="t-small mt-3">دستگاه‌ها</h3>{% for dc in data.device_categories %}<form method="post" class="fin-assign" data-autosubmit>{% csrf_token %}<input type="hidden" name="what" value="assign"><input type="hidden" name="device_category_id" value="{{ dc.id }}"><label for="da-{{ dc.id }}">{{ dc.name }}</label><select id="da-{{ dc.id }}" name="key" class="select select-sm" {% if not can %}disabled{% endif %}><option value="">پیش‌فرض</option>{% for c in data.categories %}<option value="{{ c.key }}" {% if dc.tax_category == c.key %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></form>{% endfor %}
+  </div></section>
+  <section class="card" id="accounts"><div class="card__head"><h2>کدینگ حساب‌ها (سند حسابداری)</h2></div><div class="card__body">
+    <form method="post" class="stack">{% csrf_token %}<input type="hidden" name="what" value="accounts">
+      {% for a in data.accounts %}<div class="fin-assign"><label for="ac-{{ a.key }}">{{ a.name }}</label><input id="ac-{{ a.key }}" name="code_{{ a.key }}" class="input input-sm input-ltr" value="{{ a.code }}" placeholder="کل-معین-تفصیلی" {% if not can %}disabled{% endif %}></div>{% endfor %}
+      {% if can %}<button class="btn btn-secondary btn-sm">ذخیره‌ی کدها</button>{% endif %}</form></div></section>
+</div>
+
+<div class="grid grid-2 mt-4" style="align-items:start">
+  <section class="card" id="goods"><div class="card__head"><h2>شناسه‌ی اختصاصی کالا</h2></div><div class="card__body stack">
+    <p class="t-caption">اگر کالایی شناسه‌ی جدا از دسته‌اش دارد این‌جا ثبت کنید. {% if data.missing_parts %}{{ data.missing_parts|length }} قطعه نه خودش شناسه دارد نه دسته‌اش.{% endif %}</p>
+    {% for m in data.models|slice:":30" %}<form method="post" class="fin-assign">{% csrf_token %}<input type="hidden" name="what" value="goods"><input type="hidden" name="model_id" value="{{ m.id }}"><label for="gm-{{ m.id }}"><bdi class="ltr">{{ m.name }}</bdi></label><input id="gm-{{ m.id }}" name="goods_id" class="input input-sm input-ltr" maxlength="13" value="{{ m.goods_id }}" placeholder="از دسته" {% if not can %}disabled{% endif %}>{% if can %}<button class="btn btn-ghost btn-sm">ذخیره</button>{% endif %}</form>{% endfor %}
+  </div></section>
+  <section class="card"><div class="card__head"><h2>مشخصات فروشنده روی صورتحساب</h2></div><div class="card__body">
+    <dl class="kv"><div><dt>نام</dt><dd>{{ data.seller.name|default:"—" }}</dd></div><div><dt>شناسه‌ی ملی</dt><dd><bdi class="ltr">{{ data.seller.national_id|default:"—" }}</bdi></dd></div><div><dt>شماره‌ی اقتصادی</dt><dd><bdi class="ltr">{{ data.seller.economic_no|default:"—" }}</bdi></dd></div><div><dt>کد پستی</dt><dd><bdi class="ltr">{{ data.seller.postal_code|default:"—" }}</bdi></dd></div><div><dt>نشانی</dt><dd>{{ data.seller.address|default:"—" }}</dd></div><div><dt>کد شعبه</dt><dd>{{ data.seller.branch_code|default:"—" }}</dd></div><div><dt>دوره‌ی بسته‌شده تا</dt><dd>{% if data.locked_until %}{{ data.locked_until|jdate }}{% else %}—{% endif %}</dd></div></dl>
+    <p class="t-caption mt-3">این مقادیر از تنظیمات سرور (FINANCE_SELLER_*) خوانده می‌شود و روی هر صورتحساب هنگام صدور ثبت می‌شود.</p></div></section>
+</div>
+{% endwith %}
+{% endblock %}

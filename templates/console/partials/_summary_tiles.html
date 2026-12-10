@@ -1,0 +1,5 @@
+<div class="kpi-row kpi-row--compact">
+  <div class="kpi"><span class="kpi__label">{% icon "layers" %}ماژول</span><span class="kpi__value">{{ s.modules|fa_num }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "key" %}مجوز</span><span class="kpi__value">{{ s.permissions|fa_num }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "alert" %}مجوز حساس</span><span class="kpi__value">{{ s.sensitive|fa_num }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "target" %}محدوده‌ی رکورد</span><span class="kpi__value kpi__value--text">{{ s.scope }}</span></div></div>

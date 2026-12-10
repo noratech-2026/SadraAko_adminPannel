@@ -1,0 +1,6 @@
+{% extends "console/shell.html" %}
+{% block title %}مدل جدید{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="مدل جدید" subtitle="همه‌ی ویژگی‌هایی که در صفحه‌ی دستگاه نمایش داده می‌شود. بعد از ساخت: واریانت (مشخصات فنی و قیمت)، تصویر/ویدیو و سؤالات متداول را اضافه و سپس منتشر کنید." %}
+<form class="card card-pad stack" method="post" action="/catalog/models/new" novalidate>{% csrf_token %}
+  {% include "console/partials/_model_fields.html" %}
+  <div class="row row-wrap"><a class="btn btn-ghost" href="/catalog">انصراف</a><button class="btn btn-primary">{% icon "plus" %}ساخت مدل</button></div></form>{% endblock %}

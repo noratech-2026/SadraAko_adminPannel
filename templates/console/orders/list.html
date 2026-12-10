@@ -1,0 +1,18 @@
+{% extends "console/shell.html" %}
+{% load orders_admin %}
+{% block title %}فهرست سفارش‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های سفارش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">{% if f.queue %}{{ queue_labels|get:f.queue }}{% else %}فهرست سفارش‌ها{% endif %}</h2><p class="t-small t-muted">{{ data.items|length|fa_num }} سفارش</p></div>
+  <a class="btn btn-secondary btn-sm" href="/orders/list?{{ request.GET.urlencode }}&format=csv" hx-boost="false">{% icon "download" %}CSV</a></div>
+<form class="filter-bar card card-pad-sm mt-4" method="get" action="/orders/list" data-autosubmit aria-label="فیلتر سفارش‌ها"><label class="sr-only" for="oq">جستجو</label><input id="oq" name="q" class="input" type="search" placeholder="کد سفارش، نام یا موبایل…" value="{{ f.q }}">
+  <select name="status" class="select" aria-label="وضعیت"><option value="">همه‌ی وضعیت‌ها</option><option value="open" {% if f.status == "open" %}selected{% endif %}>باز (تحویل‌نشده)</option>{% for k, label in meta.statuses %}<option value="{{ k }}" {% if f.status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="method" class="select" aria-label="روش ارسال"><option value="">همه‌ی روش‌های ارسال</option>{% for k, label in meta.methods %}<option value="{{ k }}" {% if f.method == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  {% if f.queue %}<input type="hidden" name="queue" value="{{ f.queue }}"><a class="btn btn-ghost btn-sm" href="/orders/list">{% icon "close" %}حذف صف</a>{% endif %}</form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">سفارش‌ها</caption><thead><tr><th scope="col">کد</th><th scope="col">مشتری</th><th scope="col">وضعیت</th><th scope="col">ارسال</th><th scope="col" class="num">اقلام</th>{% if data.can.money %}<th scope="col" class="num">مبلغ</th>{% endif %}<th scope="col">ثبت</th></tr></thead><tbody>
+  {% for o in data.items %}<tr><td><a class="cell-main" href="/orders/{{ o.id }}"><bdi class="ltr">{{ o.code }}</bdi></a>{% if o.official_invoice %}<div class="cell-sub">فاکتور رسمی</div>{% endif %}</td>
+    <td>{{ o.customer.full_name }}<div class="cell-sub"><bdi class="ltr">{{ o.customer.phone|phone }}</bdi></div></td>
+    <td><span class="badge badge-dot {{ o.status|order_tone }}">{{ o.status_label }}</span></td><td>{{ o.method_label }}{% if o.city %}<div class="cell-sub">{{ o.city }}</div>{% endif %}</td>
+    <td class="num">{{ o.units|default:0|fa_num }}</td>{% if data.can.money %}<td class="num">{{ o.total_toman|toman }}{% if o.coupon_code %}<div class="cell-sub"><bdi class="ltr">{{ o.coupon_code }}</bdi></div>{% endif %}</td>{% endif %}
+    <td>{{ o.created_at|relative }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card mt-4"><div class="card__body">{% include "components/state.html" with title="سفارشی پیدا نشد" compact=True %}</div></div>{% endif %}
+{% endblock %}

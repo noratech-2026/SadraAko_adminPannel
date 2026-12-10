@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}ورود کارکنان{% endblock %}
+{% block body_class %}is-site{% endblock %}
+{% block body %}<main id="main" tabindex="-1" class="section">
+  <div class="container" style="max-width:520px">
+    <div class="card card-pad stack">
+      <div class="row" style="justify-content:center"><img src="{% static 'assets/brand/logo-full.png' %}" alt="صدرا آکو" style="max-height:96px"></div>
+      <div style="text-align:center"><h1 class="t-h3">ورود کارکنان</h1><p class="t-small t-muted mt-2">پنل مدیریت صدرا آکو — فقط برای کارکنان</p></div>
+      {% if error %}<div class="alert alert-danger" role="alert">{% icon "alert" %}<div>{{ error }}</div></div>{% endif %}
+      <form method="post" action="/login{% if next %}?next={{ next|urlencode }}{% endif %}" class="stack" novalidate>{% csrf_token %}
+        <div class="field"><label class="field__label" for="phone">شماره موبایل</label><input id="phone" name="phone" class="input input-ltr" inputmode="tel" autocomplete="username" value="{{ phone }}" required autofocus></div>
+        <div class="field"><label class="field__label" for="password">رمز عبور</label><input id="password" name="password" type="password" class="input input-ltr" autocomplete="current-password" required></div>
+        <button class="btn btn-primary btn-block btn-lg">{% icon "login" %}ورود</button>
+      </form>
+      <p class="t-caption" style="text-align:center">{% icon "lock" %} هر ورود موفق یا ناموفق در لاگ امنیتی ثبت می‌شود.</p>
+    </div>
+    {% if test_accounts %}<section class="card card-pad stack mt-4" aria-labelledby="test-accounts-title" data-test-accounts>
+      <div class="row row-between row-wrap"><h2 id="test-accounts-title" class="t-h4">{% icon "info" %} راهنما: حساب‌های آزمایشی</h2><span class="badge badge-demo">فقط محیط توسعه</span></div>
+      <p class="t-small t-muted">روی هر نقش بزنید تا شماره و رمز در فرم ورود قرار بگیرد و وارد شوید. رمز همه‌ی حساب‌ها: <bdi class="ltr"><b>{{ test_accounts.password }}</b></bdi></p>
+      <div class="role-grid" style="grid-template-columns:1fr">{% for a in test_accounts.staff %}<button type="button" class="role-card" data-fill-phone="{{ a.phone }}" data-fill-password="{{ test_accounts.password }}"><span class="avatar">{% icon a.icon %}</span><span class="grow"><b>{{ a.label }} — <bdi class="ltr">{{ a.phone }}</bdi></b><span>{{ a.text }}</span></span></button>{% endfor %}
+        <a class="role-card" href="{{ public_site_url }}/login" target="_blank" rel="noopener" hx-boost="false"><span class="avatar avatar-brand">{% icon test_accounts.customer.icon %}</span><span class="grow"><b>{{ test_accounts.customer.label }} — <bdi class="ltr">{{ test_accounts.customer.phone }}</bdi></b><span>{{ test_accounts.customer.text }}</span></span>{% icon "external" %}</a></div>
+    </section>{% endif %}
+  </div>
+</main>{% endblock %}

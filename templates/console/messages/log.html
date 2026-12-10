@@ -1,0 +1,44 @@
+{% extends "console/shell.html" %}{% load settings_admin %}
+{% block title %}گزارش ارسال پیام‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های پیام‌ها" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">گزارش ارسال</h2><p class="t-small t-muted">هر پیام برای هر راه (پیامک، بله، پنل) یک ردیف است، با متن دقیقی که رفته. پیام‌های زمان‌بندی‌شده و پیام‌هایی که دیگر لازم نبودند هم این‌جاست. ۱۲ ماه نگه داشته می‌شود.</p></div>
+  <a class="btn btn-secondary btn-sm" href="/messages/log?{{ csv_query }}{% if csv_query %}&amp;{% endif %}export=csv" hx-boost="false">{% icon "download" %}CSV همین فهرست</a></div>
+<div class="sr-kpis ev-kpis mt-4">
+  <a class="kpi kpi--link" href="/messages/log?channel=sms&amp;status=sent"><span class="kpi__label">{% icon "sms" %}پیامک امروز</span><span class="kpi__value">{{ data.kpis.sent_today|fa_num }}</span></a>
+  <a class="kpi kpi--link{% if data.kpis.failed_week %} kpi--danger{% endif %}" href="/messages/log?status=failed"><span class="kpi__label">{% icon "alert" %}ناموفق — ۷ روز</span><span class="kpi__value">{{ data.kpis.failed_week|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/messages/log?status=scheduled"><span class="kpi__label">{% icon "clock" %}زمان‌بندی‌شده</span><span class="kpi__value">{{ data.kpis.scheduled|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/messages/log?status=skipped"><span class="kpi__label">{% icon "close" %}لغو خودکار — ۷ روز</span><span class="kpi__value">{{ data.kpis.skipped_week|fa_num }}</span></a>
+</div>
+<form class="filter-bar card card-pad-sm mt-4 msg-filter" method="get" action="/messages/log" data-autosubmit aria-label="فیلتر پیام‌ها">
+  <label class="sr-only" for="mq">جستجو</label><input id="mq" name="q" class="input" type="search" placeholder="کد سفارش / وقت / تعمیر، نام، ۴ رقم آخر موبایل یا بخشی از متن" value="{{ f.q }}">
+  <label class="sr-only" for="mf">گروه</label><select id="mf" name="family" class="select"><option value="">همه‌ی گروه‌ها</option>{% for x in data.families %}<option value="{{ x.key }}"{% if f.family == x.key %} selected{% endif %}>{{ x.label }}</option>{% endfor %}</select>
+  <label class="sr-only" for="mc">راه</label><select id="mc" name="channel" class="select"><option value="">همه‌ی راه‌ها</option><option value="sms"{% if f.channel == "sms" %} selected{% endif %}>پیامک</option><option value="bale"{% if f.channel == "bale" %} selected{% endif %}>بله</option><option value="panel"{% if f.channel == "panel" %} selected{% endif %}>پنل</option><option value="auto"{% if f.channel == "auto" %} selected{% endif %}>زمان‌بندی و لغو خودکار</option></select>
+  <label class="sr-only" for="ms">وضعیت</label><select id="ms" name="status" class="select"><option value="">همه‌ی وضعیت‌ها</option>{% for s in data.statuses %}<option value="{{ s.key }}"{% if f.status == s.key %} selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+  <label class="sr-only" for="m1">از تاریخ</label><input id="m1" name="since" type="date" class="input input-ltr" value="{{ f.since }}" data-placeholder="از تاریخ">
+  <label class="sr-only" for="m2">تا تاریخ</label><input id="m2" name="until" type="date" class="input input-ltr" value="{{ f.until }}" data-placeholder="تا تاریخ">
+  {% if f.customer %}<input type="hidden" name="customer" value="{{ f.customer }}"><a class="chip is-active" href="/messages/log">فقط یک مشتری {% icon "close" %}</a>{% endif %}
+</form>
+{% if data.items %}<ul class="ev-list mt-4">{% for m in data.items %}<li class="card ev-row msg-row msg-row--{{ m.status }}">
+  <span class="msg-row__channel" title="{% if m.channel == 'sms' %}پیامک{% elif m.channel == 'bale' %}بله{% elif m.channel == 'panel' %}پنل{% else %}زمان‌بندی{% endif %}">{% if m.channel == "auto" %}{% icon "clock" %}{% else %}{% icon m.channel|channel_icon %}{% endif %}</span>
+  <div class="ev-row__main"><div class="row row-wrap"><b>{% if m.rule %}{{ m.rule.name }}{% elif m.event %}{{ m.event.label }}{% else %}پیام{% endif %}</b>{% if m.event %}<span class="t-caption">— {{ m.event.label }}</span>{% endif %}<span class="badge {{ m.status|msg_tone }}">{{ m.status_label }}</span></div>
+    <span class="t-caption">{% if m.status == "scheduled" or m.status == "held" %}ارسال {{ m.at|jdatetime }}{% else %}{{ m.at|jdatetime }}{% endif %}{% if m.ref %} · <bdi class="ltr">{{ m.ref }}</bdi>{% endif %}{% if m.customer %} · <a href="/customers/{{ m.customer.id }}">{{ m.customer.name }}</a> <bdi class="ltr">{% if m.customer.phone|slice:":1" == "…" %}{{ m.customer.phone|fa_digits }}{% else %}{{ m.customer.phone|phone|fa_digits }}{% endif %}</bdi>{% endif %}</span>
+    {% if m.text %}<p class="msg-row__text">{{ m.text }}</p>{% endif %}
+    {% if m.reason %}<span class="t-caption msg-row__reason">{% icon "info" %}{{ m.reason }}</span>{% elif m.error %}<span class="field__error">{% icon "alert" %}{{ m.error }}</span>{% endif %}</div>
+  <div class="ev-row__actions"><button type="button" class="btn btn-ghost btn-sm" data-open-drawer="msg-{{ m.id }}">جزئیات</button>
+    {% if data.can_retry and m.status == "failed" %}<form method="post" action="/events">{% csrf_token %}<input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="action" value="retry"><button class="btn btn-secondary btn-sm">{% icon "refresh" %}تلاش دوباره</button></form>{% endif %}</div>
+  <template id="msg-{{ m.id }}"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="mt-{{ m.id }}">
+    <div class="drawer__head"><h2 id="mt-{{ m.id }}" class="t-h4">{% if m.rule %}{{ m.rule.name }}{% else %}پیام{% endif %}</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+    <div class="drawer__body stack"><dl class="summary-list"><div><dt>وضعیت</dt><dd><span class="badge {{ m.status|msg_tone }}">{{ m.status_label }}</span></dd></div>
+      <div><dt>راه</dt><dd>{% if m.channel == "sms" %}پیامک{% elif m.channel == "bale" %}بله{% elif m.channel == "panel" %}پنل مشتری{% else %}زمان‌بندی خودکار{% endif %}</dd></div>
+      <div><dt>{% if m.status == "scheduled" or m.status == "held" %}زمان ارسال{% else %}زمان{% endif %}</dt><dd>{{ m.at|jdatetime }}</dd></div>
+      {% if m.event %}<div><dt>رویداد</dt><dd>{{ m.event.label }}</dd></div>{% endif %}
+      {% if m.customer %}<div><dt>مشتری</dt><dd><a href="/customers/{{ m.customer.id }}">{{ m.customer.name }}</a> <bdi class="ltr">{% if m.customer.phone|slice:":1" == "…" %}{{ m.customer.phone|fa_digits }}{% else %}{{ m.customer.phone|phone|fa_digits }}{% endif %}</bdi></dd></div>{% endif %}
+      {% if m.ref %}<div><dt>مرجع</dt><dd><bdi class="ltr">{{ m.ref }}</bdi></dd></div>{% endif %}
+      {% if m.attempts > 1 %}<div><dt>تلاش‌ها</dt><dd>{{ m.attempts|fa_num }}</dd></div>{% endif %}</dl>
+      {% if m.text %}<div class="msg-phone msg-phone--inline"><div class="msg-phone__screen"><p class="msg-bubble">{{ m.text }}</p></div></div>{% endif %}
+      {% if m.reason %}<div class="alert alert-info">{% icon "info" %}<span>{{ m.reason }}</span></div>{% endif %}{% if m.error %}<div class="alert alert-danger">{% icon "alert" %}<span>{{ m.error }}</span></div>{% endif %}
+      {% if m.rule %}<a class="btn btn-ghost btn-sm" href="/messages?family={{ m.event.family }}#ev-{{ m.event.key|anchor|slice:'2:' }}">{% icon "edit" %}تنظیم این پیام</a>{% endif %}</div></aside></div></template>
+</li>{% endfor %}</ul>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with title="پیامی با این فیلتر نیست." compact=True %}{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "console/shell.html" %}{% load finance_admin %}
+{% block title %}دریافت‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">دریافت‌ها</h2><p class="t-small t-muted">هر ریالی که می‌گیریم: درگاه، نقد، کارت‌خوان، واریز، چک و اعتبار خرید. دریافت‌های غیراینترنتی را از صفحه‌ی صورتحساب ثبت کنید.</p></div>
+  <div class="fin-total"><span class="t-caption">جمع معتبر این فهرست</span><b>{{ total|toman }}</b></div></div>
+{% if data.can.create %}<details class="card card-pad mt-4"><summary class="t-semibold">{% icon "academy" %} ثبت واریز شهریه‌ی دوره (کلینیک)</summary>
+  <p class="t-small t-muted mt-2">کد ثبت‌نام <bdi class="ltr">SA-A-…</bdi> را از شرح واریز بردارید. با ثبت مبلغ، صندلی‌های دوره فعال و فاکتور صادر می‌شود.</p>
+  <form class="form-grid mt-3" method="post" action="/finance/receipts" novalidate>{% csrf_token %}
+    <div class="field"><label class="field__label" for="pc-code">کد ثبت‌نام</label><input id="pc-code" name="purchase_code" class="input input-ltr" placeholder="SA-A-XXXXXX" required></div>
+    <div class="field"><label class="field__label" for="pc-method">روش</label><select id="pc-method" name="method" class="select"><option value="transfer">واریز / پایا / ساتنا</option><option value="pos">کارت‌خوان</option><option value="cash">نقد</option></select></div>
+    <div class="field"><label class="field__label" for="pc-amount">مبلغ (تومان)</label><input id="pc-amount" name="amount" class="input input-ltr" inputmode="numeric" data-money required></div>
+    <div class="field"><label class="field__label" for="pc-ref">شماره‌ی پیگیری</label><input id="pc-ref" name="reference" class="input input-ltr"></div>
+    <div class="field"><label class="field__label" for="pc-note">یادداشت</label><input id="pc-note" name="note" class="input"></div>
+    <div class="field" style="align-self:end"><button class="btn btn-primary btn-sm">{% icon "check" %}ثبت دریافت</button></div></form></details>{% endif %}
+<form class="filter-bar card card-pad-sm mt-4" method="get" action="/finance/receipts" data-autosubmit aria-label="فیلتر دریافت‌ها"><label class="sr-only" for="rq">جستجو</label><input id="rq" name="q" class="input" type="search" placeholder="کد دریافت، مشتری، شماره‌ی پیگیری…" value="{{ f.q }}">
+  <select name="method" class="select" aria-label="روش"><option value="">همه‌ی روش‌ها</option>{% for m in data.methods %}<option value="{{ m.key }}" {% if f.method == m.key %}selected{% endif %}>{{ m.label }}</option>{% endfor %}</select>
+  <input name="start" type="date" class="input input-ltr" value="{{ f.start }}" aria-label="از تاریخ"><input name="end" type="date" class="input input-ltr" value="{{ f.end }}" aria-label="تا تاریخ"></form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">دریافت‌ها</caption><thead><tr><th scope="col">تاریخ</th><th scope="col">روش</th><th scope="col">مشتری</th><th scope="col">بابت</th><th scope="col" class="num">مبلغ</th><th scope="col">پیگیری</th><th scope="col">ثبت</th></tr></thead><tbody>
+  {% for r in data.items %}<tr{% if r.status == "cancelled" %} class="is-muted"{% endif %}><td>{{ r.received_on|jdate }}</td><td><span class="fin-method">{% icon r.method|method_icon %}{{ r.method_label }}</span>{% if r.status == "cancelled" %}<div class="cell-sub t-danger">باطل: {{ r.cancel_reason }}</div>{% endif %}</td><td>{{ r.customer.name }}</td>
+    <td>{% if r.invoice %}<a href="/finance/invoices/{{ r.invoice.id }}"><bdi class="ltr">{{ r.invoice.number|default:"پیش‌نویس" }}</bdi></a>{% elif r.order %}سفارش <bdi class="ltr">{{ r.order }}</bdi>{% elif r.ticket %}تعمیر <bdi class="ltr">{{ r.ticket }}</bdi>{% elif r.course_purchase %}دوره <bdi class="ltr">{{ r.course_purchase }}</bdi>{% endif %}<div class="cell-sub"><bdi class="ltr">{{ r.code }}</bdi></div></td>
+    <td class="num">{{ r.amount|toman }}</td><td>{% if r.reference %}<bdi class="ltr">{{ r.reference }}</bdi>{% else %}—{% endif %}{% if r.cheque %}<div class="cell-sub">چک {{ r.cheque.bank }} · {{ r.cheque.due_on|jdate }}</div>{% endif %}</td><td class="t-caption">{{ r.by }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="card mt-4"><div class="card__body">{% include "components/state.html" with title="دریافتی پیدا نشد" compact=True %}</div></div>{% endif %}
+{% endblock %}

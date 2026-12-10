@@ -1,0 +1,19 @@
+{% extends "console/shell.html" %}{% load settings_admin %}
+{% block title %}پیام‌های خودکار — {{ family.label }}{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های پیام‌ها" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">پیام‌های خودکار</h2><p class="t-small t-muted">برای هر اتفاق ببینید چه پیامی، کی و با چه متنی برای مشتری می‌رود. پیام زمان‌بندی‌شده درست پیش از ارسال دوباره بررسی می‌شود؛ اگر دیگر لازم نباشد (وقت لغو شده، سفارش لغو شده…) فرستاده نمی‌شود و در «گزارش ارسال» دلیلش را می‌بینید.</p></div>
+  <a class="btn btn-secondary btn-sm" href="/messages/log">{% icon "history" %}گزارش ارسال</a></div>
+<nav class="msg-families mt-4" aria-label="گروه رویدادها">{% for f in data.families %}<a class="msg-family{% if f.key == family.key %} is-active{% endif %}" href="/messages?family={{ f.key }}"{% if f.key == family.key %} aria-current="page"{% endif %}>{% icon f.icon %}<span>{{ f.label }}</span><span class="msg-family__count" title="پیام فعال">{{ f.active|fa_num }}</span>{% if f.no_template %}<span class="badge badge-warning" title="پیام فعال بدون قالب sms.ir">{% icon "alert" %}{{ f.no_template|fa_num }}</span>{% endif %}</a>{% endfor %}</nav>
+<p class="msg-legend t-caption">{% for c in data.categories %}<span class="msg-legend__item"><span class="msg-dot msg-dot--{{ c.key }}"></span>{{ c.label }}</span>{% endfor %}<span class="msg-legend__item">{% icon "arrowLeft" %}زمان از راست به چپ: «قبل» ← رویداد ← «بعد»</span></p>
+<div class="msg-events">{% for e in family.events %}<section class="card msg-event" id="ev-{{ e.key|anchor|slice:'2:' }}" aria-labelledby="h-{{ forloop.counter }}">
+  <div class="msg-event__head"><div><h3 id="h-{{ forloop.counter }}" class="t-h4">{{ e.label }}</h3>{% if e.timed %}<span class="t-caption">{% icon "clock" %} زمان‌دار: پیام‌ها «قبل» یا «بعد» از {{ e.anchor_label }} می‌روند</span>{% else %}<span class="t-caption">پیام‌ها همان لحظه یا مدتی بعد از این اتفاق می‌روند</span>{% endif %}</div>
+    {% if data.can.manage %}<button type="button" class="btn btn-soft btn-sm" hx-get="/messages/rules/new?event={{ e.key }}&amp;family={{ family.key }}" hx-target="body" hx-swap="beforeend">{% icon "plus" %}پیام تازه</button>{% endif %}</div>
+  <ol class="msg-line" aria-label="ترتیب پیام‌های {{ e.label }}">
+    {% for r in e.rules %}{% if r.position < 0 %}{% include "console/messages/_chip.html" %}{% endif %}{% endfor %}
+    <li class="msg-anchor" aria-label="خود رویداد"><span class="msg-anchor__dot">{% if e.timed %}{% icon "clock" %}{% else %}{% icon "flag" %}{% endif %}</span><span class="msg-anchor__label">{% if e.timed %}{{ e.anchor_label }}{% else %}{{ e.label }}{% endif %}</span></li>
+    {% for r in e.rules %}{% if r.position >= 0 %}{% include "console/messages/_chip.html" %}{% endif %}{% endfor %}
+  </ol>
+  {% if not e.rules %}<p class="t-small t-muted msg-empty">برای این رویداد پیامی تعریف نشده است.{% if data.can.manage %} با «پیام تازه» مثلاً یک پیام پیگیری یا نظرسنجی بسازید.{% endif %}</p>{% endif %}
+</section>{% endfor %}</div>
+{% if drawer %}{% include "console/messages/_rule_drawer.html" with d=drawer family=family.key %}{% endif %}
+{% endblock %}

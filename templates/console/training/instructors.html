@@ -1,0 +1,10 @@
+{% extends "console/shell.html" %}
+{% block title %}مدرس‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های آموزش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">مدرس‌ها</h2><p class="t-small t-muted">پروفایل در صفحه‌ی دوره نمایش داده می‌شود. اگر مدرس به حساب کارمند (با نقش «مدرس») وصل باشد، فقط کلاس‌های خودش را می‌بیند و حضور و غیاب و نمره ثبت می‌کند.</p></div></div>
+{% if can.update %}<details class="card card-pad mt-4"><summary class="t-semibold">{% icon "plus" %} مدرس تازه</summary>{% include "console/training/_instructor_form.html" with i=None %}</details>{% endif %}
+<div class="training-cards mt-4">{% for i in data.items %}<article class="card card-pad stack stack-sm{% if not i.is_active %} is-muted{% endif %}"><div class="row">{% if i.photo %}<img class="avatar avatar-lg" src="{{ i.photo }}" alt="" width="48" height="48">{% else %}<span class="avatar">{{ i.full_name|initials }}</span>{% endif %}<div><b>{{ i.full_name }}</b><div class="t-caption">{{ i.title }}</div></div></div>
+  <p class="t-caption">{{ i.bio|truncatechars:160 }}</p><p class="t-caption">{{ i.cohorts|fa_num }} کلاس{% if i.user_name %} · حساب: {{ i.user_name }}{% endif %}{% if not i.is_active %} · غیرفعال{% endif %}</p>
+  {% if can.update %}<details class="inline-edit"><summary class="btn btn-ghost btn-sm">{% icon "edit" %}ویرایش</summary>{% include "console/training/_instructor_form.html" %}
+    <form class="row row-wrap mt-2" method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="photo"><input type="hidden" name="id" value="{{ i.id }}"><input type="file" name="file" accept="image/jpeg,image/png,image/webp" class="input" aria-label="عکس" required><button class="btn btn-secondary btn-sm">{% icon "upload" %}عکس</button></form></details>{% endif %}</article>{% empty %}<p class="t-muted">مدرسی ثبت نشده است.</p>{% endfor %}</div>
+{% endblock %}

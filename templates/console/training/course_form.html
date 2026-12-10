@@ -1,0 +1,8 @@
+{% extends "console/shell.html" %}
+{% block title %}دوره‌ی تازه{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های آموزش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">دوره‌ی تازه</h2><p class="t-small t-muted">پس از ذخیره، فصل‌ها، درس‌ها، جزوه‌ها و بانک سؤال را اضافه کنید و دوره را منتشر کنید.</p></div></div>
+<form class="card card-pad stack mt-4" method="post" action="/training/courses/new" novalidate>{% csrf_token %}
+  {% include "console/training/_course_fields.html" %}
+  <div class="row"><button class="btn btn-primary">{% icon "check" %}ذخیره‌ی دوره</button><a class="btn btn-ghost" href="/training/courses">انصراف</a></div></form>
+{% endblock %}

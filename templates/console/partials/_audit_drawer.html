@@ -1,0 +1,8 @@
+{% load audit %}<div class="overlay drawer-overlay"><aside class="drawer drawer-wide" role="dialog" aria-modal="true" aria-labelledby="ad-{{ a.id }}">
+        <div class="drawer__head"><h2 id="ad-{{ a.id }}" class="t-h4">{{ a.action|action_label }} — {{ a.object_label|default:a.object_type }}</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+        <div class="drawer__body"><div class="stack">
+    <dl class="summary-list"><div><dt>زمان</dt><dd>{{ a.occurred_at|jdatetime }}</dd></div><div><dt>کاربر</dt><dd>{{ a.actor_label|default:"سیستم" }}{% if a.actor_roles %} <span class="t-caption">({{ a.actor_roles }})</span>{% endif %}</dd></div>
+      <div><dt>ماژول</dt><dd>{{ a.module|module_label }}</dd></div><div><dt>منبع</dt><dd><bdi class="ltr">{{ a.object_type }}</bdi> {% if a.object_id %}#<bdi class="ltr">{{ a.object_id }}</bdi>{% endif %}</dd></div>
+      {% if a.path %}<div><dt>درخواست</dt><dd><bdi class="ltr t-caption">{{ a.method }} {{ a.path }}</bdi></dd></div><div><dt>IP (پوشانده‌شده)</dt><dd><bdi class="ltr t-caption">{{ a.ip_prefix|default:"—" }}</bdi>{% if a.request_id %} · <bdi class="ltr t-caption">{{ a.request_id }}</bdi>{% endif %}</dd></div>{% endif %}</dl>
+    <section><h3 class="t-h4 mb-2">قبل / بعد</h3>{% compare_table a.before a.after %}</section>
+    <p class="t-caption">{% icon "info" %} برای حفظ حریم خصوصی، فقط پیشوند شبکه‌ی IP ذخیره می‌شود.</p></div></div></aside></div>

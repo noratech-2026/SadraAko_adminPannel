@@ -1,0 +1,17 @@
+{% extends "console/shell.html" %}{% load settings_admin %}
+{% block title %}تنظیمات — {{ group.label }}{% endblock %}
+{% block content %}
+<div class="inv-head"><div><h2 class="t-h3">تنظیمات کسب‌وکار</h2><p class="t-small t-muted">هر تغییر نسخه‌ی تازه‌ای با نام شما، زمان و دلیل است؛ می‌توانید آن را برای بعد زمان‌بندی کنید یا به نسخه‌ی قبلی برگردید. سفارش‌ها، پیش‌فاکتورها و صورتحساب‌های ثبت‌شده عدد خودشان را نگه می‌دارند.</p></div></div>
+{% if data.upcoming %}<div class="alert alert-info mt-4" role="status">{% icon "clock" %}<div class="grow"><b class="alert__title">{{ data.upcoming|length|fa_num }} تغییر زمان‌بندی‌شده</b>
+  <ul class="set-upcoming">{% for u in data.upcoming %}<li><a href="/settings?group={{ u.group }}#{{ u.key|anchor }}">{{ u.label }}</a> ← <b>{{ u.value|setting_display:u.kind }}</b> از {{ u.effective_from|jdatetime }} <span class="t-caption">({{ u.by }})</span></li>{% endfor %}</ul></div></div>{% endif %}
+<div class="set-layout mt-4">
+  <nav class="set-groups" aria-label="گروه‌های تنظیمات">{% for g in data.groups %}<a class="set-groups__item" href="/settings?group={{ g.key }}"{% if g.key == group.key %} aria-current="page"{% endif %}>{% icon g.icon %}<span class="grow">{{ g.label }}</span>{% if g.scheduled %}<span class="set-dot" title="تغییر زمان‌بندی‌شده"></span>{% endif %}{% if not g.can_edit %}{% icon "lock" %}{% endif %}</a>{% endfor %}</nav>
+  <section class="set-main" aria-labelledby="set-title">
+    <div class="set-main__head"><h3 id="set-title" class="t-h4">{% icon group.icon %}{{ group.label }}</h3>
+      <label class="sr-only" for="set-filter">جستجو در این گروه</label><input id="set-filter" class="input input-sm set-filter" type="search" placeholder="جستجو در این گروه…" data-setting-filter></div>
+    {% if not group.can_edit %}<p class="alert alert-warning">{% icon "lock" %}<span>این گروه را فقط می‌بینید؛ تغییرش با دارنده‌ی مجوز «<bdi class="ltr">{{ group.owner }}</bdi>» یا مدیر کل است.</span></p>{% endif %}
+    <div class="set-cards">{% for s in group.settings %}{% include "console/settings/_setting_card.html" %}{% endfor %}</div>
+    <p class="t-small t-muted set-empty" hidden data-setting-empty>تنظیمی با این عبارت در این گروه نیست.</p>
+  </section>
+</div>
+{% endblock %}

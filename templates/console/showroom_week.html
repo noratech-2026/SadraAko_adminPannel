@@ -1,0 +1,14 @@
+{% extends "console/shell.html" %}
+{% block title %}تقویم هفته{% endblock %}
+{% block content %}{% include "console/partials/_showroom_tabs.html" %}
+<div class="sr-head mt-4"><div><h2 class="t-h3">هفته‌ی {{ data.start|jdate }}</h2><p class="t-small t-muted">نوار هر زمان = تعداد رزرو از ظرفیت. «بستن روز» برای تعطیلی؛ رزروهای ثبت‌شده می‌مانند تا جابه‌جا یا لغو شوند.</p></div>
+  <div class="sr-head__tools"><div class="segmented" role="group" aria-label="هفته"><a class="segmented__btn" href="/showroom/week?start={{ prev_week }}">{% icon "chevronRight" %}قبلی</a><a class="segmented__btn" href="/showroom/week">این هفته</a><a class="segmented__btn" href="/showroom/week?start={{ next_week }}">بعدی{% icon "chevronLeft" %}</a></div>
+    {% if data.can.slots %}<a class="btn btn-secondary btn-sm" href="/showroom/slots">{% icon "plus" %}ساخت زمان</a>{% endif %}</div></div>
+<div class="week mt-4" role="list">{% for d in data.days %}<section class="week__day{% if d.closed %} is-closed{% endif %}{% if forloop.first and d.date == data.start %} is-first{% endif %}" role="listitem" aria-label="{{ d.date|weekday }} {{ d.date|jdate }}">
+  <header class="week__head"><div><b>{{ d.date|weekday }}</b><span class="t-caption">{{ d.date|jdate }}</span></div>
+    {% if data.can.slots and d.slots %}<form method="post" action="/showroom/day">{% csrf_token %}<input type="hidden" name="date" value="{{ d.date }}"><input type="hidden" name="capacity" value="{% if d.closed %}2{% else %}0{% endif %}"><button class="btn btn-ghost btn-xs" title="{% if d.closed %}باز کردن روز{% else %}بستن روز (تعطیلی){% endif %}">{% icon "power" %}{% if d.closed %}باز کن{% else %}ببند{% endif %}</button></form>{% endif %}</header>
+  {% if d.slots %}<ol class="week__slots">{% for s in d.slots %}<li class="week__slot{% if s.capacity == 0 %} is-closed{% elif s.appointments|length >= s.capacity %} is-full{% elif s.appointments %} is-busy{% endif %}">
+    <div class="week__slot-top"><b>{{ s.starts_at|hm }}</b><span class="t-caption">{% if s.capacity == 0 %}بسته{% else %}{{ s.appointments|length|fa_num }} از {{ s.capacity|fa_num }}{% endif %}</span></div>
+    {% if s.capacity %}<span class="week__meter" style="--fill: {% widthratio s.appointments|length s.capacity 100 %}%" aria-hidden="true"></span>{% endif %}
+    {% for a in s.appointments %}<a class="week__appt week__appt--{{ a.status }}" href="/showroom/appointments/{{ a.id }}" title="{{ a.customer }} — {{ a.device }} — {{ a.rep }}"><b>{{ a.customer }}</b><span><bdi class="ltr">{{ a.device }}</bdi></span></a>{% endfor %}</li>{% endfor %}</ol>
+  {% else %}<p class="week__empty">{% icon "minus" %}زمانی تعریف نشده</p>{% endif %}</section>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "console/shell.html" %}
+{% block title %}ثبت دستگاه مشتری{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="ثبت دستگاه مشتری" subtitle="دستگاه فروخته‌شده یا دستگاهی که کارشناس دیده است. ثبت توسط کارکنان «تأییدشده» است و کد شناسنامه‌ی QR بلافاصله ساخته می‌شود." %}
+<form class="card card-pad stack" method="post" action="/devices/new" novalidate data-device-form>{% csrf_token %}
+  <fieldset class="form-section"><legend>{% icon "user" %} مالک</legend>
+    <div class="field" style="max-width:360px"><label class="field__label" for="dp">موبایل مالک</label><input id="dp" name="phone" class="input input-ltr" inputmode="tel" value="{{ values.phone|default:'' }}" required placeholder="0912…" hx-get="/devices/customer-lookup" hx-trigger="input changed delay:400ms" hx-target="#customer-lookup" hx-swap="innerHTML" hx-include="this">{% include "console/partials/_field_error.html" with msg=errors.phone %}</div>
+    <div id="customer-lookup" aria-live="polite">{% include "console/partials/_customer_lookup.html" with found=None personas=data.personas %}</div></fieldset>
+  <fieldset class="form-section"><legend>{% icon "device" %} دستگاه</legend><div class="form-grid">
+    <div class="field"><label class="field__label" for="dm">مدل</label><select id="dm" name="model_id" class="select" required><option value="">انتخاب کنید</option>{% for m in data.models %}<option value="{{ m.id }}" {% if values.model_id == m.id %}selected{% endif %}>{{ m.brand__name }} — {{ m.name }}</option>{% endfor %}</select>{% include "console/partials/_field_error.html" with msg=errors.model_id %}</div>
+    <div class="field"><label class="field__label" for="ds">سریال (روی پلاک دستگاه)</label><input id="ds" name="serial" class="input input-ltr" value="{{ values.serial|default:'' }}" required placeholder="STI-24-0A7731">{% include "console/partials/_field_error.html" with msg=errors.serial %}<p class="field__hint">خط تیره، فاصله و حروف کوچک/بزرگ در تکراری‌بودن مهم نیست.</p></div>
+    <div class="field"><label class="field__label" for="dy">سال ساخت</label><input id="dy" name="manufacture_year" type="number" min="1990" max="2100" class="input input-ltr" value="{{ values.manufacture_year|default_if_none:'' }}"></div>
+    <div class="field"><label class="field__label" for="dn">نام دستگاه نزد مشتری</label><input id="dn" name="nickname" class="input" value="{{ values.nickname|default:'' }}" placeholder="شعبه‌ی ونک"></div>
+  </div></fieldset>
+  <fieldset class="form-section"><legend>{% icon "cart" %} خرید و گارانتی</legend>
+    <div class="row row-wrap">{% for k, label in data.sources %}<label class="check"><input type="radio" name="source" value="{{ k }}" {% if values.source == k %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+    <div class="form-grid mt-2">
+      <div class="field" data-when="source" data-values="sadra_ako"><label class="field__label" for="dv">واریانت فروخته‌شده</label><select id="dv" name="sold_variant_id" class="select"><option value="">—</option>{% for v in variants %}<option value="{{ v.id }}" data-model="{{ v.model }}" {% if values.sold_variant_id == v.id %}selected{% endif %}>{{ v.label }}</option>{% endfor %}</select>{% include "console/partials/_field_error.html" with msg=errors.sold_variant_id %}</div>
+      <div class="field"><label class="field__label" for="dpa">تاریخ خرید</label><input id="dpa" name="purchased_at" type="date" class="input input-ltr" value="{{ values.purchased_at|default_if_none:'' }}">{% include "console/partials/_field_error.html" with msg=errors.purchased_at %}</div>
+      <div class="field"><label class="field__label" for="dw">پایان گارانتی</label><input id="dw" name="warranty_until" type="date" class="input input-ltr" value="{{ values.warranty_until|default_if_none:'' }}">{% include "console/partials/_field_error.html" with msg=errors.warranty_until %}<p class="field__hint">روی شناسنامه‌ی عمومی «فعال تا …» نمایش داده می‌شود.</p></div>
+      <div class="field"><label class="field__label" for="dsc">شمارنده‌ی شات فعلی</label><input id="dsc" name="shot_count" class="input input-ltr" inputmode="numeric" value="{{ values.shot_count|default_if_none:'' }}" data-money></div>
+    </div></fieldset>
+  <div class="row row-wrap"><a class="btn btn-ghost" href="/devices">انصراف</a><button class="btn btn-primary">{% icon "qr" %}ثبت و ساخت شناسنامه</button></div></form>{% endblock %}

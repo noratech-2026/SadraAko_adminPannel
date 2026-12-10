@@ -1,0 +1,19 @@
+# Local development: source bind-mount, Django dev server, Tailwind watcher, port on 127.0.0.1 only.
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+services:
+  admin:
+    command: ["python", "manage.py", "runserver", "--nostatic", "0.0.0.0:8001"]  # static via urls → no-cache middleware
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+    volumes:
+      - .:/app
+    ports:
+      - "127.0.0.1:8101:8001"
+
+  css:
+    image: node:22.22-bookworm-slim
+    working_dir: /app
+    command: ["sh", "-c", "npm ci --ignore-scripts && npm run build:js && npm run watch:css"]
+    volumes:
+      - .:/app
+      - /app/node_modules

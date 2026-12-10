@@ -1,0 +1,11 @@
+<div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cd-{{ c.id|default:'new' }}">
+  <div class="drawer__head"><h2 id="cd-{{ c.id|default:'new' }}" class="t-h4">{% if c %}{{ c.name }}{% else %}دسته‌ی تازه{% endif %}</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/marketing/journal/setup" id="cf-{{ c.id|default:'new' }}" novalidate>{% csrf_token %}<input type="hidden" name="kind" value="category"><input type="hidden" name="id" value="{{ c.id|default:'' }}">
+    <div class="field"><label class="field__label" for="cn-{{ c.id|default:'new' }}">نام<span class="req">*</span></label><input id="cn-{{ c.id|default:'new' }}" name="name" class="input" maxlength="60" value="{{ c.name|default:'' }}" required></div>
+    <div class="field"><label class="field__label" for="cs-{{ c.id|default:'new' }}">نشانی</label><input id="cs-{{ c.id|default:'new' }}" name="slug" class="input input-ltr" dir="ltr" maxlength="60" value="{{ c.slug|default:'' }}" placeholder="خالی = از نام"></div>
+    <div class="field"><label class="field__label" for="ci-{{ c.id|default:'new' }}">معرفی (بالای صفحه‌ی دسته)</label><textarea id="ci-{{ c.id|default:'new' }}" name="intro" class="textarea" rows="3" maxlength="400">{{ c.intro|default:'' }}</textarea></div>
+    <div class="field"><label class="field__label" for="ct-{{ c.id|default:'new' }}">عنوان سئو</label><input id="ct-{{ c.id|default:'new' }}" name="seo_title" class="input" maxlength="70" value="{{ c.seo_title|default:'' }}"></div>
+    <div class="field"><label class="field__label" for="cd2-{{ c.id|default:'new' }}">توضیح سئو</label><textarea id="cd2-{{ c.id|default:'new' }}" name="seo_description" class="textarea" rows="2" maxlength="170">{{ c.seo_description|default:'' }}</textarea></div>
+    <label class="check"><input type="checkbox" name="is_active" value="1"{% if not c or c.is_active %} checked{% endif %}><span>فعال (در سایت دیده شود)</span></label></form>
+  <div class="drawer__foot"><button class="btn btn-primary" form="cf-{{ c.id|default:'new' }}">{% icon "check" %}ذخیره</button><button type="button" class="btn btn-ghost" data-close>انصراف</button></div>
+</aside></div>

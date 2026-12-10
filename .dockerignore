@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.example
+.venv
+node_modules
+static/dist
+staticfiles
+media
+logs
+docs/ui-parity
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.claude
+*:Zone.Identifier

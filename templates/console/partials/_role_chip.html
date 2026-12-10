@@ -1,0 +1,1 @@
+<span class="role-chip {% if not role.is_system %}is-custom{% endif %} {% if not role.is_active %}is-off{% endif %}">{% if role.is_system %}{% icon "shield" %}{% else %}{% icon "layers" %}{% endif %}{{ role.name }}</span>

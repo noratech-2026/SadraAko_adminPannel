@@ -1,0 +1,49 @@
+{% extends "console/shell.html" %}{% load finance_admin %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">{{ page_title }}</h2><p class="t-small t-muted">مبلغ هر ردیف با مالیات وارد می‌شود (قیمت‌ها شامل ارزش افزوده است)؛ سرور مالیات را به نرخ روز هر دسته جدا می‌کند. تا صدور، پیش‌نویس قابل ویرایش است.</p></div></div>
+<form method="post" class="fin-editor mt-4" data-fin-editor data-rates='{{ rates }}' data-confirm-title="صدور صورتحساب" data-confirm-intro="پس از صدور، صورتحساب تغییر نمی‌کند، شماره‌ی سال مالی می‌گیرد و خودکار به سامانه‌ی مودیان می‌رود." data-confirm-ok="صدور" novalidate>{% csrf_token %}
+  <div class="stack">
+    <section class="card"><div class="card__head"><h3>{% icon "user" %} مشتری</h3></div><div class="card__body stack">
+      {% if data %}<p><b>{{ data.customer.name }}</b> <span class="t-caption"><bdi class="ltr">{{ data.customer.phone|phone }}</bdi></span></p><input type="hidden" name="customer_id" value="{{ data.customer.id }}" data-customer-id>
+      {% else %}<div class="field lookup"><label class="field__label" for="ed-c">جست‌وجوی مشتری (نام یا موبایل)<span class="req">*</span></label><input id="ed-c" name="customer_label" class="input" value="{{ values.customer_label|default:'' }}" data-lookup="customer" autocomplete="off" required><input type="hidden" name="customer_id" value="{{ values.customer_id|default:'' }}" data-lookup-id="customer" data-customer-id><ul class="lookup__list" role="listbox" hidden></ul>{% include "console/partials/_field_error.html" with msg=errors.customer_id %}<p class="t-caption">مشتری تازه را اول در «کاربران» یا هنگام ثبت دستگاه بسازید.</p></div>{% endif %}
+      <div class="field"><label class="field__label" for="ed-d">دستگاه فروخته‌شده (شناسنامه‌ی QR)</label><select id="ed-d" name="device_id" class="select" data-devices data-selected="{{ values.device_id|default:'' }}"><option value="">— بدون دستگاه —</option></select><p class="t-caption">برای فروش دستگاه، اول شناسنامه را در «دستگاه‌های مشتریان» ثبت کنید تا گارانتی و سریال روی صورتحساب بیاید.</p></div>
+    </div></section>
+
+    <section class="card"><div class="card__head"><h3>{% icon "building" %} خریدار</h3></div><div class="card__body stack">
+      <label class="switch"><input type="checkbox" name="official" value="1" {% if values.identity %}checked{% endif %} data-official><span>فاکتور رسمی (نوع اول) — با کد ملی یا شناسه‌ی ملی خریدار</span></label>
+      <div class="stack" data-official-fields {% if not values.identity %}hidden{% endif %}>
+        <fieldset class="fieldset-plain"><legend class="field__label">نوع خریدار</legend><div class="row"><label class="check"><input type="radio" name="buyer_kind" value="person" {% if values.identity.kind != "legal" %}checked{% endif %}>شخص حقیقی</label><label class="check"><input type="radio" name="buyer_kind" value="legal" {% if values.identity.kind == "legal" %}checked{% endif %}>شخص حقوقی (شرکت، کلینیک)</label></div></fieldset>
+        <div class="form-grid"><div class="field"><label class="field__label" for="b-n">نام خریدار<span class="req">*</span></label><input id="b-n" name="buyer_name" class="input" value="{{ values.identity.name|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.name %}</div>
+          <div class="field"><label class="field__label" for="b-i"><span data-id-label>کد ملی (۱۰ رقم) / شناسه‌ی ملی (۱۱ رقم)</span><span class="req">*</span></label><input id="b-i" name="buyer_national_id" class="input input-ltr" inputmode="numeric" value="{{ values.identity.national_id|default:'' }}" data-national-id><span class="t-caption" data-id-check aria-live="polite"></span>{% include "console/partials/_field_error.html" with msg=errors.national_id %}</div></div>
+        <div class="form-grid"><div class="field"><label class="field__label" for="b-e">شماره‌ی اقتصادی</label><input id="b-e" name="buyer_economic_no" class="input input-ltr" inputmode="numeric" value="{{ values.identity.economic_no|default:'' }}" placeholder="خالی = همان شناسه / کد ملی">{% include "console/partials/_field_error.html" with msg=errors.economic_no %}</div>
+          <div class="field"><label class="field__label" for="b-p">کد پستی (۱۰ رقم)<span class="req">*</span></label><input id="b-p" name="buyer_postal_code" class="input input-ltr" inputmode="numeric" value="{{ values.identity.postal_code|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.postal_code %}</div></div>
+        <div class="field"><label class="field__label" for="b-a">نشانی</label><input id="b-a" name="buyer_address" class="input" value="{{ values.identity.address|default:'' }}"></div>
+      </div>
+      <p class="t-caption" data-consumer-note {% if values.identity %}hidden{% endif %}>بدون مشخصات، صورتحساب نوع دوم (مصرف‌کننده‌ی نهایی) صادر می‌شود.</p>
+    </div></section>
+
+    <section class="card"><div class="card__head"><h3>{% icon "list" %} ردیف‌ها</h3></div><div class="card__body stack">
+      <div class="fin-line fin-line--head" aria-hidden="true"><span>نوع</span><span>شرح</span><span>تعداد</span><span>مبلغ واحد</span><span>تخفیف</span><span>دسته‌ی مالیاتی</span><span>جمع</span><span></span></div>
+      <div class="stack stack-sm" data-spec-rows>{% for ln in values.lines %}{% include "console/finance/_line_row.html" %}{% endfor %}</div>
+      {% include "console/partials/_field_error.html" with msg=errors.lines %}
+      <button type="button" class="btn btn-ghost btn-sm" data-add-row="tpl-fin-line">{% icon "plus" %}ردیف تازه</button>
+      <div class="field"><label class="field__label" for="ed-n">یادداشت روی صورتحساب</label><input id="ed-n" name="note" class="input" value="{{ values.note|default:'' }}" placeholder="مثلاً شرایط گارانتی یا تحویل"></div>
+    </div></section>
+  </div>
+  <aside class="fin-editor__sum card"><div class="card__body stack">
+    <h3 class="t-h4">جمع صورتحساب</h3>
+    <div class="fin-sum"><span>جمع قبل از تخفیف</span><b data-sum="gross">—</b></div>
+    <div class="fin-sum"><span>تخفیف</span><b data-sum="discount">—</b></div>
+    <div class="fin-sum"><span>مبلغ بدون مالیات</span><b data-sum="net">—</b></div>
+    <div class="fin-sum"><span>مالیات و عوارض ارزش افزوده</span><b data-sum="vat">—</b></div>
+    <div class="fin-sum fin-sum--total"><span>قابل پرداخت</span><b data-sum="total">—</b></div>
+    <p class="t-caption">پیش‌نمایش است؛ مبلغ نهایی را سرور حساب می‌کند.</p>
+    <input type="hidden" name="then" value="save" data-then>
+    <button class="btn btn-secondary" data-then-value="save">{% icon "check" %}ذخیره‌ی پیش‌نویس</button>
+    <button class="btn btn-primary" data-then-value="issue">{% icon "invoice" %}ذخیره و صدور</button>
+    {% if data %}<a class="btn btn-ghost btn-sm" href="/finance/invoices/{{ data.id }}">انصراف</a>{% endif %}
+  </div></aside>
+</form>
+<template id="tpl-fin-line">{% include "console/finance/_line_row.html" with ln=None %}</template>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "console/shell.html" %}
+{% block title %}{{ c.name_fa }}{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="دسته‌ی "|add:c.name_fa subtitle="نام و توضیح در فهرست دستگاه‌ها و فیلترها نمایش داده می‌شود؛ «قطعات مصرفی» دسته‌ی اصلی در بخش «قطعات سازگار» صفحه‌ی هر دستگاه می‌آید." %}
+<form class="card card-pad stack" method="post" action="/catalog/categories/{{ c.id }}" style="max-width:720px">{% csrf_token %}<fieldset class="stack" style="border:0;padding:0;margin:0" {% if not c.can.category_update %}disabled{% endif %}>
+  {% if c.parent %}<p class="t-caption">زیردسته‌ی «<a href="/catalog/categories/{{ c.parent.id }}">{{ c.parent.name_fa }}</a>»</p>{% endif %}
+  <div class="form-grid"><div class="field"><label class="field__label" for="cn">نام فارسی</label><input id="cn" name="name_fa" class="input" value="{{ c.name_fa }}" required></div>
+    <div class="field"><label class="field__label" for="ce">نام لاتین</label><input id="ce" name="name_en" class="input input-ltr" value="{{ c.name_en }}" required></div></div>
+  <div class="field"><label class="field__label" for="cd">توضیح</label><textarea id="cd" name="description" class="textarea" rows="3">{{ c.description }}</textarea></div>
+  <div class="field"><label class="field__label" for="cc">قطعات مصرفی و سرویسی رایج</label><textarea id="cc" name="consumables" class="textarea" rows="2" placeholder="تیپ، فیلتر آب، لامپ">{{ c.consumables }}</textarea>{% if c.parent %}<p class="field__hint">صفحه‌ی دستگاه این متن را از دسته‌ی اصلی می‌خواند.</p>{% endif %}</div>
+  <p class="field__hint">نامک <bdi class="ltr">{{ c.slug }}</bdi> ثابت می‌ماند.</p>
+  {% if c.can.category_update %}<div class="row"><button class="btn btn-primary">ذخیره‌ی دسته</button></div>{% else %}<p class="t-caption">{% icon "lock" %} فقط خواندنی برای نقش شما.</p>{% endif %}</fieldset></form>{% endblock %}

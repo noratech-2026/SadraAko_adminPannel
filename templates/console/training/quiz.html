@@ -1,0 +1,11 @@
+{% extends "console/shell.html" %}
+{% block title %}بانک سؤال{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های آموزش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">بانک سؤال — {{ c.title }}</h2><p class="t-small t-muted">هر آزمون {{ c.quiz_questions|fa_num }} سؤال تصادفی از سؤال‌های فعال، {{ c.quiz_minutes|fa_num }} دقیقه، حد قبولی {{ c.quiz_pass_percent|fa_num }}٪. پاسخ درست هرگز به مرورگر هنرجو فرستاده نمی‌شود. ویرایش یک سؤال آزمون‌های گذشته را تغییر نمی‌دهد.</p></div><a class="btn btn-ghost btn-sm" href="/training/courses/{{ c.id }}">بازگشت به دوره</a></div>
+{% with active=questions|length %}{% if active < c.quiz_questions %}<div class="alert alert-warning mt-4">{% icon "alert" %}<span>برای انتشار دوره‌ی ویدیویی دست‌کم {{ c.quiz_questions|fa_num }} سؤال فعال لازم است.</span></div>{% endif %}{% endwith %}
+<details class="card card-pad mt-4" {% if not questions %}open{% endif %}><summary class="t-semibold">{% icon "plus" %} سؤال تازه</summary><div class="mt-3">{% include "console/training/_question_form.html" with q=blank %}</div></details>
+<ol class="training-questions mt-4">{% for q in questions %}<li class="card card-pad{% if not q.is_active %} is-muted{% endif %}"><div class="row row-between"><b>{{ forloop.counter|fa_num }}. {{ q.text }}</b>{% if not q.is_active %}<span class="badge">غیرفعال</span>{% endif %}</div>
+  <ul class="training-answers">{% for o in q.options %}<li class="{% if forloop.counter0 == q.correct_index %}is-correct{% endif %}">{% if forloop.counter0 == q.correct_index %}{% icon "checkCircle" %}{% endif %}{{ o }}</li>{% endfor %}</ul>
+  <div class="row row-wrap mt-2"><details class="inline-edit"><summary class="btn btn-ghost btn-sm">{% icon "edit" %}ویرایش</summary><div class="mt-2">{% include "console/training/_question_form.html" %}</div></details>
+    <form method="post" data-confirm="این سؤال از بانک حذف شود؟">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="question" value="{{ q.id }}"><button class="btn btn-ghost btn-sm btn-danger-text">{% icon "trash" %}حذف</button></form></div></li>{% endfor %}</ol>
+{% endblock %}

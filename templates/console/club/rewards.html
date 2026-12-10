@@ -1,0 +1,14 @@
+{% extends "console/shell.html" %}
+{% block title %}جایزه‌های باشگاه{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های باشگاه" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">جایزه‌ها</h2><p class="t-small t-muted">مشتری با امتیاز قابل استفاده جایزه می‌گیرد و یک کد تخفیف یک‌بارمصرف مخصوص حساب خودش دریافت می‌کند. کد استفاده‌نشده را مشتری می‌تواند لغو کند و امتیازش برمی‌گردد.</p></div></div>
+{% if data.can.manage %}<details class="card card-pad mt-4" {% if errors or not data.items %}open{% endif %}><summary class="t-semibold">{% icon "plus" %} {% if values.id %}ویرایش جایزه{% else %}جایزه‌ی تازه{% endif %}</summary>
+  {% include "console/club/_reward_form.html" with v=values %}</details>{% endif %}
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">جایزه‌ها</caption><thead><tr><th scope="col">جایزه</th><th scope="col">ارزش</th><th scope="col" class="num">هزینه (امتیاز)</th><th scope="col">شرط</th><th scope="col" class="num">دریافت‌شده</th><th scope="col">وضعیت</th>{% if data.can.manage %}<th scope="col"><span class="sr-only">ویرایش</span></th>{% endif %}</tr></thead><tbody>
+  {% for r in data.items %}<tr class="{% if not r.is_active %}is-muted{% endif %}"><td><span class="cell-main">{{ r.title }}</span>{% if r.description %}<div class="cell-sub">{{ r.description }}</div>{% endif %}</td>
+    <td>{% if r.kind == "percent" %}{{ r.percent|floatformat:"-1"|fa_digits }}٪{% else %}{{ r.amount_toman|toman }}{% endif %}</td><td class="num">{{ r.points_cost|fa_num }}</td>
+    <td>{% if r.min_subtotal_toman %}خرید بالای {{ r.min_subtotal_toman|toman }}{% else %}—{% endif %}<div class="cell-sub">اعتبار {{ r.valid_days|fa_num }} روز{% if r.min_tier %} · از سطح {% for t in data.tiers %}{% if t.key == r.min_tier %}{{ t.name }}{% endif %}{% endfor %}{% endif %}{% if r.stock is not None %} · ظرفیت {{ r.stock|fa_num }}{% endif %}</div></td>
+    <td class="num">{{ r.redeemed|fa_num }}</td><td>{% if r.is_active %}<span class="badge badge-success">فعال</span>{% else %}<span class="badge">غیرفعال</span>{% endif %}</td>
+    {% if data.can.manage %}<td><details><summary class="btn btn-ghost btn-sm">{% icon "edit" %}ویرایش</summary><div class="card card-pad mt-2">{% include "console/club/_reward_form.html" with v=r %}</div></details></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="t-muted mt-4">هنوز جایزه‌ای تعریف نشده است.</p>{% endif %}
+{% endblock %}

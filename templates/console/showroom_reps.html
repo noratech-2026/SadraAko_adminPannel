@@ -1,0 +1,14 @@
+{% extends "console/shell.html" %}
+{% block title %}کارشناسان فروش{% endblock %}
+{% block content %}{% include "console/partials/_showroom_tabs.html" %}
+<p class="t-small t-muted mt-4">برای هر رزرو، اولین کارشناس آزاد به‌ترتیب «اولویت» انتخاب می‌شود. کارشناس غیرفعال وقت جدید نمی‌گیرد و وقت‌های قبلی‌اش می‌ماند.</p>
+{% if data.reps %}<div class="rep-grid mt-4">{% for r in data.reps %}<form method="post" action="/showroom/reps" class="card card-pad rep-card{% if not r.is_active %} is-off{% endif %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ r.user_id }}">
+  <div class="rep-card__head"><span class="avatar" aria-hidden="true">{{ r.full_name|initials }}</span><div class="grow"><b>{{ r.full_name }}</b><span class="t-caption">{{ r.upcoming|fa_num }} وقت پیش رو</span></div>{% if r.is_active %}<span class="badge badge-dot badge-success">فعال</span>{% else %}<span class="badge badge-dot">غیرفعال</span>{% endif %}</div>
+  <fieldset class="stack" style="border:0;padding:0;margin:0" {% if not data.can.slots %}disabled{% endif %}>
+    <div class="rep-card__fields"><div class="field"><label class="field__label" for="sp{{ r.id }}">تخصص</label><input id="sp{{ r.id }}" name="specialty" class="input" value="{{ r.specialty }}" placeholder="لیزر و IPL"></div>
+      <div class="field"><label class="field__label" for="so{{ r.id }}">اولویت</label><input id="so{{ r.id }}" name="sort_order" type="number" min="0" max="999" class="input input-ltr" value="{{ r.sort_order }}"></div></div>
+    {% if data.can.slots %}<div class="row row-between"><label class="switch"><input type="checkbox" name="is_active" {% if r.is_active %}checked{% endif %}><span>فعال</span></label><button class="btn btn-secondary btn-sm">ذخیره</button></div>{% endif %}</fieldset></form>{% endfor %}</div>
+{% else %}{% include "components/state.html" with art="empty" title="هنوز کارشناسی تعریف نشده است" text="بدون کارشناس هیچ رزروی ثبت نمی‌شود." compact=True %}{% endif %}
+{% if data.can.slots and data.candidates %}<form method="post" action="/showroom/reps" class="card card-pad stack mt-4">{% csrf_token %}<input type="hidden" name="is_active" value="on"><h3 class="t-h4">{% icon "plus" %} افزودن کارشناس فروش</h3>
+  <div class="form-grid"><div class="field"><label class="field__label" for="rc">کارمند</label><select id="rc" name="user_id" class="select">{% for u in data.candidates %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}</select></div><div class="field"><label class="field__label" for="rs">تخصص</label><input id="rs" name="specialty" class="input" placeholder="هایفو و بدنی"></div></div>
+  <div class="row"><button class="btn btn-primary">{% icon "plus" %}افزودن</button></div></form>{% endif %}{% endblock %}

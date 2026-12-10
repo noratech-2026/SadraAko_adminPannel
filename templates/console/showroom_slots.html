@@ -1,0 +1,14 @@
+{% extends "console/shell.html" %}
+{% block title %}ساخت زمان‌ها{% endblock %}
+{% block content %}{% include "console/partials/_showroom_tabs.html" %}
+<form class="card card-pad stack mt-4" method="post" action="/showroom/slots" style="max-width:760px">{% csrf_token %}
+  <div><h2 class="t-h3">ساخت زمان‌های بازدید</h2><p class="t-small t-muted">زمان‌های تکراری ساخته نمی‌شوند؛ می‌توانید با خیال راحت دوباره اجرا کنید. تعطیلی = بستن روز در تقویم.</p></div>
+  <div class="form-grid"><div class="field"><label class="field__label" for="g1">از روز</label><input id="g1" name="first_day" type="date" class="input input-ltr" value="{{ values.first_day }}" required></div>
+    <div class="field"><label class="field__label" for="g2">تا روز (حداکثر ۹۲ روز)</label><input id="g2" name="last_day" type="date" class="input input-ltr" value="{{ values.last_day }}" required></div></div>
+  <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="field__label">روزهای کاری</legend><div class="row row-wrap">{% for n, label in weekdays %}<label class="check"><input type="checkbox" name="weekdays" value="{{ n }}" {% if n in values.weekdays %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></fieldset>
+  <div class="form-grid"><div class="field"><label class="field__label" for="g3">از ساعت</label><input id="g3" name="from_hour" type="number" min="0" max="23" class="input input-ltr" value="{{ values.from_hour }}"></div>
+    <div class="field"><label class="field__label" for="g4">تا ساعت</label><input id="g4" name="to_hour" type="number" min="1" max="24" class="input input-ltr" value="{{ values.to_hour }}"></div>
+    <div class="field"><label class="field__label" for="g5">طول هر بازدید</label><select id="g5" name="minutes" class="select"><option value="30" {% if values.minutes == 30 %}selected{% endif %}>۳۰ دقیقه</option><option value="45" {% if values.minutes == 45 %}selected{% endif %}>۴۵ دقیقه</option><option value="60" {% if values.minutes == 60 %}selected{% endif %}>۶۰ دقیقه</option><option value="90" {% if values.minutes == 90 %}selected{% endif %}>۹۰ دقیقه</option><option value="120" {% if values.minutes == 120 %}selected{% endif %}>۱۲۰ دقیقه</option></select></div>
+    <div class="field"><label class="field__label" for="g6">ظرفیت هم‌زمان</label><input id="g6" name="capacity" type="number" min="0" max="20" class="input input-ltr" value="{{ values.capacity }}"><p class="field__hint">چند مشتری هم‌زمان در شوروم (به شرط کارشناس آزاد)</p></div></div>
+  {% if preview is not None %}<div class="alert alert-info">{% icon "info" %}<div><b>{{ preview|fa_num }} زمان جدید</b> ساخته می‌شود.</div></div>{% endif %}
+  <div class="row row-wrap"><button class="btn btn-secondary" name="action" value="preview">{% icon "eye" %}پیش‌نمایش تعداد</button><button class="btn btn-primary" name="action" value="create">{% icon "plus" %}ساخت زمان‌ها</button></div></form>{% endblock %}

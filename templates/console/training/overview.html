@@ -1,0 +1,23 @@
+{% extends "console/shell.html" %}
+{% block title %}دوره‌ها و آموزش{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های آموزش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">دوره‌ها و آموزش</h2><p class="t-small t-muted">کلاس‌های حضوری و آنلاین زنده، دوره‌های ویدیویی با لایسنس اسپات‌پلیر، حضور و غیاب، آزمون و مدرک قابل استعلام.</p></div>
+  <div class="row row-wrap">{% if can.create %}<a class="btn btn-primary btn-sm" href="/training/courses/new">{% icon "plus" %}دوره‌ی تازه</a>{% endif %}<a class="btn btn-secondary btn-sm" href="/training/cohorts">{% icon "calendar" %}کلاس‌ها</a></div></div>
+{% if data.licenses_stuck or data.reviews_pending or data.overdue %}<div class="stack stack-sm mt-4">
+  {% if data.licenses_stuck %}<div class="alert alert-danger">{% icon "key" %}<span class="grow">{{ data.licenses_stuck|fa_num }} لایسنس بیش از یک ساعت است صادر نشده.</span><a class="btn btn-sm btn-secondary" href="/training/licenses?status=failed">بررسی</a></div>{% endif %}
+  {% if data.overdue %}<div class="alert alert-warning">{% icon "wallet" %}<span class="grow">{{ data.overdue|fa_num }} ثبت‌نام قسط عقب‌افتاده دارد (پس از ۷ روز دسترسی متوقف می‌شود).</span><a class="btn btn-sm btn-secondary" href="/training/enrollments?status=active">ثبت‌نام‌ها</a></div>{% endif %}
+  {% if data.reviews_pending and can.reviews %}<div class="alert alert-info">{% icon "message" %}<span class="grow">{{ data.reviews_pending|fa_num }} نظر هنرجو منتظر بررسی است.</span><a class="btn btn-sm btn-secondary" href="/training/reviews">بررسی</a></div>{% endif %}
+</div>{% endif %}
+<div class="sr-kpis mt-4">
+  <a class="kpi kpi--link" href="/training/enrollments?status=active"><span class="kpi__label">{% icon "users" %}هنرجوی فعال</span><span class="kpi__value">{{ data.active|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/training/enrollments?status=waitlisted"><span class="kpi__label">{% icon "clock" %}لیست انتظار</span><span class="kpi__value">{{ data.waitlist|fa_num }}</span></a>
+  <div class="kpi"><span class="kpi__label">{% icon "certificate" %}نرخ قبولی</span><span class="kpi__value">{% if data.completion is not None %}{{ data.completion|fa_num }}٪{% else %}—{% endif %}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "wallet" %}فروش این ماه</span><span class="kpi__value">{{ data.revenue_month|toman }}</span></div>
+  <a class="kpi kpi--link" href="/training/certificates"><span class="kpi__label">{% icon "certificate" %}مدرک این ماه</span><span class="kpi__value">{{ data.certificates_month|fa_num }}</span></a>
+</div>
+<section class="card mt-4"><div class="card__head"><h2>{% icon "calendar" %} کلاس‌های ۳۰ روز آینده</h2><a class="link-btn" href="/training/cohorts">همه‌ی کلاس‌ها</a></div>
+  {% if data.cohorts_soon %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">دوره</th><th scope="col">قالب</th><th scope="col">شروع</th><th scope="col">ظرفیت</th><th scope="col">وضعیت</th></tr></thead><tbody>
+  {% for c in data.cohorts_soon %}<tr><td><a class="cell-main" href="/training/cohorts/{{ c.id }}">{{ c.course.title }}</a><div class="cell-sub"><bdi class="ltr">{{ c.code }}</bdi></div></td><td>{{ c.format_label }}</td><td>{{ c.starts_on|jdate }}</td>
+    <td><div class="meter" style="min-width:140px"><div class="progress progress-sm"><div class="progress__bar" style="width:{% widthratio c.taken c.capacity 100 %}%"></div></div><span class="t-num">{{ c.taken|fa_num }}/{{ c.capacity|fa_num }}</span></div></td><td><span class="badge badge-dot {% include 'console/training/_status.html' with s=c.status %}">{{ c.status_label }}</span></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="card__body">{% include "components/state.html" with compact=True title="کلاسی در ۳۰ روز آینده نیست" %}</div>{% endif %}</section>
+{% endblock %}

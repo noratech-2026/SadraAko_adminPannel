@@ -1,0 +1,29 @@
+/* Jalali date picker (static/js/jdate-picker.js) — same file in the core and admin repos.
+   The field is dir=ltr (digits) inside RTL pages: the icon sits on the right, so its padding is physical. */
+.jdp { position: relative; }
+.jdp__row { display: flex; gap: var(--space-2); }
+.jdp__box { position: relative; flex: 1 1 auto; min-width: 0; }
+.jdp__field { padding-right: 2.9rem; padding-left: 0.85rem; text-align: right; font-variant-numeric: tabular-nums; }
+.jdp__btn { position: absolute; inset-inline-start: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: var(--radius-sm, 8px); background: transparent; color: var(--color-text-muted); cursor: pointer; }
+.jdp__btn:hover, .jdp__btn[aria-expanded='true'] { background: var(--color-primary-soft); color: var(--color-primary); }
+.jdp__btn:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+.jdp__time { flex: 0 0 7.5rem; width: 7.5rem; }
+.jdp__pop { position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: var(--z-drawer); width: min(19.5rem, calc(100vw - 32px)); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-lg); }
+.jdp__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.jdp__title { display: flex; gap: var(--space-1, 4px); }
+.jdp__select { min-height: 36px; padding: 2px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-text); cursor: pointer; }
+.jdp__nav { width: 36px; height: 36px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font-size: 1.25rem; line-height: 1; color: var(--color-text-muted); cursor: pointer; }
+.jdp__nav:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+.jdp__week, .jdp__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.jdp__week span { padding-block: 4px; font-size: var(--fs-micro); font-weight: var(--fw-bold); color: var(--color-text-subtle); }
+.jdp__day { height: 38px; border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: var(--fs-small); color: var(--color-text); cursor: pointer; font-variant-numeric: tabular-nums; }
+.jdp__day:hover:not([disabled]) { background: var(--color-primary-soft); color: var(--color-primary); }
+.jdp__day:focus-visible, .jdp__nav:focus-visible, .jdp__select:focus-visible, .jdp__link:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+.jdp__day.is-friday { color: var(--color-danger); }
+.jdp__day.is-today { box-shadow: inset 0 0 0 1.5px var(--color-primary-border); font-weight: var(--fw-bold); }
+.jdp__day.is-selected, .jdp__day.is-selected:hover { background: var(--color-primary); color: var(--color-text-inverse); font-weight: var(--fw-bold); }
+.jdp__day[disabled] { color: var(--sa-slate-300); cursor: not-allowed; }
+.jdp__foot { display: flex; justify-content: space-between; margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
+.jdp__link { min-height: 36px; padding-inline: var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-primary); cursor: pointer; }
+.jdp__link:hover:not([disabled]) { background: var(--color-primary-soft); }
+.jdp__link[disabled] { color: var(--color-text-subtle); cursor: not-allowed; }

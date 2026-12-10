@@ -1,0 +1,16 @@
+/* «سفارش‌ها» (core proposal 007): order page, returns, pricing setup, coupons */
+.order-shipment { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); border-top: 1px solid var(--color-border); }
+.return-card ul { padding-inline-start: var(--space-5); }
+.pricing-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: var(--space-4); align-items: start; }
+.tier-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
+.tier-card { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.tier-card--wholesale { border-color: var(--sa-blue-100); background: var(--color-primary-soft); }
+.tier-card--partner { border-color: var(--color-primary); }
+.tier-card__input { display: flex; align-items: center; gap: var(--space-2); }
+.tier-card__input .input { max-width: 96px; }
+.ladder-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--space-2); align-items: end; }
+.pricing-matrix th[scope='row'] { white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+}

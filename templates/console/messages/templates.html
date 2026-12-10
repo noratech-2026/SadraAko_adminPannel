@@ -1,0 +1,18 @@
+{% extends "console/shell.html" %}{% load settings_admin %}
+{% block title %}قالب‌های sms.ir{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های پیام‌ها" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">قالب‌های sms.ir</h2><p class="t-small t-muted">sms.ir فقط متن‌های ثبت‌شده را می‌فرستد. برای هر پیام فعال، متن زیر را در sms.ir به‌عنوان «قالب Verify» ثبت کنید (متغیرها همان نام‌ها) و شناسه‌ای را که می‌گیرید این‌جا وارد کنید. پیام بدون قالب فقط در پنل و بله می‌رسد.</p></div></div>
+<div class="row row-wrap mt-4" role="group" aria-label="نمایش"><a class="chip{% if show == 'missing' %} is-active{% endif %}" href="?show=missing">{% icon "alert" %}بدون قالب ({{ missing|fa_num }})</a><a class="chip{% if show == 'all' %} is-active{% endif %}" href="?show=all">همه‌ی پیام‌های فعال ({{ total|fa_num }})</a></div>
+{% if rows %}<div class="sms-list mt-4">{% for s in rows %}<article class="card sms-row" id="t-{{ s.id }}">
+  <div class="sms-row__main"><div class="sms-row__head"><h3 class="set-card__title">{{ s.name }}</h3><span class="badge {{ s.category|category_tone }}">{{ s.category_label }}</span>{% if s.sms_template_id %}<span class="badge badge-success">{% icon "checkCircle" %}آماده</span>{% else %}<span class="badge badge-warning">{% icon "alert" %}بدون قالب</span>{% endif %}</div>
+    <span class="t-caption">{{ s.family_label }} · {{ s.event_label }} · {{ s.summary }}</span>
+    <p class="sms-row__text">{{ s.text|notice_html }}</p>
+    <div class="row row-wrap"><button type="button" class="btn btn-ghost btn-sm" data-copy="{{ s.text }}">{% icon "list" %}کپی متن برای sms.ir</button><span class="t-caption">{{ s.chars|fa_num }} نویسه، {{ s.parts|fa_num }} پیامک</span></div></div>
+  {% if data.can.manage %}<div class="sms-row__side">
+    <form class="sms-row__form" method="post" action="/messages/templates">{% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}"><input type="hidden" name="action" value="save">
+      <label class="field__label" for="tp-{{ s.id }}">شناسه‌ی قالب sms.ir</label><div class="row"><input id="tp-{{ s.id }}" name="sms_template_id" class="input input-sm input-ltr" inputmode="numeric" value="{% if s.sms_template_id %}{{ s.sms_template_id }}{% endif %}" placeholder="مثلاً 123456"><button class="btn btn-secondary btn-sm">ذخیره</button></div></form>
+    <form method="post" action="/messages/templates">{% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}"><input type="hidden" name="action" value="test"><button class="btn btn-ghost btn-sm">{% icon "sms" %}ارسال آزمایشی به شماره‌ی من</button></form></div>
+  {% else %}<div class="sms-row__side"><span class="t-caption">شناسه: <bdi class="ltr">{{ s.sms_template_id|default:"—" }}</bdi></span></div>{% endif %}
+</article>{% endfor %}</div>
+{% else %}{% include "components/state.html" with title="همه‌ی پیام‌های فعال قالب sms.ir دارند." compact=True %}{% endif %}
+{% endblock %}

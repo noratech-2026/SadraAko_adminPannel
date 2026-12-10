@@ -1,0 +1,3 @@
+<div class="row row-wrap">
+      <div class="segmented" role="group" aria-label="نما"><button hx-get="?{{ query_no_view }}{% if query_no_view %}&amp;{% endif %}view=cards" hx-target="body" hx-push-url="true" aria-pressed="{% if f.view == 'cards' %}true{% endif %}">{% icon "grid" %}کارت</button><button hx-get="?{{ query_no_view }}{% if query_no_view %}&amp;{% endif %}view=table" hx-target="body" hx-push-url="true" aria-pressed="{% if f.view == 'table' %}true{% endif %}">{% icon "list" %}جدول</button></div>
+      {% if data.can.create %}<a class="btn btn-primary btn-sm" href="/users/new">{% icon "plus" %}کارمند جدید</a>{% endif %}</div>

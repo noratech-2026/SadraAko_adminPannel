@@ -1,0 +1,5 @@
+{% extends "console/shell.html" %}
+{% block title %}ویرایش {{ r.name }}{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="ویرایش نقش" %}
+<form class="card card-pad stack" method="post" action="/roles/{{ r.id }}/edit" style="max-width:560px">{% csrf_token %}<div class="field"><label class="field__label" for="rr-n">نام</label><input id="rr-n" name="name" class="input" value="{{ r.name }}"></div><div class="field"><label class="field__label" for="rr-d">توضیح</label><textarea id="rr-d" name="description" class="textarea" rows="3">{{ r.description }}</textarea></div>
+  <div class="row row-wrap"><a class="btn btn-ghost" href="/roles/{{ r.id }}">انصراف</a><button class="btn btn-primary">ذخیره</button></div></form>{% endblock %}

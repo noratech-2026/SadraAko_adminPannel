@@ -1,0 +1,7 @@
+<form class="stack stack-sm mt-3" method="post" novalidate>{% csrf_token %}<input type="hidden" name="id" value="{{ i.id|default:'' }}">
+  <div class="form-grid"><div class="field"><label class="field__label" for="in-{{ i.id }}">نام</label><input id="in-{{ i.id }}" name="full_name" class="input" value="{{ i.full_name|default:'' }}" required></div>
+    <div class="field"><label class="field__label" for="it-{{ i.id }}">عنوان</label><input id="it-{{ i.id }}" name="title" class="input" value="{{ i.title|default:'' }}"></div>
+    <div class="field"><label class="field__label" for="iu-{{ i.id }}">حساب کارمند (برای «کلاس‌های خودم»)</label><select id="iu-{{ i.id }}" name="user_id" class="select"><option value="">—</option>{% for u in data.staff %}<option value="{{ u.id }}" {% if i.user_id == u.id %}selected{% endif %}>{{ u.name }}</option>{% endfor %}</select></div></div>
+  <div class="field"><label class="field__label" for="ib-{{ i.id }}">معرفی</label><textarea id="ib-{{ i.id }}" name="bio" class="textarea" rows="3">{{ i.bio|default:'' }}</textarea></div>
+  <label class="switch"><input type="checkbox" name="is_active" value="1" {% if i.is_active or not i %}checked{% endif %}><span>فعال</span></label>
+  <div class="row"><button class="btn btn-primary btn-sm">{% icon "check" %}ذخیره</button></div></form>

@@ -1,0 +1,4 @@
+<li class="msg-chip msg-chip--{{ r.category }}{% if not r.is_active %} is-off{% endif %}"><button type="button" class="msg-chip__btn" hx-get="/messages/rules/{{ r.id }}?family={{ family.key }}" hx-target="body" hx-swap="beforeend" aria-label="{{ r.name }} — {{ r.summary }}{% if not r.is_active %} (خاموش){% endif %}">
+  <span class="msg-chip__when">{% icon "clock" %}{{ r.summary }}</span>
+  <b class="msg-chip__name">{{ r.name }}</b>
+  <span class="msg-chip__meta"><span class="msg-dot msg-dot--{{ r.category }}"></span>{{ r.category_label }}{% if not r.is_active %} · <span class="msg-chip__off">خاموش</span>{% elif not r.sms_template_id %} · <span class="msg-chip__warn">{% icon "alert" %}بدون قالب</span>{% endif %}</span></button></li>

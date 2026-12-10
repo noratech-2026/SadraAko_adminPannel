@@ -1,0 +1,40 @@
+{% extends "console/shell.html" %}
+{% block title %}مجله{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های محتوا و کمپین" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">مجله</h2><p class="t-small t-muted">راهنمای خرید، مقایسه، عیب‌یابی و آموزش؛ هر مطلب به دستگاه، قطعه یا دوره‌ی مرتبط لینک می‌شود و سرنخ‌هایش در CRM با منبع «مجله» ثبت می‌شود.</p></div>
+  <div class="row row-wrap"><a class="btn btn-ghost btn-sm" href="{{ public_site_url }}/blog" target="_blank" rel="noopener" hx-boost="false">{% icon "external" %}مجله در سایت</a>
+    {% if data.can.create %}<button type="button" class="btn btn-primary btn-sm" data-open-drawer="new-post">{% icon "plus" %}مطلب تازه</button>{% endif %}</div></div>
+<div class="sr-kpis jr-kpis mt-4">
+  <a class="kpi kpi--link" href="?view=list&amp;status=draft"><span class="kpi__label">{% icon "edit" %}پیش‌نویس</span><span class="kpi__value">{{ counts.draft|fa_num }}</span></a>
+  <a class="kpi kpi--link{% if counts.review %} kpi--warning{% endif %}" href="?view=list&amp;status=review"><span class="kpi__label">{% icon "eye" %}منتظر بازبینی</span><span class="kpi__value">{{ counts.review|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="?view=list&amp;status=scheduled"><span class="kpi__label">{% icon "clock" %}زمان‌بندی‌شده</span><span class="kpi__value">{{ counts.scheduled|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="?view=list&amp;status=published"><span class="kpi__label">{% icon "globe" %}منتشرشده</span><span class="kpi__value">{{ counts.published|fa_num }}</span></a>
+  <div class="kpi"><span class="kpi__label">{% icon "chart" %}بازدید ۷ روز</span><span class="kpi__value">{{ views_week|fa_num }}</span></div>
+</div>
+<form class="filter-bar card card-pad-sm mt-4" method="get" action="/marketing/journal" data-autosubmit aria-label="فیلتر مطالب">
+  <label class="sr-only" for="jq">جستجو</label><input id="jq" name="q" class="input" type="search" placeholder="عنوان یا نشانی مطلب" value="{{ f.q }}">
+  <label class="sr-only" for="jc">دسته</label><select id="jc" name="category" class="select"><option value="">همه‌ی دسته‌ها</option>{% for c in data.categories %}<option value="{{ c.id }}"{% if f.category == c.id|stringformat:"s" %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  <label class="sr-only" for="ja">نویسنده</label><select id="ja" name="author" class="select"><option value="">همه‌ی نویسنده‌ها</option>{% for a in data.authors %}<option value="{{ a.id }}"{% if f.author == a.id|stringformat:"s" %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
+  {% if f.view == "list" %}<input type="hidden" name="view" value="list"><label class="sr-only" for="js">وضعیت</label><select id="js" name="status" class="select"><option value="">همه‌ی وضعیت‌ها</option>{% for s in data.statuses %}<option value="{{ s.key }}"{% if f.status == s.key %} selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>{% endif %}
+  <div class="segmented jr-view" role="group" aria-label="نمایش"><a class="btn btn-ghost btn-sm" href="?q={{ f.q|urlencode }}&amp;category={{ f.category }}&amp;author={{ f.author }}" aria-pressed="{% if f.view != 'list' %}true{% else %}false{% endif %}">{% icon "grid" %}<span>تخته</span></a><a class="btn btn-ghost btn-sm" href="?view=list&amp;q={{ f.q|urlencode }}&amp;category={{ f.category }}&amp;author={{ f.author }}" aria-pressed="{% if f.view == 'list' %}true{% else %}false{% endif %}">{% icon "list" %}<span>فهرست</span></a></div>
+</form>
+{% if not data.items %}<div class="card card-pad mt-4 jr-empty">{% icon "edit" %}<div><b>{% if f.q or f.category or f.author %}مطلبی با این فیلتر نیست.{% else %}هنوز مطلبی نوشته نشده است.{% endif %}</b><p class="t-small t-muted">پیشنهاد شروع: «راهنمای خرید لیزر دایود»، «مقایسه‌ی HIFU و RF»، «نگهداری روزانه‌ی هندپیس». هر هفته دو مطلب کافی است.</p></div></div>
+{% elif f.view == "list" %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">مطالب مجله</caption><thead><tr><th scope="col">مطلب</th><th scope="col">وضعیت</th><th scope="col">آخرین ویرایش</th><th scope="col" class="num">بازدید ۷ روز</th><th scope="col" class="num">کل بازدید</th><th scope="col" class="num">مفید بود</th></tr></thead><tbody>
+  {% for p in rows %}<tr><td><a class="jr-row__title" href="/marketing/journal/{{ p.id }}">{% if p.is_featured %}<span title="مطلب ویژه">{% icon "star" %}</span>{% endif %}{{ p.title }}</a><div class="cell-sub">{{ p.category }} · {{ p.author }}</div></td>
+    <td><span class="badge badge-{{ tones|get:p.status|default:'outline' }}">{{ p.status_label }}</span>{% if p.status == "scheduled" %}<div class="cell-sub">{{ p.publish_at|jdatetime }}</div>{% endif %}</td>
+    <td>{{ p.updated_at|relative }}{% if p.updated_by %}<div class="cell-sub">{{ p.updated_by }}</div>{% endif %}</td>
+    <td class="num">{{ p.views_week|fa_num }}</td><td class="num">{{ p.views|fa_num }}</td><td class="num">{{ p.helpful.0|fa_num }} <span class="t-caption">از {{ p.helpful.0|add:p.helpful.1|fa_num }}</span></td></tr>
+  {% empty %}<tr><td colspan="6" class="t-muted">مطلبی با این وضعیت نیست.</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="jr-board mt-4">{% for col in columns %}<section class="jr-col jr-col--{{ col.key }}" aria-labelledby="col-{{ col.key }}">
+  <h3 id="col-{{ col.key }}" class="jr-col__head">{% icon col.icon %}<span>{{ col.label }}</span><span class="jr-col__count">{{ col.items|length|fa_num }}</span></h3>
+  <ul class="jr-col__list">{% for p in col.items %}<li><a class="jr-card" href="/marketing/journal/{{ p.id }}">
+    <span class="jr-card__cover">{% if p.cover %}<img src="{{ public_site_url }}{{ p.cover }}" alt="" loading="lazy">{% else %}{% icon "image" %}{% endif %}</span>
+    <span class="jr-card__body"><span class="jr-card__title">{% if p.is_featured %}<span class="jr-card__star" title="مطلب ویژه">{% icon "star" %}</span>{% endif %}{{ p.title }}</span>
+      <span class="t-caption">{{ p.category }} · {{ p.author }}</span>
+      <span class="jr-card__meta t-caption">{% if p.status == "scheduled" %}{% icon "clock" %}{{ p.publish_at|jdatetime }}{% elif p.status == "published" %}{% icon "eye" %}{{ p.views_week|fa_num }} بازدید هفته{% else %}{% icon "history" %}{{ p.updated_at|relative }}{% endif %}</span></span></a></li>
+  {% empty %}<li class="jr-col__empty t-caption">{% if col.key == "review" %}مطلبی منتظر بازبینی نیست.{% elif col.key == "scheduled" %}چیزی زمان‌بندی نشده.{% else %}خالی{% endif %}</li>{% endfor %}</ul>
+</section>{% endfor %}</div>
+{% if counts.archived %}<p class="t-small t-muted mt-4"><a href="?view=list&amp;status=archived">{{ counts.archived|fa_num }} مطلب بایگانی‌شده</a></p>{% endif %}{% endif %}
+{% if data.can.create %}<template id="new-post">{% include "console/marketing/_new_post.html" with n="1" %}</template>
+{% if new %}{% include "console/marketing/_new_post.html" with n="2" auto=True %}{% endif %}{% endif %}
+{% endblock %}

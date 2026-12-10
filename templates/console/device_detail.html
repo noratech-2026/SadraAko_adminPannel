@@ -1,0 +1,73 @@
+{% extends "console/shell.html" %}{% load settings_admin %}
+{% block title %}{{ d.passport_code }}{% endblock %}
+{% block content %}<section class="card card-pad profile-head" id="summary"><div class="row row-wrap row-between" style="--row-gap:12px"><div>
+    <div class="row row-wrap" style="--row-gap:8px"><h2 class="t-h3"><bdi class="ltr">{{ d.model.name }}</bdi>{% if d.nickname %} <span class="t-muted" style="font-weight:500">«{{ d.nickname }}»</span>{% endif %}</h2>{% include "console/partials/_verification_badge.html" with v=d.verification %}{% if d.status == "retired" %}<span class="badge badge-danger">خارج از سرویس</span>{% endif %}</div>
+    <p class="t-caption">شناسنامه <bdi class="ltr"><b>{{ d.passport_code }}</b></bdi> · <bdi class="ltr">{{ d.model.brand }}</bdi> · ثبت {{ d.created_at|relative }}</p></div>
+  <div class="row row-wrap">{% if d.can.print %}<a class="btn btn-secondary btn-sm" href="/devices/{{ d.id }}/qr" target="_blank" rel="noopener" hx-boost="false">{% icon "printer" %}چاپ برچسب QR</a>{% endif %}
+    <a class="btn btn-ghost btn-sm" href="{{ d.passport_url }}" target="_blank" rel="noopener" hx-boost="false">{% icon "external" %}شناسنامه‌ی عمومی</a></div></div>
+  {% if d.verification == "pending" %}<div class="alert alert-warning mt-4">{% icon "clock" %}<div><b>ثبت توسط مشتری — کارشناسی نشده.</b> پلاک و سریال را با عکس یا بازدید بررسی کنید؛ تا تأیید، شناسنامه‌ی عمومی «تأییدنشده» نشان می‌دهد.
+    {% if d.can.verify %}<form method="post" action="/devices/{{ d.id }}" class="row row-wrap mt-2">{% csrf_token %}<input name="note" class="input" placeholder="یادداشت کارشناسی (اختیاری)" style="max-width:320px"><button class="btn btn-primary btn-sm" name="action" value="verify">{% icon "check" %}تأیید دستگاه</button><button class="btn btn-ghost btn-sm" name="action" value="reject">{% icon "close" %}رد ثبت</button></form>{% endif %}</div></div>{% endif %}
+</section>
+<div class="device-grid mt-4">
+  <section class="card"><div class="card__head"><h3>{% icon "qr" %} شناسنامه</h3></div><div class="card__body stack">
+    <dl class="summary-list">
+      <div><dt>مالک</dt><dd>{{ d.owner.full_name }} · <bdi class="ltr">{{ d.owner.phone|phone }}</bdi></dd></div>
+      <div><dt>سریال</dt><dd><bdi class="ltr">{{ d.serial }}</bdi></dd></div>
+      <div><dt>منبع</dt><dd>{% if d.source == "sadra_ako" %}فروش صدرا آکو{% if d.sold_variant %} — {{ d.sold_variant.title }} (<bdi class="ltr">{{ d.sold_variant.sku }}</bdi>){% endif %}{% else %}خرید از جای دیگر{% endif %}</dd></div>
+      <div><dt>سال ساخت</dt><dd>{% if d.manufacture_year %}{{ d.manufacture_year|fa_digits }}{% else %}—{% endif %}</dd></div>
+      <div><dt>تاریخ خرید</dt><dd>{% if d.purchased_at %}{{ d.purchased_at|jdate }}{% else %}—{% endif %}</dd></div>
+      <div><dt>گارانتی</dt><dd>{% include "console/partials/_warranty_badge.html" %}</dd></div>
+      <div><dt>آخرین شمارنده‌ی شات</dt><dd>{% if d.shot_count is not None %}{{ d.shot_count|fa_num }}{% else %}—{% endif %}</dd></div>
+      {% if d.verified_by %}<div><dt>تأیید</dt><dd>{{ d.verified_by }} · {{ d.verified_at|relative }}</dd></div>{% endif %}
+      {% if d.status == "retired" %}<div><dt>خروج از سرویس</dt><dd>{{ d.retired_reason }}</dd></div>{% endif %}
+    </dl>
+    {% if d.can.update %}<details class="mt-4"><summary class="link-btn">{% icon "edit" %}ویرایش مشخصات</summary>
+      <form method="post" action="/devices/{{ d.id }}" class="stack mt-2">{% csrf_token %}<input type="hidden" name="action" value="edit"><div class="form-grid">
+        <div class="field"><label class="field__label" for="es">سریال</label><input id="es" name="serial" class="input input-ltr" value="{{ d.serial }}" required></div>
+        <div class="field"><label class="field__label" for="en">نام نزد مشتری</label><input id="en" name="nickname" class="input" value="{{ d.nickname }}"></div>
+        <div class="field"><label class="field__label" for="ey">سال ساخت</label><input id="ey" name="manufacture_year" type="number" min="1990" max="2100" class="input input-ltr" value="{{ d.manufacture_year|default_if_none:'' }}"></div>
+        <div class="field"><label class="field__label" for="ep">تاریخ خرید</label><input id="ep" name="purchased_at" type="date" class="input input-ltr" value="{{ d.purchased_at|default_if_none:'' }}"></div>
+        <div class="field"><label class="field__label" for="ew">پایان گارانتی</label><input id="ew" name="warranty_until" type="date" class="input input-ltr" value="{{ d.warranty_until|default_if_none:'' }}"></div></div>
+        <div class="row"><button class="btn btn-secondary btn-sm">ذخیره‌ی مشخصات</button></div></form></details>{% endif %}
+  </div></section>
+  <section class="card" id="owner"><div class="card__head"><h3>{% icon "users" %} مالکیت</h3></div><div class="card__body stack">
+    {% if d.transfers %}<ol class="timeline">{% for t in d.transfers %}<li class="timeline__item is-done"><span class="timeline__dot">{% icon "refresh" %}</span><div><div class="timeline__title">{{ t.from }} ← {{ t.to }}</div><div class="timeline__meta">{{ t.on|jdate }} · {{ t.reason }} · ثبت: {{ t.by }}{% if t.note %} — {{ t.note }}{% endif %}</div></div></li>{% endfor %}</ol>{% else %}<p class="t-muted t-small">مالک اول؛ انتقالی ثبت نشده است.</p>{% endif %}
+    {% if d.can.transfer and d.status == "active" %}<details><summary class="link-btn">{% icon "refresh" %}انتقال مالکیت (فروش دست دوم)</summary>
+      <form method="post" action="/devices/{{ d.id }}" class="stack mt-2" data-confirm data-confirm-title="انتقال مالکیت" data-confirm-intro="مالک دستگاه عوض می‌شود؛ سابقه‌ی سرویس با دستگاه می‌ماند و انتقال در لاگ ثبت می‌شود." data-confirm-risk="high" data-confirm-ok="انتقال">{% csrf_token %}<input type="hidden" name="action" value="transfer"><template data-confirm-rows><div><dt>دستگاه</dt><dd><bdi class="ltr">{{ d.passport_code }}</bdi></dd></div><div><dt>مالک فعلی</dt><dd>{{ d.owner.full_name }}</dd></div></template>
+        <div class="field"><label class="field__label" for="tp">موبایل مالک جدید</label><input id="tp" name="phone" class="input input-ltr" inputmode="tel" required hx-get="/devices/customer-lookup" hx-trigger="input changed delay:400ms" hx-target="#transfer-lookup" hx-include="this"></div>
+        <div id="transfer-lookup" aria-live="polite"></div>
+        <div class="form-grid"><div class="field"><label class="field__label" for="tr">دلیل</label><select id="tr" name="reason" class="select">{% for k, label in d.transfer_reasons %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></div>
+          <div class="field"><label class="field__label" for="tt">تاریخ انتقال</label><input id="tt" name="transferred_on" type="date" class="input input-ltr" value="{{ today }}" max="{{ today }}" required></div></div>
+        <div class="field"><label class="field__label" for="tn">یادداشت</label><input id="tn" name="note" class="input" placeholder="شماره قرارداد فروش دست دوم…"></div>
+        <div class="row"><button class="btn btn-primary btn-sm">{% icon "refresh" %}انتقال مالکیت</button></div></form></details>{% endif %}
+  </div></section>
+</div>
+{% if parts %}<section class="card mt-4" id="parts"><div class="card__head"><h3>{% icon "part" %} قطعات مصرفی و عمر آن‌ها</h3></div><div class="card__body stack">
+  {% if parts.items %}<ul class="life-rows">{% for r in parts.items %}<li class="life-row"><div class="grow"><b>{{ r.part.name }}</b> <bdi class="ltr t-caption">{{ r.part.sku }}</bdi>
+      <span class="cell-sub">نصب {{ r.installed_on|jdate }} · {{ r.source_label }}{% if not r.confirmed %} · <span class="badge badge-warning">منتظر تأیید مشتری</span>{% endif %}{% if r.reminders_off %} · یادآوری خاموش{% endif %}</span></div>
+    <div class="life-meter"><div class="life-bar{% if r.used_pct >= 100 %} is-over{% elif r.used_pct >= 80 %} is-near{% endif %}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ r.used_pct|default:0 }}" aria-label="عمر مصرف‌شده"><span style="width:{{ r.used_pct|default:0 }}%"></span></div>
+      <span class="t-caption">{% if r.needs_reading %}شمارنده ثبت نشده{% elif r.days_left < 0 %}{{ r.days_left|absval|fa_num }} روز گذشته از موعد{% else %}{{ r.used_pct|fa_num }}٪ · موعد {{ r.due_on|jdate }}{% endif %}</span></div></li>{% endfor %}</ul>
+  {% else %}<p class="t-small t-muted">قطعه‌ی عمردار برای این دستگاه ثبت نشده است. قطعه‌هایی که در تعمیر مصرف می‌شوند خودکار این‌جا می‌آیند.</p>{% endif %}
+  {% if parts.can_record and parts.choices and d.status == "active" %}<details class="inline-edit"><summary class="btn btn-secondary btn-sm">{% icon "plus" %}ثبت نصب قطعه</summary>
+    <form method="post" class="form-grid mt-3">{% csrf_token %}<input type="hidden" name="action" value="part">
+      <div class="field"><label class="field__label" for="pp">قطعه</label><select id="pp" name="part_id" class="select" required>{% for c in parts.choices %}<option value="{{ c.id }}">{{ c.name }} — عمر {{ c.value|fa_num }} {% if c.unit == "shots" %}شات{% else %}ماه{% endif %}</option>{% endfor %}</select></div>
+      <div class="field"><label class="field__label" for="pd">تاریخ نصب</label><input id="pd" name="installed_on" type="date" class="input input-ltr" value="{{ today }}" max="{{ today }}" required></div>
+      <div class="field"><label class="field__label" for="ps">شمارنده‌ی شات هنگام نصب <span class="t-caption">(قطعه‌های شاتی)</span></label><input id="ps" name="shots" class="input input-ltr" inputmode="numeric" data-money></div>
+      <div class="field"><span class="field__label">&nbsp;</span><button class="btn btn-primary btn-sm">{% icon "check" %}ثبت</button></div></form></details>{% endif %}
+</div></section>{% endif %}
+<section class="card mt-4" id="history"><div class="card__head"><h3>{% icon "history" %} سابقه‌ی سرویس <span class="t-caption">{{ d.entries|length|fa_num }}</span></h3></div><div class="card__body stack">
+  <div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">تاریخ</th><th scope="col">نوع</th><th scope="col">شمارنده</th><th scope="col">انجام‌دهنده</th><th scope="col">یادداشت</th></tr></thead>
+    <tbody>{% for e in d.entries %}<tr><td class="t-nowrap">{{ e.performed_on|jdate }}</td><td>{{ e.kind_label }}{% if e.by_owner %} <span class="badge">اعلام مالک</span>{% endif %}{% if e.corrects %}<div class="cell-sub">اصلاح ردیف #{{ e.corrects|fa_num }}</div>{% endif %}<div class="cell-sub">#{{ e.id|fa_num }}</div></td><td>{% if e.shot_count is not None %}{{ e.shot_count|fa_num }}{% else %}—{% endif %}</td><td>{{ e.technician|default:"—" }}{% if e.outside %}<div class="cell-sub">خارج از صدرا آکو</div>{% endif %}</td><td>{{ e.note|default:"—" }}<div class="cell-sub">ثبت: {{ e.created_by }}</div></td></tr>{% endfor %}</tbody></table></div>
+  <p class="field__hint">سوابق قابل ویرایش یا حذف نیستند؛ برای اشتباه، «اصلاحیه» ثبت کنید.</p>
+  {% if d.can.maintenance and d.status == "active" or d.can.maintenance and d.entries %}<details {% if not d.entries|length > 1 %}open{% endif %}><summary class="link-btn">{% icon "plus" %}ثبت سابقه‌ی جدید</summary>
+    <form method="post" action="/devices/{{ d.id }}" class="stack mt-2" data-entry-form>{% csrf_token %}<input type="hidden" name="action" value="entry"><div class="form-grid">
+      <div class="field"><label class="field__label" for="ek">نوع</label><select id="ek" name="kind" class="select">{% for k, label in d.entry_kinds %}{% if d.status == "active" or k == "correction" %}<option value="{{ k }}">{{ label }}</option>{% endif %}{% endfor %}</select></div>
+      <div class="field"><label class="field__label" for="ed">تاریخ انجام</label><input id="ed" name="performed_on" type="date" class="input input-ltr" value="{{ today }}" max="{{ today }}" required></div>
+      <div class="field"><label class="field__label" for="esc">شمارنده‌ی شات</label><input id="esc" name="shot_count" class="input input-ltr" inputmode="numeric" data-money placeholder="اختیاری"></div>
+      <div class="field" data-when="kind" data-values="correction"><label class="field__label" for="ec">ردیفی که اصلاح می‌شود</label><select id="ec" name="corrects_id" class="select">{% for e in d.entries %}<option value="{{ e.id }}">#{{ e.id|fa_num }} — {{ e.kind_label }} {{ e.performed_on|jdate }}</option>{% endfor %}</select></div>
+      <div class="field"><label class="field__label" for="eo">تکنسین بیرونی (اختیاری)</label><input id="eo" name="outside_technician" class="input" placeholder="خالی = خود شما"></div></div>
+      <div class="field"><label class="field__label" for="en2">یادداشت (فقط داخلی)</label><textarea id="en2" name="note" class="textarea" rows="2"></textarea></div>
+      <div class="row"><button class="btn btn-primary btn-sm">{% icon "plus" %}ثبت سابقه</button></div></form></details>{% endif %}
+</div></section>
+{% if d.can.update and d.status == "active" %}<section class="card mt-4"><div class="card__head"><h3>{% icon "power" %} خروج از سرویس</h3></div><div class="card__body"><form method="post" action="/devices/{{ d.id }}" class="inline-form row-wrap" data-confirm data-confirm-title="خروج از سرویس" data-confirm-intro="دستگاه حذف نمی‌شود؛ فقط سابقه‌ی جدید (جز اصلاحیه) نمی‌پذیرد و در شناسنامه «خارج از سرویس» نمایش داده می‌شود." data-confirm-danger data-confirm-ok="تأیید">{% csrf_token %}<input type="hidden" name="action" value="retire"><template data-confirm-rows><div><dt>دستگاه</dt><dd><bdi class="ltr">{{ d.passport_code }}</bdi></dd></div></template><div class="field grow"><label class="field__label" for="rr">دلیل (اسقاط، صادرات، مفقودی…)</label><input id="rr" name="reason" class="input" required></div><button class="btn btn-ghost btn-sm">{% icon "power" %}خروج از سرویس</button></form></div></section>{% endif %}
+<section class="card mt-4"><div class="card__head"><h3>{% icon "history" %} تاریخچه‌ی تغییرات</h3></div><div class="card__body">{% include "console/partials/_audit_list.html" with events=d.activity empty="تغییری ثبت نشده است" %}</div></section>{% endblock %}

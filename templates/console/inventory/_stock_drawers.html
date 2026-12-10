@@ -1,0 +1,51 @@
+{% comment %}Stock movement drawers (receive / out / transfer / count). Openers: data-open-drawer="drawer-…" with
+data-prefill='{"part_id": …, "warehouse_id": …}'. #stock-data feeds the «موجودی بعد از ثبت» preview (admin.js).
+needs: parts_list [{id, sku, name_fa}], warehouses [{id, name}], can, stock_json.{% endcomment %}
+<script type="application/json" id="stock-data">{{ stock_json|safe }}</script>
+{% if can.stock %}<template id="drawer-receive"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-rcv">
+  <div class="drawer__head"><h2 id="dr-rcv" class="t-h4">{% icon "download" %} ورود کالا</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/inventory/stock" data-stock-form data-sign="1">{% csrf_token %}<input type="hidden" name="action" value="receive">
+    {% include "console/inventory/_part_wh_fields.html" with prefix="rcv" %}
+    <div class="form-grid"><div class="field"><label class="field__label" for="rcv-q">تعداد</label><input id="rcv-q" name="quantity" class="input input-ltr" inputmode="numeric" required data-qty autofocus></div>
+      <div class="field"><label class="field__label" for="rcv-c">قیمت خرید واحد (تومان)</label><input id="rcv-c" name="unit_cost_toman" class="input input-ltr" inputmode="numeric" data-money placeholder="اختیاری"></div>
+      <div class="field"><label class="field__label" for="rcv-s">تأمین‌کننده</label><input id="rcv-s" name="supplier" class="input" placeholder="مثلاً: واردات مستقیم"></div>
+      <div class="field"><label class="field__label" for="rcv-r">شماره‌ی فاکتور / بارنامه</label><input id="rcv-r" name="reference" class="input input-ltr"></div></div>
+    {% include "console/inventory/_preview.html" %}
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">{% icon "check" %}ثبت ورود</button></div>
+  </form></aside></div></template>
+<template id="drawer-out"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-out">
+  <div class="drawer__head"><h2 id="dr-out" class="t-h4">{% icon "upload" %} خروج، فروش، ضایعات یا برگشتی</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/inventory/stock" data-stock-form data-sign="-1">{% csrf_token %}
+    <fieldset class="stack" style="border:0;padding:0;margin:0"><legend class="field__label">نوع</legend><div class="segmented" role="radiogroup">
+      <label class="segmented__btn"><input type="radio" name="action" value="issue" checked data-sign-value="-1" class="sr-only">مصرف داخلی / دمو</label>
+      <label class="segmented__btn"><input type="radio" name="action" value="sell" data-sign-value="-1" class="sr-only">فروش حضوری</label>
+      <label class="segmented__btn"><input type="radio" name="action" value="scrap" data-sign-value="-1" class="sr-only">ضایعات</label>
+      <label class="segmented__btn"><input type="radio" name="action" value="return" data-sign-value="1" class="sr-only">برگشتی</label></div></fieldset>
+    {% include "console/inventory/_part_wh_fields.html" with prefix="out" %}
+    <div class="form-grid"><div class="field"><label class="field__label" for="out-q">تعداد</label><input id="out-q" name="quantity" class="input input-ltr" inputmode="numeric" required data-qty></div>
+      <div class="field"><label class="field__label" for="out-r">مرجع (فاکتور فروش، پرونده‌ی تعمیر)</label><input id="out-r" name="reference" class="input input-ltr"></div>
+      <div class="field span-2"><label class="field__label" for="out-w">دلیل (برای مصرف و ضایعات الزامی)</label><input id="out-w" name="reason" class="input" placeholder="مثلاً: تعویض فیلتر در سرویس دوره‌ای"></div></div>
+    {% include "console/inventory/_preview.html" %}
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">{% icon "check" %}ثبت</button></div>
+  </form></aside></div></template>
+<template id="drawer-transfer"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-trf">
+  <div class="drawer__head"><h2 id="dr-trf" class="t-h4">{% icon "refresh" %} انتقال بین انبارها</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/inventory/stock" data-stock-form data-sign="-1" data-transfer>{% csrf_token %}<input type="hidden" name="action" value="transfer">
+    <div class="field"><label class="field__label" for="trf-p">قطعه</label><select id="trf-p" name="part_id" class="select" required data-part>{% for x in parts_list %}<option value="{{ x.id }}">{{ x.name_fa }} — {{ x.sku }}</option>{% endfor %}</select></div>
+    <div class="form-grid"><div class="field"><label class="field__label" for="trf-f">از انبار</label><select id="trf-f" name="from_id" class="select" required data-wh>{% for w in warehouses %}{% if w.is_active %}<option value="{{ w.id }}">{{ w.name }}</option>{% endif %}{% endfor %}</select></div>
+      <div class="field"><label class="field__label" for="trf-t">به انبار</label><select id="trf-t" name="to_id" class="select" required data-wh-to>{% for w in warehouses %}{% if w.is_active %}<option value="{{ w.id }}" {% if forloop.counter == 2 %}selected{% endif %}>{{ w.name }}</option>{% endif %}{% endfor %}</select></div>
+      <div class="field"><label class="field__label" for="trf-q">تعداد</label><input id="trf-q" name="quantity" class="input input-ltr" inputmode="numeric" required data-qty></div>
+      <div class="field"><label class="field__label" for="trf-r">دلیل</label><input id="trf-r" name="reason" class="input" placeholder="مثلاً: موجودی ویترین شوروم"></div></div>
+    {% include "console/inventory/_preview.html" %}
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">{% icon "check" %}ثبت انتقال</button></div>
+  </form></aside></div></template>{% endif %}
+{% if can.adjust %}<template id="drawer-count"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-cnt">
+  <div class="drawer__head"><h2 id="dr-cnt" class="t-h4">{% icon "calculator" %} شمارش و اصلاح موجودی</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/inventory/stock" data-stock-form data-count>{% csrf_token %}<input type="hidden" name="action" value="count">
+    <div class="alert alert-warning">{% icon "lock" %}<div>عملیات حساس: اختلاف شمارش با موجودی سیستم به‌صورت «اصلاح شمارش» با نام شما در کاردکس و لاگ ثبت می‌شود.</div></div>
+    {% include "console/inventory/_part_wh_fields.html" with prefix="cnt" %}
+    <div class="form-grid"><div class="field"><label class="field__label" for="cnt-q">تعداد شمارش‌شده</label><input id="cnt-q" name="counted" class="input input-ltr" inputmode="numeric" required data-qty></div>
+      <div class="field"><label class="field__label" for="cnt-r">دلیل</label><input id="cnt-r" name="reason" class="input" required placeholder="شمارش پایان ماه"></div></div>
+    {% include "console/inventory/_preview.html" %}
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">{% icon "check" %}ثبت شمارش</button></div>
+  </form></aside></div></template>{% endif %}

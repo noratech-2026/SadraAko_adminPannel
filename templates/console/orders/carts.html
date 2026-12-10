@@ -1,0 +1,10 @@
+{% extends "console/shell.html" %}
+{% block title %}سبدهای رهاشده{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های سفارش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">سبدهای رهاشده</h2><p class="t-small t-muted">مشتریانی که وارد شده‌اند و بیش از ۲ ساعت سبدشان را رها کرده‌اند. «پیگیری در CRM» یک سرنخ با اقلام سبد می‌سازد.</p></div></div>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">سبدهای رهاشده</caption><thead><tr><th scope="col">مشتری</th><th scope="col">اقلام</th>{% if data.items.0.value_toman is not None %}<th scope="col" class="num">ارزش</th>{% endif %}<th scope="col">آخرین تغییر</th><th scope="col"></th></tr></thead><tbody>
+  {% for c in data.items %}<tr><td><a class="cell-main" href="/customers/{{ c.customer.id }}">{{ c.customer.full_name }}</a><div class="cell-sub"><bdi class="ltr">{{ c.customer.phone|phone }}</bdi></div></td>
+    <td>{% for l in c.lines %}{{ l.name }} × {{ l.quantity|fa_num }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>{% if c.value_toman is not None %}<td class="num">{{ c.value_toman|toman }}</td>{% endif %}
+    <td>{{ c.updated_at|relative }}</td><td>{% if c.followed_up_at %}<span class="badge badge-success">{% icon "check" %}پیگیری شد</span>{% elif data.can.carts %}<form method="post">{% csrf_token %}<input type="hidden" name="cart" value="{{ c.id }}"><button class="btn btn-soft btn-sm">{% icon "phone" %}پیگیری در CRM</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card mt-4"><div class="card__body">{% include "components/state.html" with title="سبد رهاشده‌ای نیست" text="سبد مشتریانِ واردشده که بیش از ۲ ساعت بدون خرید مانده، این‌جا می‌آید." compact=True %}</div></div>{% endif %}
+{% endblock %}

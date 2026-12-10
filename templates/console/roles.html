@@ -1,0 +1,5 @@
+{% extends "console/shell.html" %}
+{% block title %}نقش‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="نقش‌ها" subtitle="هر نقش مجموعه‌ای از مجوزهاست. نقش‌های سیستمی محافظت‌شده‌اند؛ نقش‌های سفارشی ترکیب آزاد مجوزهای موجودند." actions="console/partials/_roles_actions.html" %}
+    <section><h3 class="t-h4 mb-4">{% icon "lock" %} نقش‌های سیستمی <span class="t-caption">{{ system|length|fa_num }}</span></h3><div class="role-grid-x">{% for r in system %}{% include "console/partials/_role_card.html" %}{% endfor %}</div></section>
+    <section><h3 class="t-h4 mb-4">{% icon "layers" %} نقش‌های سفارشی <span class="t-caption">{{ custom|length|fa_num }}</span></h3>{% if custom %}<div class="role-grid-x">{% for r in custom %}{% include "console/partials/_role_card.html" %}{% endfor %}</div>{% else %}{% include "components/state.html" with title="نقش سفارشی ندارید" compact=True %}{% endif %}</section>{% endblock %}

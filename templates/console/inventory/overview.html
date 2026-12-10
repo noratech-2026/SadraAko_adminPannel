@@ -1,0 +1,25 @@
+{% extends "console/shell.html" %}
+{% load catalog_admin %}
+{% block title %}انبار و قطعات{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های انبار" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">انبار و قطعات</h2><p class="t-small t-muted">موجودی سه انبار، هشدار حد سفارش، آخرین حرکات کالا و درخواست‌های ساخت با پرینت سه‌بعدی.</p></div>
+  <div class="row row-wrap">{% if data.can.parts %}<a class="btn btn-primary btn-sm" href="/inventory/parts/new">{% icon "plus" %}قطعه‌ی جدید</a>{% endif %}{% if data.can.stock %}<a class="btn btn-secondary btn-sm" href="/inventory/stock">{% icon "download" %}ورود / خروج کالا</a>{% endif %}<a class="btn btn-ghost btn-sm" href="{{ public_site_url }}/parts" target="_blank" rel="noopener" hx-boost="false">{% icon "external" %}فروشگاه قطعات</a></div></div>
+<div class="kpi-row mt-4">
+  <a class="kpi kpi--link" href="/inventory/parts"><span class="kpi__label">{% icon "part" %}قطعات فعال</span><span class="kpi__value">{{ data.kpis.parts|fa_num }}</span><span class="t-caption">{{ data.kpis.published|fa_num }} در فروشگاه</span></a>
+  <a class="kpi kpi--link" href="/inventory/stock?status=low"><span class="kpi__label">{% icon "alert" %}زیر حد سفارش</span><span class="kpi__value{% if data.kpis.low %} t-danger{% endif %}">{{ data.kpis.low|fa_num }}</span><span class="t-caption">ردیف انبار</span></a>
+  {% if data.kpis.value is not None %}<div class="kpi"><span class="kpi__label">{% icon "wallet" %}ارزش موجودی</span><span class="kpi__value kpi__value--text">{{ data.kpis.value|toman_short }}</span><span class="t-caption">به قیمت آخرین خرید</span></div>{% endif %}
+  <a class="kpi kpi--link" href="/inventory/print"><span class="kpi__label">{% icon "printer" %}صف پرینت</span><span class="kpi__value">{{ data.kpis.print_open|fa_num }}</span><span class="t-caption">{% if data.kpis.print_requests %}{{ data.kpis.print_requests|fa_num }} درخواست مشتری منتظر قیمت{% else %}بدون درخواست معطل{% endif %}</span></a>
+  <a class="kpi kpi--link" href="/inventory/ledger"><span class="kpi__label">{% icon "history" %}حرکات امروز</span><span class="kpi__value">{{ data.kpis.moves_today|fa_num }}</span><span class="t-caption">{{ data.kpis.moves_week|fa_num }} در ۷ روز</span></a>
+</div>
+<div class="inv-grid mt-4">
+  <section class="card" aria-labelledby="h-low"><div class="card__head"><h3 id="h-low">{% icon "alert" %} زیر حد سفارش</h3><a class="t-small" href="/inventory/stock?status=low">همه</a></div><div class="card__body">
+    {% if data.low %}<ul class="inv-list">{% for r in data.low %}<li class="inv-list__row"><span class="grow"><a href="/inventory/parts/{{ r.part.id }}#stock"><b>{{ r.part.name_fa }}</b></a><span class="t-caption"><bdi class="ltr">{{ r.part.sku }}</bdi> · {{ r.warehouse.name }}{% if r.bin %} · قفسه <bdi class="ltr">{{ r.bin }}</bdi>{% endif %}</span></span>
+      <span class="inv-level{% if r.on_hand == 0 %} is-out{% endif %}"><b>{{ r.on_hand|fa_num }}</b><small>حد {{ r.reorder_level|fa_num }}</small></span>
+      {% if r.reorder_qty %}<span class="badge badge-warning">پیشنهاد خرید {{ r.reorder_qty|fa_num }}</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}{% include "components/state.html" with title="همه‌ی اقلام بالای حد سفارش هستند" compact=True %}{% endif %}</div></section>
+  <section class="card" aria-labelledby="h-moves"><div class="card__head"><h3 id="h-moves">{% icon "history" %} آخرین حرکات</h3><a class="t-small" href="/inventory/ledger">کاردکس کامل</a></div><div class="card__body">
+    {% if data.recent %}<ul class="inv-list">{% for m in data.recent %}<li class="inv-list__row">{% include "console/inventory/_qty.html" with q=m.quantity %}<span class="grow"><b>{{ m.part.name_fa }}</b><span class="t-caption">{{ m.kind_label }} · {{ m.warehouse.name }} · {{ m.created_at|relative }} · {{ m.by }}</span></span></li>{% endfor %}</ul>
+    {% else %}{% include "components/state.html" with title="هنوز حرکتی ثبت نشده است" compact=True %}{% endif %}</div></section>
+</div>
+{% if data.requests %}<section class="card mt-4" aria-labelledby="h-req"><div class="card__head"><h3 id="h-req">{% icon "message" %} درخواست‌های ساخت مشتریان (منتظر قیمت)</h3><a class="t-small" href="/inventory/print">صف پرینت</a></div><div class="card__body"><ul class="inv-list">{% for j in data.requests %}<li class="inv-list__row">{% if j.photo %}<img class="inv-thumb" src="{{ public_site_url }}{{ j.photo }}" alt="" loading="lazy">{% else %}<span class="list__icon">{% icon "printer" %}</span>{% endif %}<span class="grow"><b>{{ j.title }}</b><span class="t-caption"><bdi class="ltr">{{ j.code }}</bdi> · {{ j.customer.full_name }}{% if j.device_model %} · <bdi class="ltr">{{ j.device_model }}</bdi>{% endif %} · {{ j.created_at|relative }}</span></span><a class="btn btn-secondary btn-xs" href="/inventory/print#job-{{ j.id }}">اعلام قیمت</a></li>{% endfor %}</ul></div></section>{% endif %}
+{% endblock %}

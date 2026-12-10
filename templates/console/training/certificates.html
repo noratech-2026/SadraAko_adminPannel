@@ -1,0 +1,11 @@
+{% extends "console/shell.html" %}
+{% block title %}مدرک‌ها{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های آموزش" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">مدرک‌ها</h2><p class="t-small t-muted">مدرک فقط با شرط قبولی صادر می‌شود و قابل ویرایش نیست؛ برای اصلاح نام، ابطال کنید و دوباره صادر کنید. صفحه‌ی استعلام عمومی شماره و نمره را نشان نمی‌دهد.</p></div></div>
+<form class="filter-bar card card-pad-sm mt-4" method="get" aria-label="جستجوی مدرک"><label class="sr-only" for="cq">جستجو</label><input id="cq" name="q" class="input" type="search" placeholder="کد، نام هنرجو یا دوره…" value="{{ q }}"><button class="btn btn-secondary btn-sm">{% icon "search" %}جستجو</button></form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><thead><tr><th scope="col">کد</th><th scope="col">هنرجو</th><th scope="col">دوره</th><th scope="col">نتیجه</th><th scope="col">صدور</th><th scope="col">وضعیت</th>{% if can.certificates %}<th scope="col"><span class="sr-only">ابطال</span></th>{% endif %}</tr></thead><tbody>
+  {% for c in data.items %}<tr class="{% if c.revoked_at %}is-muted{% endif %}"><td><bdi class="ltr t-code">{{ c.code }}</bdi></td><td>{{ c.student_name }}</td><td>{{ c.course_title }}<div class="cell-sub">{{ c.format_label }}</div></td><td>{{ c.grade_band }}</td><td>{{ c.issued_at|jdate }}</td>
+    <td>{% if c.revoked_at %}<span class="badge badge-danger">باطل</span><div class="cell-sub">{{ c.revoke_reason }}</div>{% else %}<span class="badge badge-success">معتبر</span>{% endif %}</td>
+    {% if can.certificates %}<td>{% if not c.revoked_at %}<details class="inline-edit"><summary class="btn btn-ghost btn-sm btn-danger-text">ابطال</summary><form class="row mt-2" method="post" data-confirm="مدرک {{ c.code }} باطل شود؟ این کار برگشت‌پذیر نیست.">{% csrf_token %}<input type="hidden" name="code" value="{{ c.code }}"><input name="reason" class="input" placeholder="دلیل" aria-label="دلیل ابطال" required><button class="btn btn-danger btn-sm">ابطال</button></form></details>{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card mt-4"><div class="card__body">{% include "components/state.html" with title="مدرکی پیدا نشد" compact=True %}</div></div>{% endif %}
+{% endblock %}

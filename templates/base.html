@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0047ad">
+  <meta name="robots" content="noindex, nofollow">
+  {# Error statuses (400 form errors, 403 access denied, 404) are full server-rendered pages: swap them too. #}
+  <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}'>
+  <title>{% block title %}پنل مدیریت{% endblock %} — صدرا آکو</title>
+  <link rel="icon" type="image/png" href="{% static 'assets/brand/logo-symbol-sm.png' %}">
+  <link rel="preload" href="{% static 'fonts/peyda/Peyda-Regular.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="{% static 'fonts/peyda/Peyda-Bold.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{% static 'dist/admin.css' %}">
+  <script src="{% static 'dist/htmx.min.js' %}" defer></script>
+  <script type="module" src="{% static 'js/admin.js' %}"></script>
+</head>
+<body class="{% block body_class %}is-app{% endblock %}" hx-boost="true" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+{% block body %}{% endblock %}
+{% include "console/partials/_toasts.html" %}
+</body>
+</html>

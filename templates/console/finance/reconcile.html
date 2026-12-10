@@ -1,0 +1,24 @@
+{% extends "console/shell.html" %}
+{% block title %}تطبیق درگاه{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">تطبیق درگاه پرداخت</h2><p class="t-small t-muted">گزارش تسویه‌ی زرین‌پال را بارگذاری کنید؛ هر ردیف با کد پیگیری و مبلغ به پرداخت تأییدشده وصل می‌شود و کارمزد برای سند حسابداری ثبت می‌شود.</p></div></div>
+{% if data.can.reconcile %}<form class="card card-pad mt-4 fin-upload" method="post" enctype="multipart/form-data" hx-boost="false">{% csrf_token %}
+  <div class="field"><label class="field__label" for="rf">فایل گزارش تسویه (CSV یا Excel، حداکثر ۵ مگابایت)</label><input id="rf" name="file" type="file" class="input" accept=".csv,.xlsx" required></div>
+  <fieldset class="fieldset-plain"><legend class="field__label">واحد مبالغ فایل</legend><div class="row"><label class="check"><input type="radio" name="unit" value="rial" checked>ریال</label><label class="check"><input type="radio" name="unit" value="toman">تومان</label></div></fieldset>
+  <p class="t-caption">ستون‌های «کد پیگیری / شماره مرجع» و «مبلغ» لازم است؛ «کارمزد» و «تاریخ» (شمسی یا میلادی) اختیاری است.</p>
+  <button class="btn btn-primary btn-sm">{% icon "upload" %}بارگذاری و تطبیق</button></form>{% endif %}
+<div class="grid grid-2 mt-4" style="align-items:start">
+  <section class="card"><div class="card__head"><h2>ردیف‌های فایل بدون تطبیق</h2></div><div class="card__body">
+    {% if data.unmatched %}<ul class="inv-list">{% for r in data.unmatched %}<li class="inv-list__row"><span class="grow"><bdi class="ltr">{{ r.reference }}</bdi> · {{ r.amount|toman }}<span class="cell-sub">{{ r.settled_on|jdate }} · {{ r.batch }} ردیف {{ r.row|fa_num }}</span></span>{% if data.can.reconcile %}<button type="button" class="btn btn-ghost btn-sm" data-open-drawer="drawer-ignore" data-prefill='{"row": "{{ r.id }}"}'>کنار گذاشتن</button>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="t-small t-muted">ردیف بدون تطبیقی نیست.</p>{% endif %}</div></section>
+  <section class="card"><div class="card__head"><h2>پرداخت‌های بدون تسویه (بیش از ۲ روز)</h2></div><div class="card__body">
+    {% if data.unsettled %}<ul class="inv-list">{% for p in data.unsettled %}<li class="inv-list__row"><span class="grow">{{ p.customer }} · {{ p.amount|toman }}<span class="cell-sub">پیگیری <bdi class="ltr">{{ p.ref_id }}</bdi> · <bdi class="ltr">{{ p.target }}</bdi> · {{ p.verified_at|jdate }}</span></span></li>{% endfor %}</ul>
+    {% else %}<p class="t-small t-muted">همه‌ی پرداخت‌ها در گزارش تسویه آمده‌اند.</p>{% endif %}</div></section>
+</div>
+{% if data.batches %}<section class="card mt-4"><div class="card__head"><h2>بارگذاری‌های اخیر</h2></div><div class="card__body"><ul class="inv-list">{% for b in data.batches %}<li class="inv-list__row"><span class="grow">{{ b.batch }}</span><span class="badge badge-success">{{ b.matched|fa_num }} تطبیق</span>{% if b.unmatched %}<span class="badge badge-warning">{{ b.unmatched|fa_num }} بدون تطبیق</span>{% endif %}</li>{% endfor %}</ul></div></section>{% endif %}
+<template id="drawer-ignore"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-ig">
+  <div class="drawer__head"><h2 id="dr-ig" class="t-h4">کنار گذاشتن ردیف</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post">{% csrf_token %}<input type="hidden" name="action" value="ignore"><input type="hidden" name="row">
+    <div class="field"><label class="field__label" for="ig-n">توضیح<span class="req">*</span></label><input id="ig-n" name="note" class="input" required placeholder="مثلاً تراکنش آزمایشی درگاه"></div>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">ثبت</button></div></form></aside></div></template>
+{% endblock %}

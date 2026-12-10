@@ -1,0 +1,10 @@
+{% extends "console/shell.html" %}
+{% block title %}ویرایش {{ u.full_name }}{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="ویرایش "|add:u.full_name %}
+<form class="card card-pad stack" method="post" action="/users/{{ u.id }}/edit" novalidate style="max-width:560px">{% csrf_token %}
+    <div class="field"><label class="field__label" for="ed-n">نام</label><input id="ed-n" name="full_name" class="input" value="{{ u.full_name }}"></div>
+    <div class="field"><label class="field__label" for="ed-t">عنوان شغلی</label><input id="ed-t" name="title" class="input" value="{{ u.title }}"></div>
+    <div class="field"><label class="field__label" for="ed-e">ایمیل</label><input id="ed-e" name="email" class="input input-ltr" value="{{ u.email|default:'' }}"></div>
+    <div class="field"><label class="field__label" for="ed-tm">تیم</label><select id="ed-tm" name="team_id" class="select" {% if u.is_self %}disabled{% endif %}><option value="">—</option>{% for t in teams %}<option value="{{ t.id }}" {% if u.team.id == t.id %}selected{% endif %}>{{ t.department_label }} — {{ t.name }}</option>{% endfor %}</select>
+      {% if u.is_self %}<p class="field__hint">تیم و دپارتمان محدوده‌ی دسترسی را تعیین می‌کنند؛ تغییرِ آن برای خودتان مجاز نیست.</p>{% endif %}</div>
+    <div class="row row-wrap"><a class="btn btn-ghost" href="/users/{{ u.id }}">انصراف</a><button class="btn btn-primary">ذخیره (ثبت در لاگ)</button></div></form>{% endblock %}

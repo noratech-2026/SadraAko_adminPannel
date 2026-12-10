@@ -1,0 +1,11 @@
+<div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="ad-{{ a.id|default:'new' }}">
+  <div class="drawer__head"><h2 id="ad-{{ a.id|default:'new' }}" class="t-h4">{% if a %}{{ a.name }}{% else %}نویسنده‌ی تازه{% endif %}</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/marketing/journal/setup" id="af-{{ a.id|default:'new' }}" enctype="multipart/form-data" hx-boost="false" novalidate>{% csrf_token %}<input type="hidden" name="kind" value="author"><input type="hidden" name="id" value="{{ a.id|default:'' }}">
+    <div class="field"><label class="field__label" for="an-{{ a.id|default:'new' }}">نام<span class="req">*</span></label><input id="an-{{ a.id|default:'new' }}" name="name" class="input" maxlength="80" value="{{ a.name|default:'' }}" required></div>
+    <div class="field"><label class="field__label" for="at-{{ a.id|default:'new' }}">عنوان</label><input id="at-{{ a.id|default:'new' }}" name="title" class="input" maxlength="120" value="{{ a.title|default:'' }}" placeholder="مثلاً: کارشناس فنی لیزر، ۱۲ سال تجربه"></div>
+    <div class="field"><label class="field__label" for="as-{{ a.id|default:'new' }}">نشانی</label><input id="as-{{ a.id|default:'new' }}" name="slug" class="input input-ltr" dir="ltr" maxlength="60" value="{{ a.slug|default:'' }}" placeholder="خالی = از نام"></div>
+    <div class="field"><label class="field__label" for="ab-{{ a.id|default:'new' }}">معرفی کوتاه</label><textarea id="ab-{{ a.id|default:'new' }}" name="bio" class="textarea" rows="4" maxlength="800">{{ a.bio|default:'' }}</textarea></div>
+    <div class="field"><label class="field__label" for="ap-{{ a.id|default:'new' }}">عکس (مربع)</label><input id="ap-{{ a.id|default:'new' }}" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="input"></div>
+    <label class="check"><input type="checkbox" name="is_active" value="1"{% if not a or a.is_active %} checked{% endif %}><span>فعال (در فهرست نویسنده‌ها برای مطلب تازه)</span></label></form>
+  <div class="drawer__foot"><button class="btn btn-primary" form="af-{{ a.id|default:'new' }}">{% icon "check" %}ذخیره</button><button type="button" class="btn btn-ghost" data-close>انصراف</button></div>
+</aside></div>

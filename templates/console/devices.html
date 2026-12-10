@@ -1,0 +1,23 @@
+{% extends "console/shell.html" %}
+{% block title %}دستگاه‌های مشتریان{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">دستگاه‌های مشتریان</h2><p class="t-small t-muted">هر دستگاه یک شناسنامه‌ی QR دارد (<bdi class="ltr">/passport/SA-…</bdi>): گارانتی، سابقه‌ی سرویس و مالکیت. اطلاعات مالک و یادداشت‌ها فقط در پنل دیده می‌شود.</p></div>
+  {% if data.can.create %}<a class="btn btn-primary" href="/devices/new">{% icon "plus" %}ثبت دستگاه</a>{% endif %}</div>
+{% if data.pending %}<a class="alert alert-warning mt-4" href="/devices?verification=pending" style="text-decoration:none">{% icon "alert" %}<div><b>{{ data.pending|fa_num }} دستگاه</b> ثبت‌شده توسط مشتری در انتظار کارشناسی است.</div></a>{% endif %}
+<form class="catalog-filters card card-pad-sm mt-4" method="get" action="/devices" data-autosubmit aria-label="فیلتر دستگاه‌ها">
+  <div class="filter-bar"><label class="sr-only" for="dq">جستجو</label><input id="dq" name="q" class="input" type="search" placeholder="کد شناسنامه، سریال، موبایل یا نام مشتری…" value="{{ f.q }}">
+    <select name="model" class="select" aria-label="مدل"><option value="">همه‌ی مدل‌ها</option>{% for m in data.models %}<option value="{{ m.id }}" {% if f.model == m.id|stringformat:"s" %}selected{% endif %}>{{ m.brand__name }} — {{ m.name }}</option>{% endfor %}</select></div>
+  <div class="filter-bar mt-2">
+    <select name="verification" class="select" aria-label="کارشناسی"><option value="">همه‌ی وضعیت‌های تأیید</option>{% for k, label in data.verifications %}<option value="{{ k }}" {% if f.verification == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="warranty" class="select" aria-label="گارانتی"><option value="">همه‌ی گارانتی‌ها</option>{% for k, label in warranty_filters %}<option value="{{ k }}" {% if f.warranty == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="source" class="select" aria-label="منبع"><option value="">همه‌ی منابع</option>{% for k, label in data.sources %}<option value="{{ k }}" {% if f.source == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="status" class="select" aria-label="وضعیت"><option value="">فعال و خارج از سرویس</option><option value="active" {% if f.status == 'active' %}selected{% endif %}>فعال</option><option value="retired" {% if f.status == 'retired' %}selected{% endif %}>خارج از سرویس</option></select>
+    <span class="t-caption">{{ data.total|fa_num }} دستگاه</span>{% if filtered %}<a class="link-btn t-small" href="/devices">{% icon "close" %}حذف فیلترها</a>{% endif %}<button class="sr-only">اعمال فیلتر</button></div></form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table device-table"><caption class="sr-only">دستگاه‌های مشتریان</caption>
+  <thead><tr><th scope="col">دستگاه</th><th scope="col">مالک</th><th scope="col">گارانتی</th><th scope="col">کارشناسی</th><th scope="col"><span class="sr-only">عملیات</span></th></tr></thead>
+  <tbody>{% for d in data.items %}<tr{% if d.status == "retired" %} class="is-muted"{% endif %}><td><a href="/devices/{{ d.id }}"><b><bdi class="ltr">{{ d.model.name }}</bdi></b></a>{% if d.nickname %} <span class="t-caption">«{{ d.nickname }}»</span>{% endif %}<div class="cell-sub"><bdi class="ltr">{{ d.passport_code }}</bdi> · سریال <bdi class="ltr">{{ d.serial }}</bdi>{% if d.status == "retired" %} · <span class="badge">خارج از سرویس</span>{% endif %}</div></td>
+    <td>{{ d.owner.full_name }}<div class="cell-sub"><bdi class="ltr">{{ d.owner.phone|phone }}</bdi></div></td>
+    <td>{% include "console/partials/_warranty_badge.html" %}</td>
+    <td>{% include "console/partials/_verification_badge.html" with v=d.verification %}<div class="cell-sub">{% if d.source == "sadra_ako" %}فروش صدرا آکو{% else %}خرید از جای دیگر{% endif %}</div></td>
+    <td><a class="btn btn-ghost btn-sm" href="/devices/{{ d.id }}">{% icon "eye" %}شناسنامه</a></td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with art="search" title="دستگاهی پیدا نشد" text="فیلترها را تغییر دهید یا دستگاه جدیدی ثبت کنید." %}{% endif %}{% endblock %}

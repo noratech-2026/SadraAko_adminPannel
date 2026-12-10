@@ -1,0 +1,25 @@
+{% extends "console/shell.html" %}{% load settings_admin %}
+{% block title %}صف رویدادها{% endblock %}
+{% block content %}
+<div class="inv-head"><div><h2 class="t-h3">صف رویدادها</h2><p class="t-small t-muted">هر پیامک، پیام بله، صدور صورتحساب، ارسال به مودیان، لایسنس دوره و کار CRM همراه با خودِ تغییر ثبت می‌شود و این‌جا تا انجام شدن دیده می‌شود. خطای موقت با فاصله‌ی ۱ دقیقه، ۵ دقیقه، ۳۰ دقیقه، ۲ ساعت و ۱۲ ساعت دوباره امتحان می‌شود.</p></div></div>
+<div class="sr-kpis ev-kpis mt-4">
+  <a class="kpi kpi--link" href="/events?status=pending"><span class="kpi__label">{% icon "clock" %}در صف</span><span class="kpi__value">{{ data.kpis.pending|fa_num }}</span>{% if data.kpis.oldest_waiting_minutes is not None %}<span class="t-caption">قدیمی‌ترین: {{ data.kpis.oldest_waiting_minutes|fa_num }} دقیقه</span>{% endif %}</a>
+  <a class="kpi kpi--link" href="/events?status=retrying"><span class="kpi__label">{% icon "refresh" %}تلاش دوباره</span><span class="kpi__value">{{ data.kpis.retrying|fa_num }}</span></a>
+  <a class="kpi kpi--link{% if data.kpis.dead %} kpi--danger{% endif %}" href="/events?status=dead"><span class="kpi__label">{% icon "alert" %}ناموفق نهایی</span><span class="kpi__value">{{ data.kpis.dead|fa_num }}</span>{% if data.kpis.dead %}<span class="t-caption">نیاز به بررسی</span>{% endif %}</a>
+  <a class="kpi kpi--link" href="/events?status=done"><span class="kpi__label">{% icon "checkCircle" %}انجام‌شده — ۳۰ روز</span><span class="kpi__value">{{ data.kpis.done|fa_num }}</span></a>
+</div>
+<form class="filter-bar card card-pad-sm mt-4 ev-filter" method="get" action="/events" data-autosubmit aria-label="فیلتر رویدادها">
+  <label class="sr-only" for="eq">جستجو</label><input id="eq" name="q" class="input" type="search" placeholder="کد سفارش / تعمیر، نام یا ۴ رقم آخر موبایل" value="{{ f.q }}">
+  <label class="sr-only" for="es">وضعیت</label><select id="es" name="status" class="select"><option value="">همه‌ی وضعیت‌ها</option>{% for s in data.statuses %}<option value="{{ s.key }}"{% if f.status == s.key %} selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+  <label class="sr-only" for="et">نوع</label><select id="et" name="topic" class="select"><option value="">همه‌ی انواع</option>{% for t in data.topics %}<option value="{{ t.key }}"{% if f.topic == t.key %} selected{% endif %}>{{ t.label }}</option>{% endfor %}</select>
+</form>
+{% if data.items %}<ul class="ev-list mt-4">{% for e in data.items %}<li class="card ev-row ev-row--{{ e.status }}">
+  <div class="ev-row__main"><div class="row row-wrap"><b>{{ e.topic_label }}</b>{% if e.kind_label %}<span class="t-small">— {{ e.kind_label }}</span>{% endif %}<span class="badge {{ e.status|outbox_tone }}">{{ e.status_label }}</span></div>
+    <span class="t-caption">{{ e.created_at|jdatetime }}{% if e.ref %} · <bdi class="ltr">{{ e.ref }}</bdi>{% endif %}{% if e.customer %} · <a href="/customers/{{ e.customer.id }}">{{ e.customer.name }}</a> <bdi class="ltr">…{{ e.customer.phone_tail|fa_digits }}</bdi>{% endif %}{% if e.attempts > 1 %} · {{ e.attempts|fa_num }} تلاش{% endif %}{% if e.status == "retrying" %} · تلاش بعدی {{ e.available_at|relative }}{% endif %}</span>
+    {% if e.last_error %}<span class="field__error">{% icon "alert" %}{{ e.last_error }}</span>{% endif %}</div>
+  <div class="ev-row__actions"><button type="button" class="btn btn-ghost btn-sm" hx-get="/events/{{ e.id }}" hx-target="body" hx-swap="beforeend">جزئیات</button>
+    {% if data.can.manage and e.status == "dead" or data.can.manage and e.status == "retrying" %}<form method="post" action="/events">{% csrf_token %}<input type="hidden" name="id" value="{{ e.id }}"><input type="hidden" name="action" value="retry"><button class="btn btn-secondary btn-sm">{% icon "refresh" %}تلاش دوباره</button></form>{% endif %}</div>
+</li>{% endfor %}</ul>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with title="رویدادی با این فیلتر نیست." compact=True %}{% endif %}
+{% endblock %}

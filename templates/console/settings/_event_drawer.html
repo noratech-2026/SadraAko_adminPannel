@@ -1,0 +1,14 @@
+{% load settings_admin %}<div class="overlay drawer-overlay" data-autoopen hidden><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+  <div class="drawer__head"><h2 id="ev-title" class="t-h4">{{ e.topic_label }}{% if e.kind_label %} — {{ e.kind_label }}{% endif %}</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <div class="drawer__body stack">
+    <dl class="summary-list"><div><dt>وضعیت</dt><dd><span class="badge {{ e.status|outbox_tone }}">{{ e.status_label }}</span></dd></div>
+      <div><dt>ثبت</dt><dd>{{ e.created_at|jdatetime }}</dd></div>{% if e.done_at %}<div><dt>پایان</dt><dd>{{ e.done_at|jdatetime }}</dd></div>{% endif %}
+      <div><dt>تلاش‌ها</dt><dd>{{ e.attempts|fa_num }}{% if e.status == "retrying" %} · بعدی {{ e.available_at|jdatetime }}{% endif %}</dd></div>
+      {% if e.ref %}<div><dt>مرجع</dt><dd><bdi class="ltr">{{ e.ref }}</bdi></dd></div>{% endif %}
+      {% if e.customer %}<div><dt>مشتری</dt><dd><a href="/customers/{{ e.customer.id }}">{{ e.customer.name }}</a> <bdi class="ltr">…{{ e.customer.phone_tail|fa_digits }}</bdi></dd></div>{% endif %}
+      <div><dt>کلید یکتا</dt><dd><bdi class="ltr t-caption">{{ e.key }}</bdi></dd></div>{% if e.request_id %}<div><dt>شناسه‌ی درخواست</dt><dd><bdi class="ltr t-caption">{{ e.request_id }}</bdi></dd></div>{% endif %}</dl>
+    {% if e.last_error %}<div class="alert alert-danger">{% icon "alert" %}<span>{{ e.last_error }}</span></div>{% endif %}
+    {% if e.can.manage and e.status in "dead retrying pending" %}<form method="post" action="/events" class="stack">{% csrf_token %}<input type="hidden" name="id" value="{{ e.id }}">
+      <div class="field"><label class="field__label" for="er-{{ e.id }}">دلیل</label><input id="er-{{ e.id }}" name="reason" class="input" placeholder="برای لغو الزامی است"></div>
+      <div class="row">{% if e.status != "pending" %}<button class="btn btn-secondary btn-sm" name="action" value="retry">{% icon "refresh" %}تلاش دوباره</button>{% endif %}<button class="btn btn-danger btn-sm" name="action" value="cancel">{% icon "close" %}لغو</button></div></form>{% endif %}
+  </div></aside></div>

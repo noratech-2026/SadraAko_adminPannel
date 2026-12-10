@@ -1,0 +1,51 @@
+/* Peyda — the provided brand typeface (peyda-font/ → public/fonts/peyda). One family, nine weights. */
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-Thin.ttf') format('truetype'); font-weight: 100; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-ExtraLight.ttf') format('truetype'); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-Light.ttf') format('truetype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-ExtraBold.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Peyda'; src: url('/static/fonts/peyda/Peyda-Black.ttf') format('truetype'); font-weight: 900; font-style: normal; font-display: swap; }
+
+html {
+  font-family: var(--font-family-base);
+  font-size: 16px;
+  line-height: var(--lh-base);
+  color: var(--color-text);
+  font-feature-settings: 'kern' 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* type scale */
+.t-display { font-size: var(--fs-display); font-weight: var(--fw-black); line-height: 1.22; text-wrap: balance; }
+h1, .t-h1 { font-size: var(--fs-h1); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
+h2, .t-h2 { font-size: var(--fs-h2); font-weight: var(--fw-extrabold); line-height: var(--lh-tight); text-wrap: balance; }
+h3, .t-h3 { font-size: var(--fs-h3); font-weight: var(--fw-semibold); line-height: 1.5; }
+h4, .t-h4 { font-size: var(--fs-h4); font-weight: var(--fw-semibold); line-height: 1.6; }
+.t-body { font-size: var(--fs-body); }
+.t-lead { font-size: var(--fs-body-lg); color: var(--color-text-muted); line-height: var(--lh-relaxed); }
+.t-small { font-size: var(--fs-small); }
+.t-caption { font-size: var(--fs-caption); color: var(--color-text-muted); line-height: 1.7; }
+.t-label { font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--color-text); }
+.t-overline { font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--color-primary); }
+.t-muted { color: var(--color-text-muted); }
+.t-subtle { color: var(--color-text-subtle); }
+.t-strong { font-weight: var(--fw-bold); }
+.t-medium { font-weight: var(--fw-medium); }
+.t-semibold { font-weight: var(--fw-semibold); }
+.t-primary { color: var(--color-primary); }
+.t-success { color: var(--color-success); }
+.t-danger { color: var(--color-danger); }
+.t-warning { color: var(--color-warning); }
+.t-center { text-align: center; }
+.t-nowrap { white-space: nowrap; }
+
+/* numbers: tabular figures for tables & dashboards */
+.t-num, .data-table td.num, .kpi__value { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+/* Latin product names / codes inside RTL text */
+.t-ltr, bdi.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.t-code { font-family: var(--font-family-mono); direction: ltr; unicode-bidi: isolate; font-size: 0.92em; background: var(--color-surface-sunken); border: 1px solid var(--color-border); border-radius: var(--radius-xs); padding: 0 0.35em; }
+.t-dashboard { font-size: var(--fs-small); }

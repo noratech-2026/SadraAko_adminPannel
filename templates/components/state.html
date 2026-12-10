@@ -1,0 +1,3 @@
+{% comment %}Empty / error state — same markup as emptyState() and errorState() in the prototype's components/states.js.
+  include with: art ("empty"|"error"|"search"|"lock", default "empty"), title, text, compact, error (adds role=alert),
+  action_template (optional template name rendered below the text, e.g. a row of buttons).{% endcomment %}{% with art_name=art|default:"empty" %}<div class="state{% if compact %} state-compact{% endif %}{% if error %} state--error{% endif %}"{% if error %} role="alert"{% endif %}>{% include "components/state_art/"|add:art_name|add:".svg.html" %}<p class="state__title">{{ title }}</p>{% if text %}<p class="state__text">{{ text }}</p>{% endif %}{% if action_template %}{% include action_template %}{% endif %}</div>{% endwith %}

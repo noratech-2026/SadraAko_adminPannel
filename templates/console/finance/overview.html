@@ -1,0 +1,32 @@
+{% extends "console/shell.html" %}{% load finance_admin %}
+{% block title %}مالی و حسابداری{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">مالی و حسابداری</h2><p class="t-small t-muted">صورتحساب رسمی برای هر پرداخت، ارسال خودکار به سامانه‌ی مودیان، دریافت‌ها و چک‌ها، و خروجی آماده برای نرم‌افزار حسابداری.</p></div>
+  <div class="row row-wrap">{% if data.can.create %}<a class="btn btn-primary btn-sm" href="/finance/invoices/new">{% icon "plus" %}صورتحساب تازه</a>{% endif %}{% if data.can.export %}<a class="btn btn-secondary btn-sm" href="/finance/reports">{% icon "download" %}خروجی حسابداری</a>{% endif %}</div></div>
+<div class="sr-kpis fin-kpis mt-4">
+  <a class="kpi kpi--accent kpi--link" href="/finance/invoices?start={{ today|date:'Y-m-d' }}"><span class="kpi__label">{% icon "trend" %}فروش امروز</span><span class="kpi__value">{{ data.today.total|toman }}</span><span class="t-caption">مالیات {{ data.today.vat|toman }}</span></a>
+  <div class="kpi"><span class="kpi__label">{% icon "calendar" %}فروش این ماه</span><span class="kpi__value">{{ data.month.total|toman }}</span><span class="t-caption">بدون مالیات {{ data.month.net|toman }}</span></div>
+  <a class="kpi kpi--link" href="/finance/reports"><span class="kpi__label">{% icon "chart" %}مالیات ارزش افزوده — {{ data.quarter.label }}</span><span class="kpi__value">{{ data.quarter.vat|toman }}</span><span class="t-caption">فروش خالص فصل {{ data.quarter.total|toman }}</span></a>
+  <a class="kpi kpi--link" href="/finance/reports#receivables"><span class="kpi__label">{% icon "wallet" %}مطالبات</span><span class="kpi__value">{{ data.receivable|toman }}</span>{% if data.overdue %}<span class="t-caption t-danger">بیش از ۳۰ روز: {{ data.overdue|toman }}</span>{% endif %}</a>
+  <a class="kpi kpi--link" href="/finance/moadian"><span class="kpi__label">{% icon "shield" %}در صف مودیان</span><span class="kpi__value">{{ data.queue|fa_num }}</span>{% if data.rejected %}<span class="t-caption t-danger">{{ data.rejected|length|fa_num }} رد شده</span>{% endif %}</a>
+</div>
+
+{% if data.rejected or data.near_deadline or data.uninvoiced or data.requests or data.bounced or not data.day_closed %}
+<section class="stack mt-4" aria-labelledby="h-act"><h2 class="t-h4" id="h-act">نیاز به اقدام</h2>
+  {% for i in data.rejected %}<div class="alert alert-danger fin-action">{% icon "alert" %}<span class="grow"><b class="alert__title">مودیان صورتحساب <bdi class="ltr">{{ i.number }}</bdi> را رد کرد</b>{% for e in i.moadian.errors|slice:":1" %}{{ e.message }}{% if e.fix %} — {{ e.fix }}{% endif %}{% endfor %}</span><a class="btn btn-secondary btn-sm" href="/finance/invoices/{{ i.id }}">بررسی</a></div>{% endfor %}
+  {% for i in data.near_deadline %}{% if i.moadian.state != "rejected" %}<div class="alert alert-warning fin-action">{% icon "clock" %}<span class="grow"><b class="alert__title"><bdi class="ltr">{{ i.number }}</bdi> هنوز در مودیان پذیرفته نشده</b>{{ i.days|fa_num }} روز از صدور گذشته؛ مهلت قانونی ۱۲ روز است.</span><a class="btn btn-secondary btn-sm" href="/finance/invoices/{{ i.id }}">بررسی</a></div>{% endif %}{% endfor %}
+  {% if data.uninvoiced %}<div class="alert alert-info fin-action">{% icon "invoice" %}<span class="grow"><b class="alert__title">{{ data.uninvoiced|fa_num }} پرداخت بدون صورتحساب</b>سفارش‌ها و تعمیرهای تسویه‌شده‌ی پیش از راه‌اندازی بخش مالی (یا یک خطای موقت).</span><a class="btn btn-secondary btn-sm" href="/finance/invoices?tab=uninvoiced">صدور</a></div>{% endif %}
+  {% if data.requests %}<div class="alert alert-info fin-action">{% icon "user" %}<span class="grow"><b class="alert__title">{{ data.requests|fa_num }} درخواست فاکتور رسمی</b>مشتری مشخصات خود را فرستاده؛ صورتحساب اصلاحی با همان مشخصات آماده است.</span><a class="btn btn-secondary btn-sm" href="/finance/invoices?tab=requests">بررسی</a></div>{% endif %}
+  {% for c in data.bounced %}<div class="alert alert-danger fin-action">{% icon "invoice" %}<span class="grow"><b class="alert__title">چک برگشتی {{ c.customer }}</b>{{ c.bank }} · صیادی <bdi class="ltr">{{ c.sayad_id }}</bdi> · {{ c.amount|toman }}</span><a class="btn btn-secondary btn-sm" href="/finance/cheques?status=bounced">پیگیری</a></div>{% endfor %}
+  {% if not data.day_closed and data.can.reconcile %}<div class="alert alert-info fin-action">{% icon "clock" %}<span class="grow"><b class="alert__title">روزبسته‌ی امروز ثبت نشده</b>پایان روز، صندوق و کارت‌خوان را با سیستم تطبیق دهید.</span><a class="btn btn-secondary btn-sm" href="/finance/days">روزبسته</a></div>{% endif %}
+</section>{% endif %}
+
+<div class="grid grid-2 mt-4" style="align-items:start">
+  <section class="card"><div class="card__head"><h2>چک‌های ۱۴ روز آینده</h2><a class="link-btn t-small" href="/finance/cheques">همه{% icon "arrowLeft" %}</a></div><div class="card__body">
+    {% if data.cheques_soon %}<ul class="inv-list fin-soon">{% for c in data.cheques_soon %}<li class="inv-list__row"><span class="grow"><b>{{ c.amount|toman }}</b><span class="cell-sub">{{ c.customer }} · {{ c.bank }} · سررسید {{ c.due_on|jdate }}</span></span><span class="badge {{ c.status|cheque_tone }}">{{ c.status_label }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="t-small t-muted">چکی در دو هفته‌ی آینده سررسید نمی‌شود.</p>{% endif %}</div></section>
+  <section class="card"><div class="card__head"><h2>تطبیق درگاه</h2><a class="link-btn t-small" href="/finance/reconcile">باز کردن{% icon "arrowLeft" %}</a></div><div class="card__body">
+    <p class="t-small">{% if data.unreconciled %}<b>{{ data.unreconciled|fa_num }}</b> پرداخت اینترنتی هنوز با گزارش تسویه‌ی درگاه تطبیق نشده است.{% else %}همه‌ی پرداخت‌های اینترنتی با گزارش تسویه تطبیق شده‌اند.{% endif %}</p>
+    <p class="t-caption mt-2">گزارش تسویه را از پنل زرین‌پال (CSV یا Excel) بگیرید و این‌جا بارگذاری کنید؛ کارمزد هم برای سند حسابداری ثبت می‌شود.</p></div></section>
+</div>
+{% endblock %}

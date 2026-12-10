@@ -1,0 +1,63 @@
+/* Panel / admin specifics */
+/* topbar heading + breadcrumbs (shared by the customer panel and the admin workspace) */
+.app-topbar { flex-wrap: nowrap; }
+.app-topbar__heading { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.app-topbar__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; font-size: var(--fs-micro); color: rgba(255, 255, 255, 0.7); }
+.app-crumbs li + li::before { content: '‹'; margin-inline-end: 4px; color: rgba(255, 255, 255, 0.5); }
+.app-crumbs a { color: #fff; }
+.app-crumbs a:hover { color: rgba(255, 255, 255, 0.8); }
+.is-app { background: transparent !important; }
+body.is-app { background: transparent !important; }
+.app-main { background: transparent !important; }
+.app-shell { background: transparent !important; }
+.welcome { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6); align-items: center; padding: var(--space-8) var(--space-6) var(--space-6); position: relative; overflow: hidden; box-shadow: var(--shadow-sm); background: transparent; border: none; }
+.welcome.card { background: transparent; border: none; box-shadow: none; }
+.welcome h2 { font-size: 1.45rem; color: var(--color-text); }
+.app-sidebar__user { margin: var(--space-3) var(--space-3) 0; padding: var(--space-3); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); color: #fff; }
+.app-sidebar__user .avatar { border-radius: 10px; background: linear-gradient(135deg, var(--sa-blue-300), var(--sa-blue-600)); box-shadow: 0 6px 14px -6px rgba(107, 151, 253, 0.8); }
+.app-sidebar__user b { color: #fff; }
+.app-sidebar__user .t-caption { color: rgba(255, 255, 255, 0.7); }
+.app-sidebar__foot .icon-btn[href="/login"] { display: none; }
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); align-items: stretch; }
+.activity { list-style: none; padding: 0; margin: 0; }
+.activity li { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); font-size: var(--fs-small); }
+.activity li:last-child { border-bottom: 0; }
+.activity .list__icon { width: 34px; height: 34px; }
+.activity.is-unread li.unread b::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--color-primary); margin-inline-start: 6px; vertical-align: middle; }
+.device-tile { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4); align-items: center; }
+.device-tile__media { width: 96px; height: 96px; border-radius: var(--radius-md); background: var(--sa-slate-50); display: grid; place-items: center; overflow: hidden; }
+.device-tile__media img { max-height: 92%; mix-blend-mode: multiply; }
+.device-tile__media .device-illustration { max-height: 88px; }
+.role-banner { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-primary-soft); border: 1px solid var(--sa-blue-100); font-size: var(--fs-small); }
+.role-switch { display: flex; align-items: center; gap: var(--space-2); }
+.role-switch select { min-height: 36px; padding-block: 0.3rem; font-size: var(--fs-small); width: auto; }
+.inline-form { display: flex; gap: var(--space-2); align-items: center; }
+.inline-form .input, .inline-form .select { min-height: 34px; padding-block: 0.3rem; font-size: var(--fs-small); }
+.pipeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: var(--space-3); overflow-x: auto; padding-bottom: var(--space-2); }
+.pipeline__col { background: var(--sa-slate-50); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); min-height: 160px; }
+.pipeline__col h3 { font-size: var(--fs-small); display: flex; justify-content: space-between; }
+.lead-card { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); font-size: var(--fs-small); display: grid; gap: 4px; }
+.calendar { display: grid; grid-template-columns: 70px repeat(var(--days, 7), minmax(110px, 1fr)); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: auto; background: #fff; }
+.calendar > div { border-bottom: 1px solid var(--color-border); border-inline-start: 1px solid var(--color-border); padding: 6px; font-size: var(--fs-caption); min-height: 54px; }
+.calendar .cal-head { background: var(--color-surface-sunken); font-weight: var(--fw-semibold); min-height: auto; text-align: center; position: sticky; top: 0; }
+.calendar .cal-time { color: var(--color-text-subtle); text-align: center; background: var(--color-surface-sunken); }
+.cal-appt { display: block; border-radius: 6px; padding: 3px 6px; background: var(--color-primary-soft); border-inline-start: 3px solid var(--color-primary); margin-bottom: 3px; color: var(--color-text); text-align: right; width: 100%; border-top: 0; border-bottom: 0; border-inline-end: 0; font-size: 0.7rem; }
+.cal-appt.is-attended { background: var(--color-success-soft); border-color: var(--color-success); }
+.cal-appt.is-no_show, .cal-appt.is-cancelled { background: var(--sa-slate-50); border-color: var(--sa-slate-300); text-decoration: line-through; }
+.cal-free { color: var(--color-text-subtle); font-size: 0.66rem; }
+.diff { font-size: var(--fs-micro); display: grid; gap: 2px; }
+.diff del { color: var(--color-danger); background: var(--color-danger-soft); text-decoration: none; padding: 0 4px; border-radius: 3px; }
+.diff ins { color: var(--color-success); background: var(--color-success-soft); text-decoration: none; padding: 0 4px; border-radius: 3px; }
+.ticket-drawer .summary-list { font-size: var(--fs-small); }
+.quote-lines .row { margin-bottom: var(--space-2); }
+.lifecycle-panel .lifecycle { flex-wrap: wrap; }
+
+@media (max-width: 1200px) { .dash-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 768px) {
+  .welcome { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); }
+  .device-tile { grid-template-columns: 64px minmax(0, 1fr); }
+  .device-tile__media { width: 64px; height: 64px; }
+  .app-topbar__title { font-size: 0.95rem; }
+  .role-switch label { display: none; }
+}

@@ -1,0 +1,6 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>برچسب QR — {{ qr.passport_code }}</title>
+<link rel="stylesheet" href="{% static 'dist/admin.css' %}">
+<style>body{background:#fff;padding:24px}.sticker{width:62mm;margin:0 auto;border:1px dashed #9aa;padding:4mm;text-align:center;display:grid;gap:2mm;justify-items:center}.sticker svg{width:46mm;height:auto}.sticker b{font-size:15px;letter-spacing:.5px}.sticker small{font-size:10px;color:#345}@media print{body{padding:0}.no-print{display:none}.sticker{border:0}}</style></head>
+<body><div class="sticker"><img src="{% static 'assets/brand/logo-full.png' %}" alt="صدرا آکو" style="height:9mm">{{ qr.svg|safe }}<b><bdi class="ltr">{{ qr.passport_code }}</bdi></b><small><bdi class="ltr">{{ qr.model }}</bdi> · سریال <bdi class="ltr">{{ qr.serial }}</bdi></small><small>شناسنامه‌ی دستگاه — اسکن کنید</small></div>
+<p class="no-print" style="text-align:center;margin-top:16px"><button class="btn btn-primary" id="print">چاپ برچسب</button></p><script>document.getElementById("print").addEventListener("click", () => window.print());</script></body></html>

@@ -1,0 +1,14 @@
+{% extends "console/shell.html" %}
+{% block title %}سطح‌های باشگاه{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های باشگاه" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">سطح‌ها و مزایا</h2><p class="t-small t-muted">سطح هر مشتری از امتیاز کسب‌شده در ۱۲ ماه اخیر محاسبه می‌شود (اصلاح دستی و جایزه حساب نمی‌شود). ضریب روی امتیاز خرید و تعمیر اعمال می‌شود؛ «ارسال رایگان از» روی همه‌ی روش‌های ارسال اعمال می‌شود.</p></div></div>
+<div class="grid grid-3 mt-4" style="align-items:start">{% for t in data.items %}<form class="card card-pad stack" method="post" action="/club/tiers" novalidate>{% csrf_token %}<input type="hidden" name="key" value="{{ t.key }}">
+  <h3 class="t-h4"><span class="tier-chip tier-chip--{{ t.color }}">{% icon "star" %}{{ t.name }}</span></h3>
+  <div class="field"><label class="field__label" for="sa-{{ t.key }}">نام</label><input id="sa-{{ t.key }}" name="name" class="input" value="{{ t.name }}" {% if not data.can.manage %}disabled{% endif %}>{% if edit == t.key %}{% include "console/partials/_field_error.html" with msg=errors.name %}{% endif %}</div>
+  <div class="field"><label class="field__label" for="tp-{{ t.key }}">از امتیاز (۱۲ ماه)</label><input id="tp-{{ t.key }}" name="min_points" class="input input-ltr" inputmode="numeric" value="{{ t.min_points }}" {% if t.key == "silver" or not data.can.manage %}disabled{% endif %}>{% if edit == t.key %}{% include "console/partials/_field_error.html" with msg=errors.min_points %}{% endif %}</div>
+  <div class="form-grid"><div class="field"><label class="field__label" for="tm-{{ t.key }}">ضریب امتیاز</label><input id="tm-{{ t.key }}" name="multiplier" class="input input-ltr" inputmode="decimal" value="{{ t.multiplier }}" {% if not data.can.manage %}disabled{% endif %}>{% if edit == t.key %}{% include "console/partials/_field_error.html" with msg=errors.multiplier %}{% endif %}</div>
+    <div class="field"><label class="field__label" for="tf-{{ t.key }}">ارسال رایگان از (تومان)</label><input id="tf-{{ t.key }}" name="free_shipping_over_toman" class="input input-ltr" inputmode="numeric" data-money value="{{ t.free_shipping_over_toman|default_if_none:'' }}" placeholder="قانون فروشگاه" {% if not data.can.manage %}disabled{% endif %}></div></div>
+  <div class="field"><label class="field__label" for="tk-{{ t.key }}">مزایا (هر خط یک مورد؛ در پنل مشتری نمایش داده می‌شود)</label><textarea id="tk-{{ t.key }}" name="perks" class="textarea" rows="4" {% if not data.can.manage %}disabled{% endif %}>{{ t.perks }}</textarea></div>
+  {% if data.can.manage %}<div class="row"><button class="btn btn-primary btn-sm">{% icon "check" %}ذخیره</button></div>{% endif %}
+</form>{% endfor %}</div>
+{% endblock %}

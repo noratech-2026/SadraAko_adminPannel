@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Sadra Ako — design tokens
+   Brand colors sampled from the logo (icon/SADRA AKO Logo.png):
+     blue ribbon  #0065FB logo blue → deep navy #0A1A4F
+     gold accent  #FCBF01 → #F7B500, deep gold #B57A00
+   Cool slate neutrals; action/text shades are darkened to meet WCAG AA.
+   ========================================================================== */
+:root {
+  /* brand — royal blue ribbon */
+  --sa-blue-50: #eef4ff;
+  --sa-blue-100: #dce7ff;
+  --sa-blue-200: #c0d3ff;
+  --sa-blue-300: #94b4fd;
+  --sa-blue-400: #6b97fd; /* bright highlight */
+  --sa-blue-500: #0065fb; /* logo blue */
+  --sa-blue-600: #0056d6; /* accessible action (AA on white) */
+  --sa-blue-700: #0047ad;
+  --sa-blue-800: #003a8c;
+  --sa-blue-900: #0a1a4f; /* deep navy */
+
+  /* brand — gold accent */
+  --sa-gold-50: #fff9e8;
+  --sa-gold-100: #fff0c2;
+  --sa-gold-200: #ffe08a;
+  --sa-gold-300: #ffd34d;
+  --sa-gold-400: #ffc61f;
+  --sa-gold-500: #f7b500; /* logo gold */
+  --sa-gold-600: #dd9500;
+  --sa-gold-700: #b57a00;
+  --sa-gold-800: #7a5200; /* text on gold surfaces (AA) */
+
+  /* brand — cool slate neutrals */
+  --sa-slate-25: #f8fafb;
+  --sa-slate-50: #f4f6f8;
+  --sa-slate-100: #e9edf2;
+  --sa-slate-200: #d8dee6;
+  --sa-slate-300: #b9c3cf;
+  --sa-slate-400: #95a3b1;
+  --sa-slate-500: #718091;
+  --sa-slate-600: #576575;
+  --sa-slate-700: #414b58;
+  --sa-slate-800: #2b333d;
+  --sa-slate-900: #1b232c;
+
+  /* semantic aliases */
+  --color-primary: var(--sa-blue-600);
+  --color-primary-hover: var(--sa-blue-700);
+  --color-primary-dark: var(--sa-blue-800);
+  --color-primary-light: var(--sa-blue-400);
+  --color-primary-soft: var(--sa-blue-50);
+  --color-primary-border: var(--sa-blue-200);
+  --color-brand: var(--sa-blue-500);
+  --color-secondary: var(--sa-slate-500);
+  --color-secondary-dark: var(--sa-slate-700);
+  --color-accent: var(--sa-gold-500);
+
+  /* Light Sadra Ako theme: a slate-tinted canvas, white raised surfaces, royal blue for
+     action and emphasis, gold for accents. The brand band is a blue → warm wash. */
+  --color-bg: #f5f7fa;
+  --color-bg-alt: var(--sa-slate-100);
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-alt: #f8fafb;
+  --color-surface-sunken: var(--sa-slate-50);
+  --color-ink: var(--sa-blue-900); /* strong brand surfaces with white text (save bar, bulk actions) */
+  --band-bg: linear-gradient(160deg, #e8f0ff 0%, #f5f7fb 55%, #fdf4dc 100%);
+
+  --color-text: var(--sa-slate-900);
+  --color-text-muted: var(--sa-slate-600);
+  --color-text-subtle: #5d6b79; /* slate, darkened to pass AA (≥4.5:1) on canvas, footer and brand band */
+  --color-text-inverse: #ffffff;
+  --color-border: #dde3ea;
+  --color-border-strong: var(--sa-slate-200);
+  --color-focus: var(--sa-blue-500);
+
+  --color-success: #178055;
+  --color-success-soft: #e6f4ed;
+  --color-warning: #9a6a00;
+  --color-warning-accent: #c98a0b;
+  --color-warning-soft: #fcf3e0;
+  --color-danger: #b83a40;
+  --color-danger-soft: #fbeced;
+  --color-info: var(--sa-blue-700);
+  --color-info-soft: var(--sa-blue-50);
+  --color-demo: #7a5af5; /* "داده‌ی نمایشی" marker — deliberately off-brand so it is never mistaken for real data */
+  --color-demo-soft: #f1edff;
+
+  /* data visualization — ordered by brand hue (blue → gold), slate neutrals for baseline series */
+  --chart-1: var(--sa-blue-600);
+  --chart-2: var(--sa-blue-400);
+  --chart-3: var(--sa-blue-200);
+  --chart-4: var(--sa-slate-500);
+  --chart-5: var(--sa-slate-300);
+  --chart-6: var(--sa-gold-500);
+  --chart-grid: #e6ebf1;
+
+  /* brand gradient (logo ribbon) — used sparingly: logo-like accents, progress, hero rule.
+     Royal blue sweep with a gold tip, like the logo ribbon. */
+  --gradient-ribbon: linear-gradient(135deg, var(--sa-blue-400) 0%, var(--sa-blue-600) 55%, var(--sa-blue-800) 88%, var(--sa-gold-500) 115%);
+  /* chrome & canvas gradients: deep navy → royal blue (header, admin sidebar/topbar), and the
+     soft lit canvas behind every page */
+  --gradient-header: linear-gradient(100deg, #04081f 0%, #0a1a4f 30%, #1447c9 62%, #0065fb 82%, #020617 100%);
+  --gradient-sidebar: linear-gradient(185deg, #2f6bff 0%, #1d4ed8 25%, #1447c9 55%, #0a1a4f 100%);
+  --gradient-topbar: linear-gradient(100deg, #0a1a4f 0%, #1447c9 45%, #020617 100%);
+  --gradient-canvas: radial-gradient(900px 620px at 100% -5%, rgba(0, 101, 251, 0.14), transparent 62%), radial-gradient(760px 620px at -5% 38%, rgba(95, 123, 184, 0.16), transparent 62%), radial-gradient(900px 700px at 85% 105%, rgba(247, 181, 0, 0.08), transparent 62%), linear-gradient(180deg, #eef3fb 0%, #f5f7fa 45%, #f2f5f9 100%);
+  --gradient-slate: linear-gradient(135deg, var(--sa-slate-200) 0%, var(--sa-slate-400) 55%, var(--sa-slate-700) 100%);
+
+  /* typography */
+  --font-family-base: 'Peyda', 'Tahoma', system-ui, sans-serif;
+  --font-family-numeric: 'Peyda', 'Tahoma', sans-serif;
+  --font-family-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', 'Roboto Mono', Menlo, monospace; /* SKUs, codes, serials */
+  --fw-thin: 100;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+  --fw-black: 900;
+
+  --fs-display: clamp(2.1rem, 1.3rem + 3vw, 3.6rem);
+  --fs-h1: clamp(1.6rem, 1.25rem + 1.4vw, 2.25rem);
+  --fs-h2: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
+  --fs-h3: 1.2rem;
+  --fs-h4: 1.05rem;
+  --fs-body: 0.975rem;
+  --fs-body-lg: 1.075rem;
+  --fs-small: 0.875rem;
+  --fs-caption: 0.8rem;
+  --fs-micro: 0.72rem;
+  --lh-tight: 1.35;
+  --lh-base: 1.85;
+  --lh-relaxed: 2.05;
+
+  /* spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* radius — soft, engineered (logo ribbons have rounded ends) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* elevation — restrained, tinted with the navy hue, one light source from above */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px -6px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 2px 4px rgba(15, 23, 42, 0.04), 0 14px 32px -14px rgba(15, 23, 42, 0.2);
+  --shadow-lg: 0 24px 56px -20px rgba(15, 23, 42, 0.24);
+  --shadow-focus: 0 0 0 3px rgba(0, 86, 214, 0.32);
+
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+
+  /* layout */
+  --container-max: 1240px;
+  --container-wide: 1440px;
+  --gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+  --header-height: 58px;
+  --sidebar-width: 264px;
+
+  /* breakpoints (reference — CSS custom properties can't be used inside @media)
+     --bp-sm: 390px; --bp-md: 768px; --bp-lg: 1024px; --bp-xl: 1440px; --bp-2xl: 1920px */
+
+  --z-header: 1000;
+  --z-drawer: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+}

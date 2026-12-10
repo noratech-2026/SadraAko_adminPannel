@@ -1,0 +1,9 @@
+{% extends "console/shell.html" %}
+{% block title %}نقش سفارشی جدید{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="نقش سفارشی جدید" subtitle="بعد از ساخت، مجوزها و محدوده‌ها را در صفحه‌ی نقش تنظیم کنید." %}
+<form class="card card-pad stack" method="post" action="/roles/new" novalidate style="max-width:560px">{% csrf_token %}
+    <div class="field"><label class="field__label" for="rn">نام نقش</label><input id="rn" name="name" class="input" placeholder="مثلاً: فروش ارشد، حسابرس" value="{{ form.name }}" required>{% include "console/partials/_field_error.html" with msg=errors.name %}</div>
+    <div class="field"><label class="field__label" for="rd">توضیح</label><textarea id="rd" name="description" class="textarea" rows="2">{{ form.description }}</textarea></div>
+    <div class="field"><label class="field__label" for="rb">شروع از</label><select id="rb" name="base" class="select"><option value="">نقش خالی (بدون مجوز)</option>{% for r in roles %}<option value="{{ r.id }}" {% if form.base == r.id|stringformat:"s" %}selected{% endif %}>کپی مجوزهای «{{ r.name }}»</option>{% endfor %}</select>
+      <p class="field__hint">فقط مجوزهایی را می‌توانید کپی کنید که خودتان دارید؛ سرور بقیه را رد می‌کند.</p>{% include "console/partials/_field_error.html" with msg=errors.permissions %}</div>
+    <div class="row row-wrap"><a class="btn btn-ghost" href="/roles">انصراف</a><button class="btn btn-primary">ساخت نقش</button></div></form>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "console/shell.html" %}
+{% load audit %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="سلام، "|add:me.full_name subtitle="فضای کاری شما بر اساس مجوزهای نقش‌هایتان ساخته می‌شود. ویجت‌های عملیاتی (تعمیرات، فروش، انبار، مالی) همراه با دامنه‌ی داده‌ی هر بخش اضافه می‌شوند." %}
+  {% include "console/partials/_summary_tiles.html" with s=me.summary %}
+  <div class="dash-grid">
+    <section class="card"><div class="card__head"><h2>{% icon "layers" %} بخش‌های در دسترس شما</h2><a class="link-btn t-small" href="/profile">دسترسی من{% icon "arrowLeft" %}</a></div><div class="card__body">
+      <div class="tag-list">{% for group in nav_groups %}{% for item in group.items %}<a class="badge {% if item.ready %}badge-primary{% endif %}" href="/{{ item.key }}">{% icon item.icon %}{{ item.label }}</a>{% endfor %}{% endfor %}</div>
+      <p class="t-caption mt-2">نقش‌ها: {% for r in me.roles %}{{ r.name }}{% if not forloop.last %}، {% endif %}{% empty %}بدون نقش{% endfor %}. دسترسی مؤثر اجتماع مجوزهای همه‌ی نقش‌های فعال است.</p></div></section>
+    <section class="card"><div class="card__head"><h2>{% icon "history" %} آخرین فعالیت‌های شما</h2></div><div class="card__body">{% include "console/partials/_audit_list.html" with events=me.activity|slice:":8" empty="فعالیتی ثبت نشده است" %}</div></section>
+  </div>{% endblock %}

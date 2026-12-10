@@ -1,0 +1,10 @@
+{% extends "console/shell.html" %}
+{% block title %}اعضای باشگاه{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های باشگاه" %}
+<form class="filter-bar card card-pad-sm mt-4" method="get" action="/club/members" aria-label="جست‌وجوی اعضا"><label class="sr-only" for="mq">نام، موبایل یا کد دعوت</label><input id="mq" name="q" class="input" type="search" value="{{ q }}" placeholder="نام، موبایل یا کد دعوت…">
+  <select name="tier" class="select" aria-label="سطح"><option value="">همه‌ی سطح‌ها</option>{% for t in data.tiers %}<option value="{{ t.key }}" {% if t.key == tier %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+  <button class="btn btn-secondary btn-sm">{% icon "filter" %}اعمال</button></form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">اعضای باشگاه</caption><thead><tr><th scope="col">مشتری</th><th scope="col">سطح</th><th scope="col" class="num">امتیاز ۱۲ ماه</th><th scope="col" class="num">قابل استفاده</th><th scope="col">کد دعوت</th><th scope="col">عضویت</th></tr></thead><tbody>
+  {% for m in data.items %}<tr><td><a class="cell-main" href="/club/members/{{ m.customer_id }}">{{ m.name }}</a><div class="cell-sub"><bdi class="ltr">{{ m.phone|phone }}</bdi></div></td><td>{% if m.tier %}<span class="tier-chip tier-chip--{{ m.tier.color }}">{% icon "star" %}{{ m.tier.name }}</span>{% endif %}</td><td class="num">{{ m.points|fa_num }}</td><td class="num">{{ m.balance|fa_num }}</td><td><span class="t-code"><bdi class="ltr">{{ m.code }}</bdi></span></td><td>{{ m.joined_at|jdate }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="t-muted mt-4">عضوی با این شرط پیدا نشد. مشتریان با اولین ورود به پنل یا اولین امتیاز عضو می‌شوند.</p>{% endif %}
+{% endblock %}

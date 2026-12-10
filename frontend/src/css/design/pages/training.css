@@ -1,0 +1,65 @@
+/* «دوره‌ها و آموزش» (core proposal 015): course cards, the syllabus editor, quiz bank, cohort page with the
+   attendance sheet. Built from the design-system tokens. */
+.training-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-5); align-items: start; }
+.training-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
+.training-card { display: flex; flex-direction: column; gap: var(--space-2); color: inherit; text-decoration: none; transition: border-color var(--duration-fast); }
+.training-card:hover { border-color: var(--sa-blue-200); }
+.training-card__formats, .training-card__meta { gap: 6px; }
+.training-card__meta span + span::before { content: '·'; margin-inline-end: 6px; color: var(--color-text-muted); }
+.training-cover { width: 96px; height: 64px; object-fit: cover; border-radius: var(--radius-sm); }
+.card > summary.card__head { cursor: pointer; list-style: none; }
+.card > summary.card__head::-webkit-details-marker { display: none; }
+
+/* syllabus */
+.training-section { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); display: grid; gap: var(--space-2); }
+.training-section__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.training-lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: lesson; }
+.training-lessons > li { display: flex; align-items: center; gap: var(--space-2); padding: 6px var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-small); flex-wrap: wrap; }
+.training-lessons > li:hover { background: var(--color-surface-sunken); }
+.training-lessons > li::before { counter-increment: lesson; content: counter(lesson, persian); width: 22px; text-align: center; color: var(--color-text-muted); }
+.training-actions { gap: 2px; align-items: center; }
+.training-actions form { display: inline; }
+.training-actions .icon.is-up { transform: rotate(180deg); }
+.training-add { padding-top: var(--space-2); border-top: 1px dashed var(--color-border); }
+.training-add .input, .training-section .row .input { flex: 1 1 180px; min-width: 0; }
+.training-minutes { flex: 0 0 90px !important; max-width: 90px; }
+.inline-edit > summary { list-style: none; display: inline-flex; }
+.inline-edit > summary::-webkit-details-marker { display: none; }
+.inline-edit[open] { flex-basis: 100%; }
+.inline-edit:not([open]) > :not(summary) { display: none; }
+
+/* quiz bank */
+.training-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.training-questions .is-muted { opacity: 0.65; }
+.training-answers { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: var(--fs-small); }
+.training-answers li { padding: 6px var(--space-3); border-radius: var(--radius-sm); background: var(--color-surface-sunken); display: flex; align-items: center; gap: 6px; }
+.training-answers li.is-correct { background: var(--color-success-soft, #e7f7ee); color: var(--color-success); font-weight: var(--fw-semibold); }
+.training-options { display: grid; gap: var(--space-2); }
+.training-option { display: flex; align-items: center; gap: var(--space-2); }
+.training-option .input { flex: 1; }
+.training-option input[type='radio'] { width: 20px; height: 20px; accent-color: var(--color-success); flex: none; }
+
+/* cohort page */
+.attendance-sheet { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.attendance-sheet li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); flex-wrap: wrap; }
+.attendance-sheet .segmented label { position: relative; min-height: 32px; display: inline-flex; align-items: center; }
+.segmented a { padding: 0.4rem 0.9rem; border-radius: 7px; font-size: var(--fs-small); color: var(--color-text-muted); text-decoration: none; white-space: nowrap; }
+.segmented a[aria-pressed='true'] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-xs); }
+.training-score .input { width: 76px; min-height: 32px; }
+.training-meetings { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-small); counter-reset: meeting; }
+.training-meetings > li { display: flex; align-items: center; gap: var(--space-2); padding: 4px 0; flex-wrap: wrap; }
+.training-meetings > li::before { counter-increment: meeting; content: counter(meeting, persian); width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--color-surface-sunken); font-size: var(--fs-caption); flex: none; }
+.training-meetings > li.is-muted { opacity: 0.55; text-decoration: line-through; }
+.seat-actions { position: relative; }
+.seat-actions__panel { position: absolute; inset-inline-end: 0; top: 100%; z-index: 30; width: 280px; box-shadow: var(--shadow-md); background: var(--color-surface); }
+.chip input[type='checkbox'] { accent-color: var(--color-primary); }
+
+@media (max-width: 1100px) {
+  .training-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .segmented { max-width: 100%; flex-wrap: wrap; }
+  .training-answers { grid-template-columns: minmax(0, 1fr); }
+  .attendance-sheet .segmented { width: 100%; overflow-x: auto; }
+  .seat-actions__panel { position: static; width: auto; }
+}

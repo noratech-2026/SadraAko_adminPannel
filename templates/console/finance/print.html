@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}صورتحساب {{ inv.number|default:"پیش‌نویس" }}{% endblock %}
+{% block body_class %}tax-print{% endblock %}
+{% block body %}<div class="tax-print__bar no-print"><button class="btn btn-primary btn-sm" type="button" data-print>{% icon "download" %}چاپ / ذخیره‌ی PDF</button><a class="btn btn-ghost btn-sm" href="/finance/invoices/{{ inv.id }}">بازگشت</a></div>
+<main id="main">{% include "console/finance/_doc.html" %}</main>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "console/shell.html" %}
+{% block title %}صف انتظار{% endblock %}
+{% block content %}{% include "console/partials/_showroom_tabs.html" %}
+<div class="alert alert-info mt-4">{% icon "info" %}<div>وقتی دستگاه به شوروم رسید، موجودی واریانت را «موجود در شوروم» کنید و به نفرات اول صف «پیشنهاد رزرو» بدهید؛ آن‌ها در پنل خود زمان بازدید را انتخاب می‌کنند.</div></div>
+{% if data.groups %}<div class="wl-grid mt-4">{% for g in data.groups %}<section class="card wl"><header class="wl__head"><div class="grow"><b><bdi class="ltr">{{ g.variant.model }}</bdi></b><span class="t-caption">{{ g.variant.title|truncatechars:48 }}</span></div>
+    {% if g.variant.availability == "in_showroom" %}<span class="badge badge-success">رسید — قابل پیشنهاد</span>{% elif g.variant.import_eta %}<span class="badge badge-warning">رسیدن {{ g.variant.import_eta|jdate }}</span>{% else %}<span class="badge">سفارشی</span>{% endif %}</header>
+  <ol class="wl__list">{% for e in g.entries %}<li class="wl__row"><span class="wl__pos">{{ forloop.counter|fa_num }}</span><span class="grow"><b>{{ e.customer }}</b><span class="t-caption"><bdi class="ltr">{{ e.phone|phone }}</bdi> · {{ e.created_at|relative }}</span></span>
+    {% if e.status == "offered" %}<span class="badge badge-success">پیشنهاد شد</span>{% elif data.can.waitlist %}<form method="post" action="/showroom/waitlist">{% csrf_token %}<input type="hidden" name="entry" value="{{ e.id }}"><button class="btn btn-secondary btn-xs">{% icon "checkCircle" %}پیشنهاد</button></form>{% else %}<span class="badge">در صف</span>{% endif %}</li>{% endfor %}</ol>
+  {% if data.can.waitlist %}<form method="post" action="/showroom/waitlist" class="wl__offer">{% csrf_token %}<input type="hidden" name="variant_id" value="{{ g.variant.id }}"><label for="oc{{ g.variant.id }}" class="t-small">پیشنهاد به</label><input id="oc{{ g.variant.id }}" name="count" type="number" min="1" max="50" value="1" class="input input-ltr"><span class="t-small">نفر اول</span><button class="btn btn-primary btn-sm">{% icon "checkCircle" %}ارسال</button></form>{% endif %}
+</section>{% endfor %}</div>
+{% else %}{% include "components/state.html" with art="empty" title="صف انتظار خالی است" text="مشتری‌ها برای دستگاه‌های در حال واردات یا سفارشی از صفحه‌ی رزرو به صف می‌پیوندند." %}{% endif %}{% endblock %}

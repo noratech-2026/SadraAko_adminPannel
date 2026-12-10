@@ -1,0 +1,115 @@
+{% extends "console/shell.html" %}
+{% block title %}{{ d.post.title }} — مجله{% endblock %}
+{% block content %}{% with p=d.post can=d.can %}{{ boot|json_script:"jed-boot" }}
+<div class="jed" data-journal-editor data-id="{{ p.id }}" data-status="{{ p.status }}">
+<header class="jed-bar card">
+  <a class="icon-btn" href="/marketing/journal" aria-label="بازگشت به مجله">{% icon "arrowRight" %}</a>
+  <div class="jed-bar__title"><span class="badge badge-{{ tone|default:'outline' }}">{{ p.status_label }}</span>{% if p.is_featured %}<span class="badge badge-primary">{% icon "star" %}ویژه</span>{% endif %}
+    <span class="jed-bar__state t-caption" data-save-state aria-live="polite">{% if p.status == "published" %}تغییرها با «ذخیره» روی سایت می‌رود{% else %}ذخیره‌ی خودکار هر ۲۰ ثانیه{% endif %}</span></div>
+  <div class="jed-bar__actions">
+    <button type="button" class="btn btn-ghost btn-sm jed-only-narrow" data-panel-go="preview">{% icon "eye" %}<span>پیش‌نمایش</span></button>
+    {% if p.status == "published" or p.status == "scheduled" or p.status == "archived" %}{% if can.publish %}<button type="button" class="btn btn-secondary btn-sm" data-save>{% icon "check" %}<span>ذخیره</span></button>{% endif %}
+    {% elif can.update %}<button type="button" class="btn btn-secondary btn-sm" data-save>{% icon "check" %}<span>ذخیره</span></button>{% endif %}
+    {% if p.status == "draft" and can.update and not can.publish %}<form method="post" action="/marketing/journal/{{ p.id }}/do/review" hx-boost="false" data-jed-action>{% csrf_token %}<button class="btn btn-primary btn-sm">{% icon "arrowLeft" %}ارسال برای بازبینی</button></form>{% endif %}
+    {% if can.publish and p.status != "published" %}<form method="post" action="/marketing/journal/{{ p.id }}/do/publish" hx-boost="false" data-jed-action data-confirm data-confirm-title="انتشار «{{ p.title }}»" data-confirm-intro="مطلب همین حالا روی سایت می‌رود و در نقشه‌ی سایت و خبرخوان قرار می‌گیرد." data-confirm-ok="انتشار">{% csrf_token %}<button class="btn btn-primary btn-sm">{% icon "globe" %}{% if p.status == "scheduled" %}انتشار همین حالا{% elif p.status == "archived" %}انتشار دوباره{% else %}انتشار{% endif %}</button></form>{% endif %}
+  </div>
+</header>
+<div class="jed-grid">
+  <section class="jed-main card" aria-label="متن مطلب">
+    <label class="sr-only" for="jed-title">عنوان</label>
+    <textarea id="jed-title" class="jed-title" data-f="title" rows="1" maxlength="110" placeholder="عنوان مطلب">{{ p.title }}</textarea>
+    <span class="field__error" data-err="title" hidden></span>
+    <div class="field jed-excerpt"><label class="field__label" for="jed-excerpt">خلاصه <span class="t-caption">— زیر عنوان و روی کارت‌ها؛ اگر توضیح سئو خالی باشد، در گوگل هم همین دیده می‌شود</span></label>
+      <textarea id="jed-excerpt" class="textarea" data-f="excerpt" rows="2" maxlength="300" data-count="20-300">{{ p.excerpt }}</textarea>
+      <span class="field__hint" data-count-for="jed-excerpt"></span><span class="field__error" data-err="excerpt" hidden></span></div>
+    <p class="jed-hint t-caption">{% icon "info" %}<span>در متن: <b>**پررنگ**</b>، <i>*کج*</i>، <bdi class="ltr">[متن](/devices/...)</bdi> برای لینک. لینک‌ها فقط به نشانی داخلی یا <bdi class="ltr">https://</bdi>. <kbd>Ctrl</kbd>+<kbd>S</kbd> ذخیره.</span></p>
+    <div class="jed-error alert alert-danger" role="alert" data-body-error hidden>{% icon "alert" %}<span></span></div>
+    <ol class="jed-blocks" data-blocks aria-label="بلوک‌های متن"></ol>
+    <div class="jed-add" data-add-end><button type="button" class="btn btn-soft btn-sm" data-add-menu>{% icon "plus" %}افزودن بلوک</button></div>
+    <template id="jed-menu"><div class="jed-menu" role="menu">{% for t, label, ic in blocks %}<button type="button" role="menuitem" class="jed-menu__item" data-add="{{ t }}">{% icon ic %}<span>{{ label }}</span></button>{% endfor %}</div></template>
+  </section>
+  <aside class="jed-side" aria-label="تنظیمات مطلب">
+    <nav class="tabs jed-tabs" role="tablist" aria-label="بخش‌های کناری">
+      <button type="button" role="tab" data-panel-tab="preview" aria-selected="true">{% icon "eye" %}پیش‌نمایش</button>
+      <button type="button" role="tab" data-panel-tab="publish" aria-selected="false">{% icon "checkCircle" %}انتشار</button>
+      <button type="button" role="tab" data-panel-tab="seo" aria-selected="false">{% icon "search" %}سئو</button>
+      <button type="button" role="tab" data-panel-tab="settings" aria-selected="false">{% icon "settings" %}تنظیمات</button>
+      <button type="button" role="tab" data-panel-tab="history" aria-selected="false">{% icon "history" %}نسخه‌ها</button>
+    </nav>
+    <div class="jed-panel card" data-panel="preview" role="tabpanel">
+      <div class="jed-preview__bar"><div class="segmented" role="group" aria-label="اندازه‌ی پیش‌نمایش"><button type="button" aria-pressed="true" data-preview-size="desktop">{% icon "device" %}دسکتاپ</button><button type="button" aria-pressed="false" data-preview-size="phone">{% icon "phone" %}موبایل</button></div>
+        <div class="row"><button type="button" class="icon-btn" data-preview-reload aria-label="تازه کردن پیش‌نمایش" title="تازه کردن">{% icon "refresh" %}</button><a class="icon-btn" data-preview-open href="{{ d.preview_url }}" target="_blank" rel="noopener" hx-boost="false" aria-label="پیش‌نمایش در برگه‌ی تازه" title="برگه‌ی تازه">{% icon "external" %}</a></div></div>
+      <div class="jed-preview" data-preview-frame-wrap><iframe title="پیش‌نمایش مطلب با ظاهر سایت" data-preview-frame src="{{ d.preview_url }}" loading="lazy"></iframe></div>
+      <p class="t-caption jed-preview__note">پیش‌نمایش آخرین نسخه‌ی ذخیره‌شده است و بعد از هر ذخیره تازه می‌شود. پیوند پیش‌نمایش ۲ ساعت اعتبار دارد.</p>
+    </div>
+    <div class="jed-panel card card-pad stack" data-panel="publish" role="tabpanel" hidden>
+      <div><h3 class="t-semibold">پیش از انتشار</h3><ul class="jed-check" data-checklist></ul></div>
+      <dl class="summary-list">
+        <div><dt>وضعیت</dt><dd><span class="badge badge-{{ tone|default:'outline' }}">{{ p.status_label }}</span></dd></div>
+        {% if p.published_at %}<div><dt>انتشار</dt><dd>{{ p.published_at|jdatetime }}</dd></div>{% endif %}
+        {% if p.status == "scheduled" %}<div><dt>زمان انتشار</dt><dd>{{ p.publish_at|jdatetime }}</dd></div>{% endif %}
+        <div><dt>زمان مطالعه</dt><dd><span data-reading>{{ p.reading_minutes|fa_num }}</span> دقیقه</dd></div>
+        {% if p.published_at %}<div><dt>بازدید</dt><dd>{{ p.views|fa_num }} <span class="t-caption">(۷ روز: {{ p.views_week|fa_num }})</span></dd></div>
+        <div><dt>مفید بود</dt><dd>{{ p.helpful.0|fa_num }} بله · {{ p.helpful.1|fa_num }} نه</dd></div>{% endif %}
+        <div><dt>نشانی</dt><dd>{% if p.status == "published" or p.status == "archived" %}<a href="{{ d.public_url }}" target="_blank" rel="noopener" hx-boost="false"><bdi class="ltr">/blog/{{ p.slug }}</bdi> {% icon "external" %}</a>{% else %}<bdi class="ltr t-muted">/blog/{{ p.slug }}</bdi>{% endif %}</dd></div>
+      </dl>
+      {% if can.publish and p.status != "published" and p.status != "archived" %}<form class="jed-schedule stack" method="post" action="/marketing/journal/{{ p.id }}/do/schedule" hx-boost="false" data-jed-action>{% csrf_token %}
+        <div class="field"><label class="field__label" for="jed-when">انتشار در زمان دیگر</label><input id="jed-when" name="publish_at" type="datetime-local" class="input input-ltr" required data-placeholder="تاریخ و ساعت"></div>
+        <button class="btn btn-secondary btn-sm">{% icon "clock" %}{% if p.status == "scheduled" %}تغییر زمان{% else %}زمان‌بندی{% endif %}</button></form>{% endif %}
+      <div class="jed-more">
+        {% if p.status == "review" and can.update %}<form method="post" action="/marketing/journal/{{ p.id }}/do/draft" hx-boost="false" data-jed-action>{% csrf_token %}<button class="btn btn-ghost btn-sm">{% icon "arrowRight" %}برگشت به نویسنده</button></form>{% endif %}
+        {% if p.status == "draft" and can.update and can.publish %}<form method="post" action="/marketing/journal/{{ p.id }}/do/review" hx-boost="false" data-jed-action>{% csrf_token %}<button class="btn btn-ghost btn-sm">{% icon "eye" %}ارسال برای بازبینی</button></form>{% endif %}
+        {% if can.publish and p.status == "published" and not p.is_featured %}<form method="post" action="/marketing/journal/{{ p.id }}/do/feature" hx-boost="false" data-jed-action>{% csrf_token %}<button class="btn btn-ghost btn-sm">{% icon "star" %}مطلب ویژه‌ی مجله</button></form>{% endif %}
+        {% if can.publish and p.status == "scheduled" %}<form method="post" action="/marketing/journal/{{ p.id }}/do/draft" hx-boost="false" data-jed-action>{% csrf_token %}<button class="btn btn-ghost btn-sm">{% icon "close" %}لغو زمان‌بندی</button></form>{% endif %}
+        {% if can.publish and p.status == "published" %}<form method="post" action="/marketing/journal/{{ p.id }}/do/draft" hx-boost="false" data-jed-action data-confirm data-confirm-title="برداشتن از سایت" data-confirm-intro="مطلب از سایت برداشته می‌شود و نشانی‌اش ۴۰۴ می‌دهد. برای مطلب قدیمی «بایگانی» بهتر است." data-confirm-ok="برداشتن" data-confirm-danger>{% csrf_token %}<button class="btn btn-ghost btn-sm">{% icon "arrowRight" %}برداشتن از سایت</button></form>
+          <form method="post" action="/marketing/journal/{{ p.id }}/do/archive" hx-boost="false" data-jed-action data-confirm data-confirm-title="بایگانی «{{ p.title }}»" data-confirm-intro="از فهرست‌ها و نقشه‌ی سایت بیرون می‌رود؛ نشانی‌اش باز می‌ماند با یادداشت «این مطلب بایگانی شده است»." data-confirm-ok="بایگانی">{% csrf_token %}<button class="btn btn-ghost btn-sm">{% icon "box" %}بایگانی</button></form>{% endif %}
+        {% if can.delete and not p.published_at and p.status != "scheduled" %}<form method="post" action="/marketing/journal/{{ p.id }}/do/delete" hx-boost="false" data-confirm data-confirm-title="حذف پیش‌نویس" data-confirm-intro="این پیش‌نویس و همه‌ی نسخه‌هایش برای همیشه پاک می‌شود." data-confirm-ok="حذف" data-confirm-danger>{% csrf_token %}<button class="btn btn-ghost btn-sm jed-danger">{% icon "trash" %}حذف پیش‌نویس</button></form>{% endif %}
+      </div>
+    </div>
+    <div class="jed-panel card card-pad stack" data-panel="seo" role="tabpanel" hidden>
+      <div class="jed-snippet" aria-label="پیش‌نمایش در نتیجه‌ی گوگل"><span class="jed-snippet__url"><bdi class="ltr" data-snippet-url></bdi></span><span class="jed-snippet__title" data-snippet-title></span><span class="jed-snippet__desc" data-snippet-desc></span></div>
+      <div class="field"><label class="field__label" for="jed-slug">نشانی (slug)</label><div class="jed-slug"><bdi class="ltr t-caption">/blog/</bdi><input id="jed-slug" class="input input-ltr" data-f="slug" value="{{ p.slug }}" maxlength="90" dir="ltr"></div>
+        <span class="field__hint">{% if p.published_at %}اگر عوض شود، نشانی قبلی با ریدایرکت ۳۰۱ به نشانی تازه می‌رود.{% else %}فقط حروف لاتین کوچک، عدد و خط تیره.{% endif %}</span><span class="field__error" data-err="slug" hidden></span></div>
+      <div class="field"><label class="field__label" for="jed-st">عنوان سئو <span class="t-caption">— خالی = عنوان مطلب</span></label><input id="jed-st" class="input" data-f="seo_title" value="{{ p.seo_title }}" maxlength="70" data-count="30-70" data-count-fallback="jed-title">
+        <span class="jed-meter" data-meter-for="jed-st"><span></span></span><span class="field__hint" data-count-for="jed-st"></span><span class="field__error" data-err="seo_title" hidden></span></div>
+      <div class="field"><label class="field__label" for="jed-sd">توضیح سئو <span class="t-caption">— خالی = خلاصه</span></label><textarea id="jed-sd" class="textarea" data-f="seo_description" rows="3" maxlength="170" data-count="120-170" data-count-fallback="jed-excerpt">{{ p.seo_description }}</textarea>
+        <span class="jed-meter" data-meter-for="jed-sd"><span></span></span><span class="field__hint" data-count-for="jed-sd"></span><span class="field__error" data-err="seo_description" hidden></span></div>
+      <div class="field"><label class="field__label" for="jed-cu">نشانی اصلی (canonical) <span class="t-caption">— فقط اگر این مطلب جای دیگری اصل است</span></label><input id="jed-cu" class="input input-ltr" data-f="canonical_url" value="{{ p.canonical_url }}" dir="ltr" placeholder="https://"><span class="field__error" data-err="canonical_url" hidden></span></div>
+      <label class="check"><input type="checkbox" data-f="noindex"{% if p.noindex %} checked{% endif %}><span>در گوگل نمایش داده نشود (noindex)</span></label>
+    </div>
+    <div class="jed-panel card card-pad stack" data-panel="settings" role="tabpanel" hidden id="panel-settings">
+      <div class="field"><span class="field__label">تصویر شاخص <span class="t-caption">— ۱۲۰۰×۶۳۰ یا بزرگ‌تر؛ برای کارت‌ها و اشتراک در شبکه‌ها</span></span>
+        <div class="jed-cover" data-cover>{% if p.cover %}<img src="{{ public_site_url }}{{ p.cover }}" alt="{{ p.cover_alt }}" data-cover-img>{% else %}<span class="jed-cover__empty" data-cover-img>{% icon "image" %}<span>بدون تصویر</span></span>{% endif %}</div>
+        <label class="sr-only" for="jed-ca">متن جایگزین تصویر شاخص</label><input id="jed-ca" class="input" data-f="cover_alt" value="{{ p.cover_alt }}" maxlength="160" placeholder="متن جایگزین: چه چیزی در تصویر است؟">
+        <label class="btn btn-secondary btn-sm jed-file">{% icon "upload" %}<span>{% if p.cover %}تصویر تازه{% else %}بارگذاری تصویر{% endif %}</span><input type="file" accept="image/jpeg,image/png,image/webp" data-cover-file hidden></label>
+        <span class="field__error" data-err="cover" hidden></span></div>
+      <div class="form-grid">
+        <div class="field"><label class="field__label" for="jed-cat">دسته</label><select id="jed-cat" class="select" data-f="category">{% for c in d.categories %}<option value="{{ c.id }}"{% if c.id == p.category_id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+        <div class="field"><label class="field__label" for="jed-au">نویسنده</label><select id="jed-au" class="select" data-f="author">{% for a in d.authors %}{% if a.is_active or a.id == p.author_id %}<option value="{{ a.id }}"{% if a.id == p.author_id %} selected{% endif %}>{{ a.name }}</option>{% endif %}{% endfor %}</select></div>
+      </div>
+      <div class="field"><label class="field__label" for="jed-tags">برچسب‌ها <span class="t-caption">— با «،» جدا کنید؛ حداکثر ۱۲</span></label><input id="jed-tags" class="input" data-f="tags" value="{{ p.tags|join:'، ' }}" placeholder="لیزر دایود، نگهداری، هندپیس"></div>
+      <div class="field"><span class="field__label">محصولات مرتبط <span class="t-caption">— زیر مطلب «محصولات این مطلب» و روی صفحه‌ی خود محصول «راهنما و مقاله‌ها»</span></span>
+        <ul class="jed-chips" data-linked></ul>
+        <div class="jed-picker" data-picker="linked"><label class="sr-only" for="jed-lp">جستجوی دستگاه، قطعه یا دوره</label><input id="jed-lp" class="input" type="search" placeholder="جستجوی دستگاه، قطعه یا دوره (دست‌کم ۲ حرف)" data-picker-input autocomplete="off"><ul class="jed-picker__list" data-picker-list hidden></ul></div></div>
+    </div>
+    <div class="jed-panel card card-pad stack" data-panel="history" role="tabpanel" hidden>
+      <p class="t-small t-muted">هر ذخیره یک نسخه است؛ ذخیره‌های خودکار (۱۰ تای آخر) کم‌رنگ‌اند. «بازگرداندن» عنوان، خلاصه و متن آن نسخه را برمی‌گرداند و خودش یک نسخه‌ی تازه می‌سازد.</p>
+      <ol class="jed-revs" data-revisions></ol>
+      <template id="jed-restore"><form method="post" hx-boost="false" data-jed-action data-confirm data-confirm-title="بازگرداندن این نسخه" data-confirm-intro="عنوان، خلاصه و متن فعلی با این نسخه عوض می‌شود. نسخه‌ی فعلی در فهرست می‌ماند." data-confirm-ok="بازگرداندن">{% csrf_token %}<input type="hidden" name="revision"><button class="btn btn-ghost btn-sm">{% icon "history" %}بازگرداندن</button></form></template>
+    </div>
+  </aside>
+</div>
+<div class="overlay" data-media hidden><div class="modal modal-lg jed-media" role="dialog" aria-modal="true" aria-labelledby="jed-media-title">
+  <div class="modal__head"><h2 id="jed-media-title" class="t-h4" data-media-title>انتخاب تصویر</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <div class="modal__body stack">
+    <form class="jed-upload card card-pad-sm" data-media-upload novalidate><div class="form-grid">
+      <div class="field"><label class="field__label" for="jed-up-file">فایل تازه</label><input id="jed-up-file" type="file" class="input" name="file" data-media-file></div>
+      <div class="field" data-media-alt-field><label class="field__label" for="jed-up-alt">متن جایگزین<span class="req">*</span></label><input id="jed-up-alt" class="input" name="alt" maxlength="160" placeholder="مثلاً: هندپیس لیزر دایود پس از تمیزکاری"></div></div>
+      <span class="field__error" data-media-error hidden></span>
+      <div class="row"><button class="btn btn-primary btn-sm">{% icon "upload" %}بارگذاری و انتخاب</button><span class="t-caption" data-media-hint></span></div></form>
+    <div class="row row-wrap"><label class="sr-only" for="jed-media-q">جستجو در کتابخانه</label><input id="jed-media-q" class="input" type="search" placeholder="جستجو در متن جایگزین" data-media-q><span class="t-caption" data-media-count></span></div>
+    <ul class="jed-library" data-media-list></ul></div>
+  <div class="modal__foot"><button type="button" class="btn btn-primary" data-media-done hidden>{% icon "check" %}انتخاب <span data-media-picked></span></button><button type="button" class="btn btn-ghost" data-close>بستن</button></div>
+</div></div>
+<div hidden data-icons><template data-icon="check">{% icon "check" %}</template><template data-icon="alert">{% icon "alert" %}</template><template data-icon="chevronDown">{% icon "chevronDown" %}</template><template data-icon="trash">{% icon "trash" %}</template><template data-icon="plus">{% icon "plus" %}</template><template data-icon="menu">{% icon "menu" %}</template><template data-icon="image">{% icon "image" %}</template><template data-icon="video">{% icon "video" %}</template><template data-icon="box">{% icon "box" %}</template><template data-icon="close">{% icon "close" %}</template><template data-icon="edit">{% icon "edit" %}</template><template data-icon="external">{% icon "external" %}</template><template data-icon="star">{% icon "star" %}</template></div>
+</div>{% endwith %}{% endblock %}

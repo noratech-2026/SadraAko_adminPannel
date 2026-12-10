@@ -1,0 +1,15 @@
+{% extends "console/shell.html" %}
+{% block title %}کارمند جدید{% endblock %}
+{% block content %}{% include "console/partials/_section_header.html" with title="کارمند جدید" subtitle="کارمند با شماره‌ی موبایل وارد می‌شود. رمز عبور را می‌توانید خالی بگذارید و بعداً تنظیم کنید." %}
+<form class="card card-pad stack" method="post" action="/users/new" novalidate>{% csrf_token %}
+    <div class="form-grid"><div class="field"><label class="field__label" for="ef-n">نام و نام خانوادگی</label><input id="ef-n" name="full_name" class="input" value="{{ form.full_name }}" required>{% include "console/partials/_field_error.html" with msg=errors.full_name %}</div>
+      <div class="field"><label class="field__label" for="ef-t">عنوان شغلی</label><input id="ef-t" name="title" class="input" value="{{ form.title }}"></div>
+      <div class="field"><label class="field__label" for="ef-p">موبایل</label><input id="ef-p" name="phone" class="input input-ltr" inputmode="numeric" placeholder="09…" value="{{ form.phone }}" required>{% include "console/partials/_field_error.html" with msg=errors.phone %}</div>
+      <div class="field"><label class="field__label" for="ef-e">ایمیل سازمانی</label><input id="ef-e" name="email" class="input input-ltr" type="email" value="{{ form.email }}">{% include "console/partials/_field_error.html" with msg=errors.email %}</div>
+      <div class="field"><label class="field__label" for="ef-c">کد پرسنلی</label><input id="ef-c" name="employee_code" class="input input-ltr" placeholder="SA-E-…" value="{{ form.employee_code }}" required>{% include "console/partials/_field_error.html" with msg=errors.employee_code %}</div>
+      <div class="field"><label class="field__label" for="ef-tm">تیم (محدوده‌ی «تیم» و «دپارتمان»)</label><select id="ef-tm" name="team_id" class="select"><option value="">—</option>{% for t in teams %}<option value="{{ t.id }}" {% if form.team_id == t.id|stringformat:"s" %}selected{% endif %}>{{ t.department_label }} — {{ t.name }}</option>{% endfor %}</select>{% include "console/partials/_field_error.html" with msg=errors.team_id %}</div>
+      <div class="field"><label class="field__label" for="ef-pw">رمز عبور اولیه (اختیاری)</label><input id="ef-pw" name="password" type="password" class="input input-ltr" autocomplete="new-password">{% include "console/partials/_field_error.html" with msg=errors.password %}</div></div>
+    <fieldset class="field" {% if not meta.can.assign %}disabled{% endif %}><legend class="field__label">نقش‌ها {% if not meta.can.assign %}(تخصیص نقش برای شما مجاز نیست){% endif %}</legend>
+      <div class="role-pick">{% for r in meta.roles %}{% if r.is_active %}<label class="check"><input type="checkbox" name="role" value="{{ r.id }}" {% if r.id in form.role_ids %}checked{% endif %}><span>{{ r.name }}</span> {% risk_badge r.risk %}</label>{% endif %}{% endfor %}</div>
+      <p class="field__hint">فقط نقش‌هایی قابل تخصیص‌اند که در حد اختیارات خود شما باشند؛ سرور بقیه را رد می‌کند.</p></fieldset>
+    <div class="row row-wrap"><a class="btn btn-ghost" href="/users">انصراف</a><button class="btn btn-primary">{% icon "plus" %}ایجاد کارمند</button></div></form>{% endblock %}

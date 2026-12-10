@@ -1,0 +1,13 @@
+{% extends "console/shell.html" %}{% load finance_admin %}
+{% block title %}چک‌های دریافتی{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">چک‌های دریافتی</h2><p class="t-small t-muted">دریافت شد ← به بانک سپرده شد ← وصول شد. چک برگشتی دریافتش را باطل می‌کند (مبلغ دوباره مانده می‌شود) و برای فروش پیگیری CRM باز می‌کند.</p></div></div>
+<div class="fin-board mt-4">{% for col in columns %}<section class="fin-board__col card" aria-labelledby="ch-{{ col.key }}"><div class="card__head"><h3 id="ch-{{ col.key }}"><span class="badge {{ col.key|cheque_tone }}">{{ col.label }}</span></h3><span class="t-caption">{{ col.items|length|fa_num }} · {{ col.sum|toman }}</span></div>
+  <div class="card__body stack stack-sm">{% for c in col.items %}<article class="fin-cheque{% if c.status == 'received' or c.status == 'deposited' %}{% if c.due_on <= today|date:'Y-m-d' %} is-due{% endif %}{% endif %}">
+    <div class="row row-between"><b>{{ c.amount|toman }}</b><span class="t-caption">سررسید {{ c.due_on|jdate }}</span></div>
+    <p class="t-small">{{ c.customer.name }} · {{ c.bank }}{% if c.branch %} {{ c.branch }}{% endif %}</p>
+    <p class="t-caption">صیادی <bdi class="ltr">{{ c.sayad_id }}</bdi>{% if c.invoice %} · <a href="/finance/invoices/{{ c.invoice_id }}"><bdi class="ltr">{{ c.invoice }}</bdi></a>{% endif %}</p>
+    {% if c.note %}<p class="t-caption">{{ c.note }}</p>{% endif %}
+    {% if data.can.cheques_manage and c.next %}<div class="row row-wrap">{% for n in c.next %}<form method="post" action="/finance/cheques" data-confirm data-confirm-title="{{ n.label }}" data-confirm-intro="چک {{ c.bank }} به مبلغ {{ c.amount|toman }} — صیادی {{ c.sayad_id }}"{% if n.key == "bounced" or n.key == "returned" %} data-confirm-danger{% endif %}>{% csrf_token %}<input type="hidden" name="cheque" value="{{ c.id }}"><input type="hidden" name="status" value="{{ n.key }}"><button class="btn {% if n.key == 'bounced' %}btn-ghost{% else %}btn-soft{% endif %} btn-sm">{{ n.label }}</button></form>{% endfor %}</div>{% endif %}
+  </article>{% empty %}<p class="t-caption">—</p>{% endfor %}</div></section>{% endfor %}</div>
+{% endblock %}

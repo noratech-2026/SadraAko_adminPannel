@@ -1,0 +1,16 @@
+{% extends "console/shell.html" %}
+{% block title %}کاردکس{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های انبار" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">کاردکس (دفتر حرکات کالا)</h2><p class="t-small t-muted">هر ورود، خروج، انتقال و اصلاح شمارش با زمان، مانده و نام ثبت‌کننده. ردیف‌ها ویرایش یا حذف نمی‌شوند؛ اشتباه با یک حرکت تازه اصلاح می‌شود.</p></div>
+  <a class="btn btn-secondary btn-sm" href="/inventory/ledger?format=csv{% if query %}&amp;{{ query }}{% endif %}" hx-boost="false">{% icon "download" %}خروجی CSV</a></div>
+<form class="card card-pad-sm mt-4 inv-ledger-filters" method="get" action="/inventory/ledger" data-autosubmit aria-label="فیلتر کاردکس">
+  <div class="field"><label class="field__label" for="lp">قطعه</label><select id="lp" name="part" class="select"><option value="">همه</option>{% for x in data.parts %}<option value="{{ x.id }}" {% if f.part == x.id|stringformat:"s" %}selected{% endif %}>{{ x.name_fa }}</option>{% endfor %}</select></div>
+  <div class="field"><label class="field__label" for="lw">انبار</label><select id="lw" name="warehouse" class="select"><option value="">همه</option>{% for w in data.warehouses %}<option value="{{ w.id }}" {% if f.warehouse == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label class="field__label" for="lk">نوع</label><select id="lk" name="kind" class="select"><option value="">همه</option>{% for k, label in data.kinds %}<option value="{{ k }}" {% if f.kind == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="field"><label class="field__label" for="lf">از تاریخ</label><input id="lf" name="from" type="date" class="input input-ltr" value="{{ f.from }}"></div>
+  <div class="field"><label class="field__label" for="lt">تا تاریخ</label><input id="lt" name="to" type="date" class="input input-ltr" value="{{ f.to }}"></div>
+</form>
+<div class="card mt-4"><div class="card__body">{% if data.items %}{% include "console/inventory/_ledger_table.html" with items=data.items %}
+  <div class="row row-between mt-4">{% if f.before %}<a class="btn btn-ghost btn-sm" href="/inventory/ledger{% if query %}?{{ query }}{% endif %}">{% icon "chevronRight" %}جدیدترین</a>{% else %}<span></span>{% endif %}{% if data.next %}<a class="btn btn-secondary btn-sm" href="/inventory/ledger?{% if query %}{{ query }}&amp;{% endif %}before={{ data.next }}">قدیمی‌تر{% icon "chevronLeft" %}</a>{% endif %}</div>
+  {% else %}{% include "components/state.html" with art="search" title="حرکتی با این فیلترها نیست" %}{% endif %}</div></div>
+{% endblock %}

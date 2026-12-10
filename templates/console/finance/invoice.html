@@ -1,0 +1,83 @@
+{% extends "console/shell.html" %}{% load finance_admin %}
+{% block title %}{{ inv.number|default:"پیش‌نویس صورتحساب" }}{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های مالی" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">{% if inv.number %}صورتحساب <bdi class="ltr">{{ inv.number }}</bdi>{% else %}پیش‌نویس صورتحساب{% endif %}
+  {% if inv.status == "draft" %}<span class="badge badge-outline">پیش‌نویس</span>{% elif not inv.standing and inv.subject == "original" or not inv.standing and inv.subject == "correction" %}<span class="badge badge-danger">جایگزین شده</span>{% endif %}</h2>
+  <p class="t-small t-muted">{{ inv.customer.name }} · <bdi class="ltr">{{ inv.customer.phone|phone }}</bdi>{% if inv.order %} · سفارش <a href="/orders/list?q={{ inv.order }}"><bdi class="ltr">{{ inv.order }}</bdi></a>{% endif %}{% if inv.ticket %} · تعمیر <bdi class="ltr">{{ inv.ticket }}</bdi>{% endif %}{% if inv.device %} · دستگاه <bdi class="ltr">{{ inv.device.model }} — {{ inv.device.serial }}</bdi>{% endif %}</p></div>
+  <div class="row row-wrap">
+    {% if inv.status == "draft" %}
+      {% if inv.can.create %}<a class="btn btn-secondary btn-sm" href="/finance/invoices/{{ inv.id }}/edit">{% icon "edit" %}ویرایش</a>
+      <form method="post" data-confirm data-confirm-title="صدور صورتحساب" data-confirm-intro="پس از صدور، صورتحساب تغییر نمی‌کند، شماره‌ی سال مالی می‌گیرد و خودکار به سامانه‌ی مودیان می‌رود." data-confirm-ok="صدور">{% csrf_token %}<input type="hidden" name="action" value="issue"><button class="btn btn-primary btn-sm">{% icon "check" %}صدور صورتحساب</button></form>
+      <form method="post" data-confirm data-confirm-title="حذف پیش‌نویس" data-confirm-intro="این پیش‌نویس شماره نگرفته و حذف آن در دفتر فروش اثری ندارد." data-confirm-ok="حذف" data-confirm-danger>{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="btn btn-ghost btn-sm">{% icon "trash" %}حذف</button></form>{% endif %}
+    {% else %}
+      <a class="btn btn-secondary btn-sm" href="/finance/invoices/{{ inv.id }}/print" target="_blank" rel="noopener">{% icon "download" %}چاپ / PDF</a>
+      {% if inv.standing and inv.can.update %}<button type="button" class="btn btn-secondary btn-sm" data-open-drawer="drawer-correct" id="correct">{% icon "edit" %}صورتحساب اصلاحی</button><button type="button" class="btn btn-ghost btn-sm" data-open-drawer="drawer-cancel">{% icon "close" %}ابطال</button>{% endif %}
+    {% endif %}
+  </div></div>
+
+{% if inv.buyer_request and inv.standing %}<div class="alert alert-info mt-4">{% icon "user" %}<span class="grow"><b class="alert__title">مشتری فاکتور رسمی خواسته است ({{ inv.buyer_requested_at|relative }})</b>{{ inv.buyer_request.name }} · {% if inv.buyer_request.kind == "legal" %}شناسه‌ی ملی{% else %}کد ملی{% endif %} <bdi class="ltr">{{ inv.buyer_request.national_id }}</bdi> · کد پستی <bdi class="ltr">{{ inv.buyer_request.postal_code }}</bdi>. «صورتحساب اصلاحی» با همین مشخصات پر می‌شود.</span></div>{% endif %}
+
+{% if inv.status == "issued" and not inv.seller.national_id %}<div class="alert alert-warning mt-4">{% icon "alert" %}<span class="grow"><b class="alert__title">مشخصات فروشنده تنظیم نشده است</b>شناسه‌ی ملی، کد اقتصادی، کد پستی و نشانی شرکت باید در تنظیمات سرور (FINANCE_SELLER_*) باشد؛ در محیط واقعی بدون آن‌ها سرور بالا نمی‌آید.</span></div>{% endif %}
+<div class="fin-invoice mt-4">
+  <div class="fin-invoice__doc">{% include "console/finance/_doc.html" %}</div>
+  <aside class="fin-invoice__side stack">
+    <section class="card"><div class="card__head"><h3>{% icon "wallet" %} پرداخت</h3>{% if inv.status == "issued" and inv.subject != "cancellation" and inv.subject != "return" %}{% if inv.paid %}<span class="badge badge-dot badge-success">تسویه‌شده</span>{% else %}<span class="badge badge-dot badge-warning">مانده {{ inv.due|toman }}</span>{% endif %}{% endif %}</div><div class="card__body stack" id="receipts">
+      <div class="fin-sum"><span>جمع صورتحساب</span><b>{{ inv.total|toman }}</b></div>
+      <div class="fin-sum"><span>دریافت‌شده</span><b>{{ inv.received|toman }}</b></div>
+      {% if inv.receipts %}<ul class="inv-list">{% for r in inv.receipts %}<li class="inv-list__row{% if r.status == 'cancelled' %} is-muted{% endif %}"><span class="list__icon">{% icon r.method|method_icon %}</span><span class="grow"><b>{{ r.method_label }}</b> · {{ r.amount|toman }}<span class="cell-sub">{{ r.received_on|jdate }} · <bdi class="ltr">{{ r.code }}</bdi>{% if r.reference %} · پیگیری <bdi class="ltr">{{ r.reference }}</bdi>{% endif %} · {{ r.by }}</span>
+        {% if r.cheque %}<span class="cell-sub">چک {{ r.cheque.bank }} · صیادی <bdi class="ltr">{{ r.cheque.sayad_id }}</bdi> · سررسید {{ r.cheque.due_on|jdate }} · <span class="badge {{ r.cheque.status|cheque_tone }}">{{ r.cheque.status_label }}</span></span>{% endif %}
+        {% if r.status == "cancelled" %}<span class="cell-sub t-danger">باطل: {{ r.cancel_reason }}</span>{% endif %}</span>
+        {% if r.status == "valid" and inv.can.reconcile and r.method != "gateway" and r.method != "credit" %}<button type="button" class="icon-btn" data-open-drawer="drawer-void" data-prefill='{"receipt": "{{ r.id }}"}' aria-label="ابطال دریافت {{ r.code }}">{% icon "close" %}</button>{% endif %}</li>{% endfor %}</ul>{% endif %}
+      {% if inv.can.create and inv.subject != "cancellation" and inv.subject != "return" and inv.due > 0 %}<button type="button" class="btn btn-primary btn-sm" data-open-drawer="drawer-receipt">{% icon "plus" %}ثبت دریافت</button>{% endif %}
+    </div></section>
+
+    {% if inv.status == "issued" %}<section class="card"><div class="card__head"><h3>{% icon "shield" %} سامانه‌ی مودیان</h3>{% with s=inv.submissions.0 %}<span class="badge {{ s.state|moadian_tone }}">{{ s.state_label|default:"در صف ارسال" }}</span>{% endwith %}</div><div class="card__body stack">
+      {% with s=inv.submissions.0 %}{% if s %}
+        <dl class="kv"><div><dt>شماره‌ی مالیاتی</dt><dd><bdi class="ltr t-code">{{ s.tax_id }}</bdi></dd></div>{% if s.reference %}<div><dt>شماره‌ی پیگیری سازمان</dt><dd><bdi class="ltr">{{ s.reference }}</bdi></dd></div>{% endif %}<div><dt>تعداد ارسال</dt><dd>{{ s.attempt|fa_num }} بار</dd></div><div><dt>آخرین ارسال</dt><dd>{{ s.created_at|relative }}</dd></div>{% if s.buyer_reaction %}<div><dt>واکنش خریدار</dt><dd>{{ s.buyer_reaction }}</dd></div>{% endif %}</dl>
+        {% for e in s.errors %}<div class="alert alert-danger">{% icon "alert" %}<span class="grow"><b class="alert__title">{{ e.message }}</b>{{ e.fix }}</span></div>{% endfor %}
+        {% if inv.deadline.warn and s.state != "accepted" %}<p class="t-small t-warning">{% icon "clock" %} {{ inv.deadline.days|fa_num }} روز از صدور گذشته؛ مهلت ارسال ۱۲ روز است.</p>{% endif %}
+        {% if inv.can.moadian_submit and s.state != "accepted" and s.state != "sent" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="resend"><button class="btn btn-secondary btn-sm">{% icon "refresh" %}ارسال مجدد</button></form>{% endif %}
+        {% if inv.submissions|length > 1 %}<details><summary class="t-small">همه‌ی تلاش‌ها ({{ inv.submissions|length|fa_num }})</summary><ul class="inv-list mt-2">{% for x in inv.submissions %}<li class="inv-list__row"><span class="grow">تلاش {{ x.attempt|fa_num }} · {{ x.created_at|jdatetime }}</span><span class="badge {{ x.state|moadian_tone }}">{{ x.state_label }}</span></li>{% endfor %}</ul></details>{% endif %}
+      {% else %}<p class="t-small t-muted">چند دقیقه‌ی دیگر خودکار فرستاده می‌شود.</p>{% endif %}{% endwith %}
+    </div></section>{% endif %}
+
+    {% if inv.corrects or inv.corrections %}<section class="card"><div class="card__head"><h3>{% icon "history" %} نسخه‌ها</h3></div><div class="card__body"><ul class="inv-list">
+      {% if inv.corrects %}<li class="inv-list__row"><span class="grow">مرجع: <a href="/finance/invoices/{{ inv.corrects.id }}"><bdi class="ltr">{{ inv.corrects.number }}</bdi></a></span></li>{% endif %}
+      {% for c in inv.corrections %}<li class="inv-list__row"><span class="grow"><a href="/finance/invoices/{{ c.id }}">{% if c.number %}<bdi class="ltr">{{ c.number }}</bdi>{% else %}پیش‌نویس{% endif %}</a></span><span class="badge">{{ c.subject_label }}</span></li>{% endfor %}
+    </ul></div></section>{% endif %}
+  </aside>
+</div>
+
+{% if inv.can.create and inv.subject != "cancellation" and inv.subject != "return" and inv.due > 0 %}<template id="drawer-receipt"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-rc">
+  <div class="drawer__head"><h2 id="dr-rc" class="t-h4">{% icon "wallet" %} ثبت دریافت</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" data-receipt-form>{% csrf_token %}<input type="hidden" name="action" value="receipt">
+    <fieldset class="fieldset-plain"><legend class="field__label">روش</legend><div class="row row-wrap">{% for k, label in methods %}<label class="check"><input type="radio" name="method" value="{{ k }}" {% if forloop.first %}checked{% endif %}>{{ label }}</label>{% endfor %}</div></fieldset>
+    <div class="form-grid"><div class="field"><label class="field__label" for="rc-a">مبلغ (تومان)<span class="req">*</span></label><input id="rc-a" name="amount" class="input input-ltr" inputmode="numeric" data-money value="{{ inv.due }}" required></div>
+      <div class="field"><label class="field__label" for="rc-d">تاریخ دریافت</label><input id="rc-d" name="received_on" type="date" class="input input-ltr" value="{{ today|date:'Y-m-d' }}"></div></div>
+    <div class="field" data-method-only="pos transfer"><label class="field__label" for="rc-r">شماره‌ی پیگیری / مرجع</label><input id="rc-r" name="reference" class="input input-ltr"></div>
+    <div class="stack" data-method-only="cheque" hidden>
+      <div class="field"><label class="field__label" for="ch-s">شناسه‌ی صیادی (۱۶ رقم)<span class="req">*</span></label><input id="ch-s" name="cheque_sayad_id" class="input input-ltr" inputmode="numeric" maxlength="20"></div>
+      <div class="form-grid"><div class="field"><label class="field__label" for="ch-b">بانک<span class="req">*</span></label><input id="ch-b" name="cheque_bank" class="input" list="banks"></div><div class="field"><label class="field__label" for="ch-br">شعبه</label><input id="ch-br" name="cheque_branch" class="input"></div></div>
+      <div class="form-grid"><div class="field"><label class="field__label" for="ch-h">صاحب حساب<span class="req">*</span></label><input id="ch-h" name="cheque_holder_name" class="input" value="{{ inv.buyer.name }}"></div><div class="field"><label class="field__label" for="ch-d">سررسید<span class="req">*</span></label><input id="ch-d" name="cheque_due_on" type="date" class="input input-ltr"></div></div>
+      <datalist id="banks"><option value="ملت"><option value="ملی"><option value="صادرات"><option value="تجارت"><option value="سپه"><option value="پاسارگاد"><option value="سامان"><option value="پارسیان"><option value="رفاه"><option value="مسکن"><option value="کشاورزی"><option value="اقتصاد نوین"><option value="آینده"><option value="شهر"></datalist></div>
+    <div class="field"><label class="field__label" for="rc-n">یادداشت</label><input id="rc-n" name="note" class="input"></div>
+    <p class="t-caption">دریافت روز بسته‌شده پذیرفته نمی‌شود. پرداخت اینترنتی خودکار ثبت می‌شود.</p>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">{% icon "check" %}ثبت دریافت</button></div></form></aside></div></template>{% endif %}
+{% if inv.can.reconcile %}<template id="drawer-void"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-vd">
+  <div class="drawer__head"><h2 id="dr-vd" class="t-h4">{% icon "close" %} ابطال دریافت</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post">{% csrf_token %}<input type="hidden" name="action" value="cancel_receipt"><input type="hidden" name="receipt">
+    <div class="field"><label class="field__label" for="vd-r">دلیل<span class="req">*</span></label><input id="vd-r" name="reason" class="input" required placeholder="مثلاً ثبت تکراری"></div>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-danger">ابطال دریافت</button></div></form></aside></div></template>{% endif %}
+{% if inv.standing and inv.can.update %}<template id="drawer-correct"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-co">
+  <div class="drawer__head"><h2 id="dr-co" class="t-h4">{% icon "edit" %} صورتحساب اصلاحی</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post">{% csrf_token %}<input type="hidden" name="action" value="correct">
+    <p class="t-small">یک پیش‌نویس با همه‌ی ردیف‌ها و مشخصات این صورتحساب ساخته می‌شود{% if inv.buyer_request %} (مشخصات خریدار از درخواست مشتری){% endif %}؛ تغییر را وارد و صادر کنید. این صورتحساب سر جایش می‌ماند و نسخه‌ی تازه جای آن را در گزارش‌ها می‌گیرد.</p>
+    <div class="field"><label class="field__label" for="co-r">دلیل اصلاح<span class="req">*</span></label><input id="co-r" name="reason" class="input" required value="{% if inv.buyer_request %}درخواست فاکتور رسمی مشتری{% endif %}"></div>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">ساخت پیش‌نویس اصلاحی</button></div></form></aside></div></template>
+<template id="drawer-cancel"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-ca">
+  <div class="drawer__head"><h2 id="dr-ca" class="t-h4">{% icon "close" %} ابطال صورتحساب</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post">{% csrf_token %}<input type="hidden" name="action" value="cancel">
+    <p class="t-small">یک صورتحساب ابطالی با همین ردیف‌ها صادر و به مودیان فرستاده می‌شود. برای پس دادن کالا از «مرجوعی» سفارش استفاده کنید (برگشت از فروش خودکار صادر می‌شود).</p>
+    <div class="field"><label class="field__label" for="ca-r">دلیل ابطال<span class="req">*</span></label><input id="ca-r" name="reason" class="input" required placeholder="مثلاً صدور اشتباه برای مشتری دیگر"></div>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-danger">صدور ابطالی</button></div></form></aside></div></template>{% endif %}
+{% endblock %}

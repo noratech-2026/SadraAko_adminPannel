@@ -1,0 +1,8 @@
+{% extends "console/shell.html" %}
+{% block title %}مشتریان{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های CRM" %}
+<form class="filter-bar card card-pad-sm mt-4" method="get" action="/customers" data-autosubmit aria-label="جست‌وجوی مشتری"><label class="sr-only" for="cq">جستجو</label><input id="cq" name="q" class="input" type="search" placeholder="نام یا موبایل مشتری…" value="{{ f.q }}">
+  <select name="persona" class="select" aria-label="نوع مشتری"><option value="">همه‌ی انواع</option>{% for k, label in data.personas %}<option value="{{ k }}" {% if f.persona == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><span class="t-caption">{{ data.total|fa_num }} مشتری</span></form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table appt-table"><caption class="sr-only">مشتریان</caption><thead><tr><th scope="col">مشتری</th><th scope="col">نوع</th><th scope="col">دستگاه</th><th scope="col">بازدید</th><th scope="col">سرنخ باز</th></tr></thead><tbody>
+  {% for c in data.items %}<tr><td><a href="/customers/{{ c.id }}"><b>{{ c.full_name }}</b></a><div class="cell-sub"><bdi class="ltr">{{ c.phone|phone }}</bdi>{% if c.has_login %} · حساب سایت دارد{% endif %}</div></td><td>{{ c.persona_label }}</td><td>{{ c.devices|fa_num }}</td><td>{{ c.visits|fa_num }}</td><td>{% if c.open_leads %}<span class="badge badge-primary">{{ c.open_leads|fa_num }}</span>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}{% else %}{% include "components/state.html" with art="search" title="مشتری‌ای پیدا نشد" %}{% endif %}{% endblock %}

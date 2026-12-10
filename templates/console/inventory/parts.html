@@ -1,0 +1,30 @@
+{% extends "console/shell.html" %}
+{% block title %}قطعات{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های انبار" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">قطعات و لوازم</h2><p class="t-small t-muted">قطعات یدکی، لوازم ایمنی، مصرفی‌ها، قطعات پرینتی و ابزار؛ با موجودی هر انبار و وضعیت فروشگاه.</p></div>
+  {% if data.can.parts %}<div class="row row-wrap"><a class="btn btn-primary btn-sm" href="/inventory/parts/new">{% icon "plus" %}قطعه‌ی جدید</a><a class="btn btn-secondary btn-sm" href="/inventory/parts/new?type=printed">{% icon "printer" %}قطعه‌ی پرینتی</a></div>{% endif %}</div>
+<form class="card card-pad-sm mt-4 stack inv-filters" method="get" action="/inventory/parts" data-autosubmit aria-label="فیلتر قطعات">
+  <div class="filter-bar"><label class="sr-only" for="pq">جست‌وجو</label><input id="pq" name="q" class="input" type="search" placeholder="نام، SKU یا مدل دستگاه…" value="{{ f.q }}">
+    <select name="category" class="select" aria-label="دسته"><option value="">همه‌ی دسته‌ها</option>{% for c in data.categories %}<option value="{{ c.slug }}" {% if f.category == c.slug %}selected{% endif %}>{{ c.name_fa }}</option>{% endfor %}</select>
+    <select name="type" class="select" aria-label="نوع تأمین"><option value="">همه‌ی انواع</option>{% for k, label in data.supply_types %}<option value="{{ k }}" {% if f.type == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="model" class="select" aria-label="دستگاه"><option value="">همه‌ی دستگاه‌ها</option>{% regroup data.models by brand__name as brands %}{% for b in brands %}<optgroup label="{{ b.grouper }}">{% for m in b.list %}<option value="{{ m.id }}" {% if f.model == m.id|stringformat:"s" %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+  <div class="row row-wrap row-between"><div class="segmented" role="group" aria-label="وضعیت">
+      <a class="segmented__btn{% if not f.status and not f.published and not f.archived %} is-on{% endif %}" href="/inventory/parts">همه <span class="t-caption">{{ data.items|length|fa_num }}</span></a>
+      <a class="segmented__btn{% if f.status == 'low' %} is-on{% endif %}" href="?status=low">{% icon "alert" %}زیر حد سفارش <span class="t-caption">{{ counts.low|fa_num }}</span></a>
+      <a class="segmented__btn{% if f.status == 'out' %} is-on{% endif %}" href="?status=out">ناموجود</a>
+      <a class="segmented__btn{% if f.published == '0' %} is-on{% endif %}" href="?published=0">پیش‌نویس</a>
+      <a class="segmented__btn{% if f.archived %} is-on{% endif %}" href="?archived=1">با بایگانی‌شده‌ها</a></div>
+    <span class="t-caption">{{ data.items|length|fa_num }} قطعه</span></div>
+</form>
+{% if data.items %}<div class="inv-cards mt-4">{% for x in data.items %}<article class="card inv-card{% if x.archived %} is-archived{% endif %}">
+  <a class="inv-card__media" href="/inventory/parts/{{ x.id }}" aria-label="{{ x.name_fa }}">{% if x.image %}<img src="{{ public_site_url }}{{ x.image }}" alt="" loading="lazy">{% else %}<span class="inv-card__noimg">{% icon "image" %}<small>بدون تصویر</small></span>{% endif %}
+    <span class="inv-card__flags">{% if x.archived %}<span class="badge">بایگانی</span>{% elif x.is_published %}<span class="badge badge-dot badge-success">در فروشگاه</span>{% else %}<span class="badge badge-dot">پیش‌نویس</span>{% endif %}{% if x.low %}<span class="badge badge-danger">{% icon "alert" %}زیر حد</span>{% endif %}</span></a>
+  <div class="inv-card__body">
+    <div class="row row-between row-top"><a class="inv-card__name" href="/inventory/parts/{{ x.id }}">{{ x.name_fa }}</a></div>
+    <div class="t-caption"><bdi class="ltr">{{ x.sku }}</bdi> · {{ x.category.name_fa }} · {{ x.supply_label }}</div>
+    {% if x.models %}<div class="t-caption inv-card__fits">{% icon "device" %}<bdi class="ltr">{{ x.models|slice:":3"|join:"، " }}</bdi>{% if x.models|length > 3 %} +{{ x.models|length|add:"-3"|fa_num }}{% endif %}</div>{% else %}<div class="t-caption inv-card__fits">{% icon "layers" %}عمومی</div>{% endif %}
+    <div class="inv-card__stock" aria-label="موجودی به تفکیک انبار">{% for c in x.cells %}<span class="inv-chip{% if c.low %} is-low{% elif not c.on_hand %} is-zero{% endif %}" title="{{ c.name }}">{{ c.name }} <b>{{ c.on_hand|fa_num }}</b></span>{% endfor %}</div>
+    <div class="inv-card__foot"><span class="inv-card__price">{% if x.price_toman %}{{ x.price_toman|toman }}{% else %}<span class="t-muted">استعلام قیمت</span>{% endif %}</span><span class="t-small">جمع: <b>{{ x.total|fa_num }}</b> {{ x.unit_label }}</span></div>
+  </div></article>{% endfor %}</div>
+{% else %}{% include "components/state.html" with art="search" title="قطعه‌ای با این فیلترها نیست" text="فیلترها را کم کنید یا قطعه‌ی جدید بسازید." %}{% endif %}
+{% endblock %}
