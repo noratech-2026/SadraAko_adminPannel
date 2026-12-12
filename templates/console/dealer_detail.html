@@ -1,0 +1,64 @@
+{% extends "console/shell.html" %}
+{% block title %}{{ dealer.name }}{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">{{ dealer.name }}</h2><p class="t-small t-muted"><bdi class="ltr">{{ dealer.code }}</bdi> · {{ dealer.kind_label }} · شناسه‌ی ملی <bdi class="ltr">{{ dealer.national_id }}</bdi>{% if dealer.agency %} · شعبه‌ی {{ dealer.agency }}{% endif %}</p></div>
+  <div class="row row-wrap"><span class="badge">{{ dealer.stock|fa_num }} دستگاه در موجودی</span><span class="badge">فروشنده و مدیر: {{ dealer.staff.sellers|fa_num }}</span><span class="badge">کارشناس فنی: {{ dealer.staff.technicians|fa_num }}</span></div></div>
+
+<section class="mt-6"><h3 class="t-h4">{% icon "contract" %} قراردادها</h3>
+{% for c in dealer.contracts %}<article class="card card-pad stack mt-3">
+  <div class="row row-between row-wrap"><div><b><bdi class="ltr">{{ c.number }}</bdi></b> · {{ c.province }} · {% if c.covers_sales %}فروش{% endif %}{% if c.covers_sales and c.covers_service %} و {% endif %}{% if c.covers_service %}تعمیرات{% endif %}
+    <div class="cell-sub">{{ c.starts_on|jdate }} تا {{ c.ends_on|jdate }}{% if c.days_left is not None %} · {{ c.days_left|fa_num }} روز مانده{% endif %} · حق عضویت {{ c.membership_fee_toman|toman }}{% if c.arbiter %} · داور: {{ c.arbiter }}{% endif %}</div>
+    <div class="cell-sub">حداقل نیرو: فروش {{ c.required_sellers|fa_num }}، فنی {{ c.required_technicians|fa_num }}{% if c.staff_short_since %} · <span class="t-danger">کمبود نیرو از {{ c.staff_short_since|jdate }}</span>{% endif %}</div></div>
+    <div class="row row-wrap"><span class="badge">{{ c.status_label }}</span>{% if c.signed_file_url %}<a class="btn btn-ghost btn-sm" href="{{ c.signed_file_url }}" target="_blank" rel="noopener">{% icon "download" %}قرارداد امضاشده</a>{% endif %}</div></div>
+  {% if c.status_reason %}<p class="t-small t-muted">علت: {{ c.status_reason }}</p>{% endif %}
+  {% if c.notes %}<div class="table-wrap"><table class="data-table"><caption class="sr-only">سفته‌ها</caption><thead><tr><th scope="col">سفته</th><th scope="col">مبلغ</th><th scope="col">وضعیت</th></tr></thead>
+    <tbody>{% for n in c.notes %}<tr><td><bdi class="ltr">{{ n.number }}</bdi></td><td>{{ n.amount_toman|toman }}</td><td>{% if can.contracts %}<form class="row" method="post">{% csrf_token %}<input type="hidden" name="action" value="note_status"><input type="hidden" name="id" value="{{ n.id }}"><label class="sr-only" for="ns{{ n.id }}">وضعیت سفته</label><select id="ns{{ n.id }}" name="status" class="select">{% for k, label in dealer.note_statuses %}<option value="{{ k }}" {% if n.status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-ghost btn-sm">ثبت</button></form>{% else %}{{ n.status_label }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  {% if can.contracts %}<div class="row row-wrap">
+    {% if c.status == "draft" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="contract_status"><input type="hidden" name="number" value="{{ c.number }}"><button class="btn btn-primary btn-sm" name="status" value="active">{% icon "check" %}فعال کردن قرارداد</button></form>{% endif %}
+    {% if c.status == "draft" or c.status == "active" %}<form class="row row-wrap" method="post">{% csrf_token %}<input type="hidden" name="action" value="contract_status"><input type="hidden" name="number" value="{{ c.number }}"><input type="hidden" name="status" value="terminated"><label class="sr-only" for="tr{{ forloop.counter }}">علت فسخ</label><input id="tr{{ forloop.counter }}" name="reason" class="input" required maxlength="300" placeholder="علت فسخ"><button class="btn btn-danger btn-sm">{% icon "close" %}فسخ</button></form>{% endif %}
+    {% if c.status == "draft" or c.status == "active" %}<form class="row row-wrap" method="post">{% csrf_token %}<input type="hidden" name="action" value="add_note"><input type="hidden" name="number" value="{{ c.number }}"><label class="sr-only" for="nn{{ forloop.counter }}">شماره‌ی سفته</label><input id="nn{{ forloop.counter }}" name="note_number" class="input input-ltr" required placeholder="شماره‌ی سفته"><label class="sr-only" for="na{{ forloop.counter }}">مبلغ سفته</label><input id="na{{ forloop.counter }}" name="amount_toman" class="input input-ltr" inputmode="numeric" required placeholder="مبلغ (تومان)"><button class="btn btn-ghost btn-sm">{% icon "plus" %}سفته</button></form>{% endif %}
+  </div>{% endif %}
+</article>{% empty %}<p class="t-muted t-small mt-2">هنوز قراردادی ثبت نشده است.</p>{% endfor %}
+
+{% if can.contracts %}<details class="card card-pad mt-3" {% if errors and values.number is not None %}open{% endif %}><summary class="t-h4">{% icon "plus" %} قرارداد تازه</summary>
+  <form class="stack mt-3" method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="action" value="create_contract">
+    <div class="grid grid-2">
+      <div class="field"><label class="field__label" for="cn">شماره‌ی قرارداد</label><input id="cn" name="number" class="input input-ltr" required maxlength="20" value="{{ values.number|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.number %}</div>
+      <div class="field"><label class="field__label" for="cp">استان</label><select id="cp" name="province" class="select" required><option value="">انتخاب کنید</option>{% for p in dealer.province_choices %}<option {% if values.province == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>{% include "console/partials/_field_error.html" with msg=errors.province %}</div>
+      <div class="field"><label class="field__label" for="cs">تاریخ شروع</label><input id="cs" name="starts_on" type="date" class="input input-ltr" required value="{{ values.starts_on|default:'' }}"></div>
+      <div class="field"><label class="field__label" for="ce">تاریخ پایان</label><input id="ce" name="ends_on" type="date" class="input input-ltr" required value="{{ values.ends_on|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.ends_on %}</div>
+      <div class="field"><label class="field__label" for="cf">حق عضویت (تومان)</label><input id="cf" name="membership_fee_toman" class="input input-ltr" inputmode="numeric" value="{{ values.membership_fee_toman|default:'' }}"></div>
+      <div class="field"><label class="field__label" for="ca">داور</label><input id="ca" name="arbiter" class="input" maxlength="150" value="{{ values.arbiter|default:'' }}"></div>
+      <div class="field"><label class="field__label" for="crs">حداقل فروشنده</label><input id="crs" name="required_sellers" type="number" min="0" max="50" class="input input-ltr" value="{{ values.required_sellers|default:'1' }}"></div>
+      <div class="field"><label class="field__label" for="crt">حداقل کارشناس فنی</label><input id="crt" name="required_technicians" type="number" min="0" max="50" class="input input-ltr" value="{{ values.required_technicians|default:'1' }}"></div>
+    </div>
+    <fieldset class="row row-wrap"><legend class="field__label">نوع فعالیت (ماده‌ی ۲)</legend><label class="check"><input type="checkbox" name="covers_sales" value="1" checked> فروش</label><label class="check"><input type="checkbox" name="covers_service" value="1" checked> تعمیرات</label>{% include "console/partials/_field_error.html" with msg=errors.covers_sales %}</fieldset>
+    <div class="field"><label class="field__label" for="cfile">اسکن قرارداد امضاشده (اختیاری)</label><input id="cfile" name="signed_file" type="file" class="input" accept=".pdf,image/*"><p class="field__hint">فایل خصوصی است و فقط با پیوند کوتاه‌مدت باز می‌شود.</p></div>
+    <p class="t-small t-muted">قرارداد به‌صورت پیش‌نویس ثبت می‌شود. با «فعال کردن»، انحصار استان برای همین نوع فعالیت قفل می‌شود.</p>
+    <button class="btn btn-primary">{% icon "check" %}ثبت قرارداد</button></form></details>{% endif %}
+</section>
+
+<section class="mt-8"><h3 class="t-h4">{% icon "users" %} کارکنان</h3>
+{% if dealer.members %}<div class="table-wrap mt-3"><table class="data-table"><caption class="sr-only">کارکنان نمایندگی</caption>
+  <thead><tr><th scope="col">نام</th><th scope="col">نقش</th><th scope="col">کد ملی</th><th scope="col">وضعیت</th><th scope="col"><span class="sr-only">عملیات</span></th></tr></thead>
+  <tbody>{% for m in dealer.members %}<tr><td><b>{{ m.full_name }}</b><div class="cell-sub"><bdi class="ltr">{{ m.phone }}</bdi> · از {{ m.started_on|jdate }}</div></td><td>{{ m.role_label }}</td><td><bdi class="ltr">{{ m.national_code }}</bdi></td>
+    <td>{% if m.ended_on %}<span class="badge">پایان همکاری {{ m.ended_on|jdate }}</span><div class="cell-sub">{{ m.end_reason }}</div>{% elif m.approved %}<span class="badge">فعال</span>{% else %}<span class="badge">منتظر تأیید ستاد</span>{% endif %}</td>
+    <td class="row row-wrap">{% if not m.ended_on %}{% if not m.approved and can.approve %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve_member"><input type="hidden" name="id" value="{{ m.id }}"><button class="btn btn-primary btn-sm">{% icon "check" %}تأیید</button></form>{% endif %}
+      {% if can.manage %}<form class="row" method="post">{% csrf_token %}<input type="hidden" name="action" value="end_member"><input type="hidden" name="id" value="{{ m.id }}"><label class="sr-only" for="er{{ m.id }}">علت پایان همکاری</label><input id="er{{ m.id }}" name="reason" class="input" required maxlength="200" placeholder="علت پایان همکاری"><button class="btn btn-ghost btn-sm">پایان همکاری</button></form>{% endif %}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="t-muted t-small mt-2">هنوز عضوی ثبت نشده است. اول مدیر نمایندگی را ثبت کنید؛ او بقیه را از پنل نمایندگی اضافه می‌کند.</p>{% endif %}
+{% if can.manage %}<form class="card card-pad stack mt-3" method="post">{% csrf_token %}<input type="hidden" name="action" value="add_member">
+  <h4 class="t-h5">{% icon "plus" %} عضو تازه</h4>
+  <div class="grid grid-2">
+    <div class="field"><label class="field__label" for="mn">نام و نام خانوادگی</label><input id="mn" name="full_name" class="input" required maxlength="150" value="{{ values.full_name|default:'' }}"></div>
+    <div class="field"><label class="field__label" for="mp">موبایل</label><input id="mp" name="phone" class="input input-ltr" inputmode="tel" required placeholder="09…" value="{{ values.phone|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.phone %}</div>
+    <div class="field"><label class="field__label" for="mr">نقش</label><select id="mr" name="role" class="select">{% for k, label in dealer.roles %}<option value="{{ k }}" {% if values.role == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label class="field__label" for="mc">کد ملی</label><input id="mc" name="national_code" class="input input-ltr" inputmode="numeric" required maxlength="20" value="{{ values.national_code|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.national_code %}</div>
+  </div>
+  <button class="btn btn-primary">{% icon "check" %}ثبت عضو</button></form>{% endif %}
+</section>
+
+<details class="card card-pad mt-8"><summary class="t-h4">{% icon "edit" %} مشخصات نمایندگی</summary>
+  {% if can.manage %}<form class="stack mt-3" method="post">{% csrf_token %}<input type="hidden" name="action" value="update_dealer">
+    {% if values.kind %}{% include "console/partials/_dealer_fields.html" with v=values agencies=dealer.agencies kinds=dealer.kinds %}{% else %}{% include "console/partials/_dealer_fields.html" with v=dealer agencies=dealer.agencies kinds=dealer.kinds %}{% endif %}
+    <button class="btn btn-primary">{% icon "check" %}ذخیره</button></form>
+  {% else %}<dl class="kv mt-3"><div><dt>نشانی دفتر</dt><dd>{{ dealer.office_address }}</dd></div><div><dt>کد پستی</dt><dd><bdi class="ltr">{{ dealer.postal_code }}</bdi></dd></div><div><dt>موبایل</dt><dd><bdi class="ltr">{{ dealer.mobile }}</bdi></dd></div><div><dt>مدیرعامل</dt><dd>{{ dealer.ceo_name }}</dd></div></dl>{% endif %}
+</details>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "console/shell.html" %}
+{% block title %}محموله {{ shipment.code }}{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">محموله <bdi class="ltr">{{ shipment.code }}</bdi></h2><p class="t-small t-muted">{{ shipment.direction_label }} · {{ shipment.dealer_name }} · {{ shipment.sent_at|jdatetime }}{% if shipment.sent_by %} · {{ shipment.sent_by }}{% endif %}</p></div><span class="badge">{{ shipment.status_label }} · {{ shipment.received|fa_num }} از {{ shipment.units|fa_num }}</span></div>
+{% if shipment.note %}<p class="t-small mt-2">{{ shipment.note }}</p>{% endif %}
+<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">دستگاه‌های محموله</caption>
+  <thead><tr><th scope="col">برچسب</th><th scope="col">دستگاه</th><th scope="col">دریافت</th></tr></thead>
+  <tbody>{% for ln in shipment.lines %}<tr><td><bdi class="ltr">{{ ln.label }}</bdi></td><td><bdi class="ltr">{{ ln.model }}</bdi><div class="cell-sub">سریال <bdi class="ltr">{{ ln.serial }}</bdi></div></td><td>{% if ln.received_at %}{{ ln.received_at|jdatetime }}<div class="cell-sub">{{ ln.received_by }}</div>{% else %}<span class="t-muted">منتظر اسکن</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if shipment.direction == "to_hq" and shipment.status == "sent" and shipment.can.ship %}<form class="card card-pad stack mt-4" method="post">{% csrf_token %}
+  <h3 class="t-h4">{% icon "qr" %} دریافت در انبار ستاد</h3>
+  <div class="field"><label class="field__label" for="rl">شماره‌ی برچسب</label><input id="rl" name="label_number" class="input input-ltr" required placeholder="SA-L-…" autofocus></div>
+  <button class="btn btn-primary">{% icon "check" %}ثبت دریافت</button></form>
+{% elif shipment.direction == "to_dealer" and shipment.status == "sent" %}<p class="alert alert-info mt-4">{% icon "info" %}<span>دریافت را نمایندگی در پنل خودش با اسکن برچسب هر دستگاه تأیید می‌کند.</span></p>{% endif %}{% endblock %}

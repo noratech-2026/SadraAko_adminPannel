@@ -4,6 +4,7 @@ from django.urls import path
 
 from apps.console import club_views as club
 from apps.console import content_views as cv
+from apps.console import dealer_views as dv
 from apps.console import finance_views as fv
 from apps.console import inventory_views as iv
 from apps.console import label_views as lv
@@ -145,6 +146,10 @@ urlpatterns = [
     path("devices/<int:pk>/qr", v.device_qr),
     path("labels", lv.labels),  # core 020: authenticity labels
     path("labels/units/<int:pk>", lv.unit_detail),
+    path("dealers", dv.dealers),  # core 020 phase 2: dealer network
+    path("dealers/shipments/<str:code>", dv.shipment_detail),
+    path("dealers/sales/<str:code>", dv.sale_detail),
+    path("dealers/<str:code>", dv.dealer_detail),
     path("<slug:key>", v.placeholder),
 ]
 

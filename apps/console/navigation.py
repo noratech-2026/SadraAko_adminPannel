@@ -29,6 +29,12 @@ NAV = [
                 "shield",
                 ["devices.labels.issue", "devices.units.manage", "devices.labels.void"],
             ),
+            (
+                "dealers",
+                "شبکه‌ی نمایندگی",
+                "network",
+                ["network.dealers.view", "devices.sales.view", "devices.shipments.manage"],
+            ),
             ("repairs", "تعمیرات", "wrench", ["repairs.tickets.view"]),
             ("inventory", "انبار", "box", ["inventory.view", "catalog.pricing.update"]),
             ("orders", "سفارش‌ها", "cart", ["orders.view"]),

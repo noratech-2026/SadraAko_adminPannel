@@ -1,0 +1,96 @@
+{% extends "console/shell.html" %}
+{% block title %}شبکه‌ی نمایندگی{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">شبکه‌ی نمایندگی</h2><p class="t-small t-muted">نمایندگی‌های استانی، قراردادها و سفته‌ها، کارکنان، ارسال دستگاه، فروش‌ها و درخواست‌های اصلاح. برای هر استان فقط یک قرارداد فعال فروش و یک قرارداد فعال تعمیرات ممکن است.</p></div></div>
+
+<nav class="tabs mt-3" aria-label="بخش‌های شبکه‌ی نمایندگی">
+  <a class="tab" href="/dealers" {% if tab == "dealers" %}aria-selected="true"{% endif %}>{% icon "building" %}نمایندگی‌ها</a>
+  <a class="tab" href="/dealers?tab=contracts" {% if tab == "contracts" %}aria-selected="true"{% endif %}>{% icon "contract" %}قراردادها و استان‌ها</a>
+  <a class="tab" href="/dealers?tab=members" {% if tab == "members" %}aria-selected="true"{% endif %}>{% icon "users" %}کارکنان منتظر تأیید</a>
+  <a class="tab" href="/dealers?tab=shipments" {% if tab == "shipments" %}aria-selected="true"{% endif %}>{% icon "truck" %}ارسال دستگاه</a>
+  <a class="tab" href="/dealers?tab=sales" {% if tab == "sales" %}aria-selected="true"{% endif %}>{% icon "cart" %}فروش‌ها</a>
+  <a class="tab" href="/dealers?tab=corrections" {% if tab == "corrections" %}aria-selected="true"{% endif %}>{% icon "edit" %}درخواست‌های اصلاح</a>
+</nav>
+
+{% if tab == "dealers" %}
+<form class="card card-pad-sm mt-4" method="get" action="/dealers" data-autosubmit aria-label="جستجوی نمایندگی"><div class="filter-bar"><label class="sr-only" for="dq">جستجو</label><input id="dq" name="q" class="input" type="search" placeholder="نام، کد یا استان…" value="{{ f.q }}"><span class="t-caption">{{ data.total|fa_num }} نمایندگی</span><button class="sr-only">جستجو</button></div></form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">نمایندگی‌ها</caption>
+  <thead><tr><th scope="col">نمایندگی</th><th scope="col">استان‌های فعال</th><th scope="col">کارکنان</th><th scope="col">موجودی</th><th scope="col"><span class="sr-only">عملیات</span></th></tr></thead>
+  <tbody>{% for d in data.items %}<tr><td><a href="/dealers/{{ d.code }}"><b>{{ d.name }}</b></a><div class="cell-sub"><bdi class="ltr">{{ d.code }}</bdi> · {{ d.kind_label }} · <bdi class="ltr">{{ d.mobile }}</bdi></div></td>
+    <td>{% for p in d.provinces %}<span class="badge">{{ p }}</span> {% empty %}<span class="t-muted t-small">بدون قرارداد فعال</span>{% endfor %}</td>
+    <td>{{ d.members|fa_num }}</td><td>{{ d.stock|fa_num }}</td><td><a class="btn btn-ghost btn-sm" href="/dealers/{{ d.code }}">{% icon "eye" %}پرونده</a></td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with art="search" title="نمایندگی‌ای ثبت نشده" text="نمایندگی تازه را با فرم زیر ثبت کنید." %}{% endif %}
+
+{% if can.manage %}<form class="card card-pad stack mt-8" method="post" action="/dealers">{% csrf_token %}<input type="hidden" name="action" value="create_dealer">
+  <h3 class="t-h4">{% icon "plus" %} نمایندگی تازه (ماده‌ی ۱ قرارداد)</h3>
+  {% include "console/partials/_dealer_fields.html" with v=values agencies=data.agencies kinds=data.kinds %}
+  <button class="btn btn-primary">{% icon "check" %}ثبت نمایندگی</button></form>{% endif %}
+
+{% elif tab == "contracts" %}
+<section class="card card-pad mt-4"><h3 class="t-h4">{% icon "map" %} استان‌ها</h3><p class="t-small t-muted">کدام استان برای فروش یا تعمیرات قرارداد فعال دارد.</p>
+  <div class="table-wrap mt-2"><table class="data-table"><caption class="sr-only">وضعیت استان‌ها</caption><thead><tr><th scope="col">استان</th><th scope="col">فروش</th><th scope="col">تعمیرات</th></tr></thead>
+    <tbody>{% for row in data.board %}<tr><td>{{ row.province }}</td><td>{% if row.sales %}{{ row.sales }}{% else %}<span class="t-muted">آزاد</span>{% endif %}</td><td>{% if row.service %}{{ row.service }}{% else %}<span class="t-muted">آزاد</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>
+<nav class="tabs mt-6" aria-label="فیلتر قراردادها"><a class="tab" href="/dealers?tab=contracts" {% if not f.status and not f.ending %}aria-selected="true"{% endif %}>همه</a><a class="tab" href="/dealers?tab=contracts&status=active" {% if f.status == "active" %}aria-selected="true"{% endif %}>فعال</a><a class="tab" href="/dealers?tab=contracts&ending=1" {% if f.ending %}aria-selected="true"{% endif %}>{% icon "clock" %}کمتر از ۳۰ روز مانده</a><a class="tab" href="/dealers?tab=contracts&status=draft" {% if f.status == "draft" %}aria-selected="true"{% endif %}>پیش‌نویس</a></nav>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">قراردادها</caption>
+  <thead><tr><th scope="col">قرارداد</th><th scope="col">استان و نوع</th><th scope="col">مدت</th><th scope="col">وضعیت</th></tr></thead>
+  <tbody>{% for c in data.items %}<tr><td><a href="/dealers/{{ c.dealer }}"><b><bdi class="ltr">{{ c.number }}</bdi></b></a><div class="cell-sub">{{ c.dealer_name }}</div></td>
+    <td>{{ c.province }}<div class="cell-sub">{% if c.covers_sales %}فروش{% endif %}{% if c.covers_sales and c.covers_service %} و {% endif %}{% if c.covers_service %}تعمیرات{% endif %}</div></td>
+    <td>{{ c.starts_on|jdate }} تا {{ c.ends_on|jdate }}{% if c.days_left is not None %}<div class="cell-sub">{{ c.days_left|fa_num }} روز مانده</div>{% endif %}</td>
+    <td><span class="badge">{{ c.status_label }}</span>{% if c.staff_short_since %}<div class="cell-sub t-danger">کمبود نیرو از {{ c.staff_short_since|jdate }}</div>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with art="search" title="قراردادی نیست" text="قرارداد را از پرونده‌ی هر نمایندگی ثبت کنید." %}{% endif %}
+
+{% elif tab == "members" %}
+<p class="t-small t-muted mt-4">هر عضو نمایندگی، چه مدیر و فروشنده و چه کارشناس فنی، تا تأیید ستاد نمی‌تواند در پنل نمایندگی کاری ثبت کند.</p>
+{% if data.items %}<div class="table-wrap mt-2"><table class="data-table"><caption class="sr-only">کارکنان منتظر تأیید</caption>
+  <thead><tr><th scope="col">نام</th><th scope="col">نمایندگی</th><th scope="col">نقش</th><th scope="col">کد ملی</th><th scope="col"><span class="sr-only">عملیات</span></th></tr></thead>
+  <tbody>{% for m in data.items %}<tr><td><b>{{ m.full_name }}</b><div class="cell-sub"><bdi class="ltr">{{ m.phone }}</bdi></div></td><td><a href="/dealers/{{ m.dealer }}">{{ m.dealer_name }}</a></td><td>{{ m.role_label }}</td><td><bdi class="ltr">{{ m.national_code }}</bdi></td>
+    <td>{% if can.approve %}<form method="post" action="/dealers?tab=members">{% csrf_token %}<input type="hidden" name="action" value="approve_member"><input type="hidden" name="id" value="{{ m.id }}"><button class="btn btn-primary btn-sm">{% icon "check" %}تأیید</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with art="check" title="عضوی منتظر تأیید نیست" text="اعضای تازه‌ی نمایندگی‌ها اینجا دیده می‌شوند." %}{% endif %}
+
+{% elif tab == "shipments" %}
+{% if can.ship %}<form class="card card-pad stack mt-4" method="post" action="/dealers?tab=shipments">{% csrf_token %}<input type="hidden" name="action" value="ship">
+  <h3 class="t-h4">{% icon "truck" %} محموله‌ی تازه</h3>
+  <div class="grid grid-2"><div class="field"><label class="field__label" for="sd">نمایندگی</label><select id="sd" name="dealer" class="select" required><option value="">انتخاب کنید</option>{% for d in data.dealers %}<option value="{{ d.code }}" {% if values.dealer == d.code %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label class="field__label" for="sdir">جهت</label><select id="sdir" name="direction" class="select"><option value="to_dealer">ارسال به نمایندگی</option><option value="to_hq" {% if values.direction == "to_hq" %}selected{% endif %}>برگشت به ستاد</option></select></div></div>
+  <div class="field"><label class="field__label" for="sl">شماره‌ی برچسب دستگاه‌ها</label><textarea id="sl" name="label_numbers" class="textarea input-ltr" rows="4" required placeholder="SA-L-7K4M-2QXP&#10;SA-L-…">{{ values.label_numbers|default:'' }}</textarea><p class="field__hint">هر شماره در یک خط. دستگاه باید در انبار ستاد باشد (برای برگشت: در موجودی همان نمایندگی).</p>{% include "console/partials/_field_error.html" with msg=errors.label_number %}</div>
+  <div class="field"><label class="field__label" for="sn">یادداشت</label><input id="sn" name="note" class="input" maxlength="200" value="{{ values.note|default:'' }}"></div>
+  <button class="btn btn-primary">{% icon "truck" %}ثبت محموله</button></form>{% endif %}
+{% if data.items %}<div class="table-wrap mt-6"><table class="data-table"><caption class="sr-only">محموله‌ها</caption>
+  <thead><tr><th scope="col">محموله</th><th scope="col">نمایندگی</th><th scope="col">دریافت‌شده</th><th scope="col">وضعیت</th></tr></thead>
+  <tbody>{% for s in data.items %}<tr><td><a href="/dealers/shipments/{{ s.code }}"><b><bdi class="ltr">{{ s.code }}</bdi></b></a><div class="cell-sub">{{ s.direction_label }} · {{ s.sent_at|jdatetime }}</div></td><td>{{ s.dealer_name }}</td><td>{{ s.received|fa_num }} از {{ s.units|fa_num }}</td><td><span class="badge">{{ s.status_label }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with art="search" title="محموله‌ای نیست" text="پس از ثبت، نمایندگی دریافت را با اسکن برچسب‌ها تأیید می‌کند." %}{% endif %}
+
+{% elif tab == "sales" %}
+<form class="card card-pad-sm mt-4" method="get" action="/dealers" data-autosubmit aria-label="فیلتر فروش‌ها"><input type="hidden" name="tab" value="sales">
+  <div class="filter-bar"><label class="sr-only" for="sq">جستجو</label><input id="sq" name="q" class="input" type="search" placeholder="کد فروش، برچسب، سریال یا نام خریدار…" value="{{ f.q }}">
+    <select name="dealer" class="select" aria-label="نمایندگی"><option value="">همه‌ی فروشندگان</option><option value="hq" {% if f.dealer == "hq" %}selected{% endif %}>فروش مستقیم ستاد</option>{% for d in data.dealers %}<option value="{{ d.code }}" {% if f.dealer == d.code %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+    <label class="check"><input type="checkbox" name="out_of_province" value="1" {% if f.out_of_province %}checked{% endif %}> بیرون از استان</label>
+    <label class="check"><input type="checkbox" name="undelivered" value="1" {% if f.undelivered %}checked{% endif %}> تحویل‌نشده</label>
+    <span class="t-caption">{{ data.total|fa_num }} فروش</span>{% if data.pending_corrections %}<a class="badge" href="/dealers?tab=corrections">{{ data.pending_corrections|fa_num }} درخواست اصلاح</a>{% endif %}<button class="sr-only">اعمال فیلتر</button></div></form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">فروش‌ها</caption>
+  <thead><tr><th scope="col">فروش</th><th scope="col">دستگاه</th><th scope="col">فروشنده</th><th scope="col">خریدار</th><th scope="col">تحویل</th></tr></thead>
+  <tbody>{% for s in data.items %}<tr><td><a href="/dealers/sales/{{ s.code }}"><b><bdi class="ltr">{{ s.code }}</bdi></b></a><div class="cell-sub">{{ s.sold_on|jdate }}</div></td>
+    <td><bdi class="ltr">{{ s.model }}</bdi><div class="cell-sub"><bdi class="ltr">{{ s.label }}</bdi></div></td>
+    <td>{{ s.dealer_name }}<div class="cell-sub">{{ s.seller }}</div></td>
+    <td>{{ s.buyer_name }}<div class="cell-sub">{{ s.buyer_province }}{% if s.out_of_province %} · <span class="t-danger">بیرون از استان</span>{% endif %}</div></td>
+    <td>{% if s.delivered_at %}{{ s.delivered_at|jdatetime }}{% if s.delivery_late %}<div class="cell-sub t-danger">دیرتر از ۴۸ ساعت</div>{% endif %}{% else %}<span class="t-muted">مهلت تا {{ s.delivery_due|jdatetime }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with art="search" title="فروشی پیدا نشد" text="فروش‌ها را نمایندگی‌ها در پنل خودشان ثبت می‌کنند." %}{% endif %}
+
+{% else %}
+<nav class="tabs mt-4" aria-label="وضعیت درخواست‌ها">{% for k, label in data.statuses %}<a class="tab" href="/dealers?tab=corrections&status={{ k }}" {% if f.status == k or not f.status and k == "pending" %}aria-selected="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if data.items %}<div class="stack mt-4">{% for c in data.items %}<article class="card card-pad stack">
+  <div class="row row-between row-wrap"><div><b>فروش <a href="/dealers/sales/{{ c.sale }}"><bdi class="ltr">{{ c.sale }}</bdi></a></b><div class="cell-sub">{{ c.requested_by }} · {{ c.requested_at|jdatetime }}</div></div><span class="badge">{{ c.status_label }}</span></div>
+  <p>{{ c.reason }}</p>
+  <dl class="kv">{% for k, v in c.proposed.items %}<div><dt>{{ field_labels|get:k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+  {% if c.status == "pending" and can.correct %}<form class="row row-wrap" method="post" action="/dealers?tab=corrections">{% csrf_token %}<input type="hidden" name="action" value="decide"><input type="hidden" name="id" value="{{ c.id }}">
+    <label class="sr-only" for="cn{{ c.id }}">یادداشت</label><input id="cn{{ c.id }}" name="note" class="input" maxlength="300" placeholder="یادداشت ستاد (اختیاری)">
+    <button class="btn btn-primary btn-sm" name="approve" value="1">{% icon "check" %}تأیید و ثبت ردیف تازه</button><button class="btn btn-ghost btn-sm" name="approve" value="0">{% icon "close" %}رد</button></form>
+  {% elif c.decision_note %}<p class="t-small t-muted">{{ c.decided_by }}: {{ c.decision_note }}</p>{% endif %}
+</article>{% endfor %}</div>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with art="check" title="درخواستی نیست" text="نمایندگی‌ها فروش ثبت‌شده را خودشان ویرایش نمی‌کنند؛ درخواست اصلاح اینجا می‌آید." %}{% endif %}
+{% endif %}{% endblock %}

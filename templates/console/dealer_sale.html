@@ -1,0 +1,22 @@
+{% extends "console/shell.html" %}
+{% block title %}فروش {{ sale.code }}{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">فروش <bdi class="ltr">{{ sale.code }}</bdi></h2><p class="t-small t-muted">{{ sale.dealer_name }}{% if sale.contract %} · قرارداد <bdi class="ltr">{{ sale.contract }}</bdi>{% endif %} · ثبت {{ sale.created_at|jdatetime }}</p></div>
+  <div class="row row-wrap">{% if not sale.is_current %}<span class="badge">اصلاح‌شده{% if sale.replaced_by %}: <a href="/dealers/sales/{{ sale.replaced_by }}"><bdi class="ltr">{{ sale.replaced_by }}</bdi></a>{% endif %}</span>{% endif %}{% if sale.out_of_province %}<span class="badge">بیرون از استان</span>{% endif %}<a class="btn btn-ghost btn-sm" href="{{ sale.invoice_url }}" target="_blank" rel="noopener">{% icon "invoice" %}تصویر فاکتور</a></div></div>
+
+<div class="grid grid-2 mt-4">
+  <section class="card card-pad"><h3 class="t-h4">{% icon "device" %} دستگاه</h3><dl class="kv mt-2"><div><dt>مدل</dt><dd><bdi class="ltr">{{ sale.model }}</bdi></dd></div><div><dt>سریال</dt><dd><bdi class="ltr">{{ sale.serial }}</bdi></dd></div><div><dt>برچسب</dt><dd><bdi class="ltr">{{ sale.label }}</bdi></dd></div><div><dt>تاریخ فروش</dt><dd>{{ sale.sold_on|jdate }}</dd></div><div><dt>کارشناس فروش</dt><dd>{{ sale.seller }}</dd></div></dl></section>
+  <section class="card card-pad"><h3 class="t-h4">{% icon "user" %} خریدار</h3><dl class="kv mt-2"><div><dt>نام</dt><dd>{{ sale.buyer_name }}</dd></div><div><dt>کد ملی</dt><dd><bdi class="ltr">{{ sale.buyer_national_code }}</bdi></dd></div><div><dt>موبایل</dt><dd><bdi class="ltr">{{ sale.buyer_phone }}</bdi></dd></div><div><dt>کلینیک</dt><dd>{{ sale.buyer_clinic|default:"—" }}</dd></div><div><dt>استان</dt><dd>{{ sale.buyer_province }}</dd></div></dl></section>
+</div>
+
+<section class="card card-pad mt-4"><h3 class="t-h4">{% icon "truck" %} تحویل و نصب</h3>
+{% if sale.delivery %}<dl class="kv mt-2"><div><dt>زمان تحویل</dt><dd>{{ sale.delivery.delivered_at|jdatetime }}{% if sale.delivery.late %} · <span class="t-danger">دیرتر از ۴۸ ساعت</span>{% endif %}</dd></div><div><dt>نصب‌کننده</dt><dd>{{ sale.delivery.installed_by }}</dd></div><div><dt>چک‌لیست</dt><dd>{{ sale.delivery.checklist|join:"، "|default:"—" }}</dd></div></dl>
+  {% if sale.delivery.photos %}<div class="row row-wrap mt-2">{% for url in sale.delivery.photos %}<a class="btn btn-ghost btn-sm" href="{{ url }}" target="_blank" rel="noopener">{% icon "image" %}عکس {{ forloop.counter|fa_num }}</a>{% endfor %}</div>{% endif %}
+{% else %}<p class="t-small t-muted mt-2">هنوز ثبت نشده است. مهلت نمایندگی تا {{ sale.delivery_due|jdatetime }}.</p>{% endif %}</section>
+
+{% if sale.corrections %}<section class="mt-6"><h3 class="t-h4">{% icon "edit" %} درخواست‌های اصلاح</h3>
+{% for c in sale.corrections %}<article class="card card-pad stack mt-3"><div class="row row-between row-wrap"><div>{{ c.requested_by }} · {{ c.requested_at|jdatetime }}</div><span class="badge">{{ c.status_label }}</span></div><p>{{ c.reason }}</p>
+  <dl class="kv">{% for k, v in c.proposed.items %}<div><dt>{{ field_labels|get:k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+  {% if c.status == "pending" and can.correct %}<form class="row row-wrap" method="post">{% csrf_token %}<input type="hidden" name="action" value="decide"><input type="hidden" name="id" value="{{ c.id }}"><label class="sr-only" for="sn{{ c.id }}">یادداشت</label><input id="sn{{ c.id }}" name="note" class="input" maxlength="300" placeholder="یادداشت ستاد (اختیاری)"><button class="btn btn-primary btn-sm" name="approve" value="1">{% icon "check" %}تأیید</button><button class="btn btn-ghost btn-sm" name="approve" value="0">{% icon "close" %}رد</button></form>
+  {% elif c.decision_note %}<p class="t-small t-muted">{{ c.decided_by }}: {{ c.decision_note }}</p>{% endif %}</article>{% endfor %}</section>{% endif %}
+
+{% if sale.history %}<section class="mt-6"><h3 class="t-h4">{% icon "history" %} نسخه‌های قبلی</h3><ul class="stack mt-2">{% for h in sale.history %}<li><a href="/dealers/sales/{{ h.code }}"><bdi class="ltr">{{ h.code }}</bdi></a> · {{ h.buyer_name }} · {{ h.sold_on|jdate }}</li>{% endfor %}</ul></section>{% endif %}{% endblock %}
