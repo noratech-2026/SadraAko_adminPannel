@@ -1,0 +1,21 @@
+{% extends "console/shell.html" %}
+{% block title %}{{ unit.model.name }} · برچسب اصالت{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><span class="t-caption"><bdi class="ltr">{{ unit.model.brand }}</bdi></span><h2 class="t-h3"><bdi class="ltr">{{ unit.model.name }}</bdi>{% if unit.model.name_fa %} <span class="t-muted" style="font-weight:500">{{ unit.model.name_fa }}</span>{% endif %}</h2></div><span class="badge badge-lg">{{ unit.status_label }}</span></div>
+<div class="grid grid-2 mt-4">
+  <section class="card card-pad"><dl class="spec-list">
+    <dt>سریال</dt><dd><bdi class="ltr">{{ unit.serial }}</bdi></dd>
+    <dt>شناسه‌ی IMED</dt><dd><bdi class="ltr">{{ unit.imed_uid }}</bdi></dd>
+    <dt>برچسب فعلی</dt><dd><bdi class="ltr">{{ unit.label }}</bdi></dd>
+    <dt>ثبت</dt><dd>{{ unit.created_at|jdatetime }}</dd></dl></section>
+  <form class="card card-pad stack" method="post">{% csrf_token %}
+    <h3 class="t-h4">{% icon "refresh" %} تعویض برچسب</h3>
+    <p class="t-small t-muted">برای برچسب کنده‌شده یا آسیب‌دیده. برچسب فعلی باطل می‌شود و اسکن آن پیام «باطل شده» نشان می‌دهد.</p>
+    <div class="field"><label class="field__label" for="rn">شماره‌ی برچسب جدید</label><input id="rn" name="new_label_number" class="input input-ltr" required placeholder="SA-L-…"></div>
+    <div class="field"><label class="field__label" for="rr">علت</label><input id="rr" name="reason" class="input" required maxlength="200"></div>
+    <button class="btn btn-secondary">{% icon "refresh" %}تعویض برچسب</button></form>
+</div>
+<section class="card card-pad mt-4"><h3 class="t-h4">اسکن‌های اخیر برچسب فعلی</h3>
+  {% if unit.scans %}<div class="table-wrap mt-2"><table class="data-table"><caption class="sr-only">اسکن‌های برچسب</caption><thead><tr><th scope="col">زمان</th><th scope="col">شبکه</th><th scope="col">نتیجه</th></tr></thead>
+    <tbody>{% for s in unit.scans %}<tr><td>{{ s.at|jdatetime }}</td><td><bdi class="ltr">{{ s.ip_prefix|default:"—" }}</bdi></td><td>{{ s.outcome }}</td></tr>{% endfor %}</tbody></table></div>
+  <p class="t-caption mt-2">اسکن‌های زیاد از شبکه‌های مختلف می‌تواند نشانه‌ی کپی شدن برچسب باشد.</p>
+  {% else %}<p class="t-muted t-small mt-2">هنوز اسکنی ثبت نشده است.</p>{% endif %}</section>{% endblock %}

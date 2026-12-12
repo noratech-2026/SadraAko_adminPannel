@@ -6,6 +6,7 @@ from apps.console import club_views as club
 from apps.console import content_views as cv
 from apps.console import finance_views as fv
 from apps.console import inventory_views as iv
+from apps.console import label_views as lv
 from apps.console import messages_views as mv
 from apps.console import order_views as ov
 from apps.console import repair_views as rv
@@ -142,6 +143,8 @@ urlpatterns = [
     path("devices/customer-lookup", v.device_customer_lookup),
     path("devices/<int:pk>", v.device_detail),
     path("devices/<int:pk>/qr", v.device_qr),
+    path("labels", lv.labels),  # core 020: authenticity labels
+    path("labels/units/<int:pk>", lv.unit_detail),
     path("<slug:key>", v.placeholder),
 ]
 

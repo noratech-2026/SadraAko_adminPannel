@@ -23,6 +23,12 @@ NAV = [
         "عملیات",
         [
             ("devices", "دستگاه‌های مشتریان", "qr", ["devices.view"]),
+            (
+                "labels",
+                "برچسب اصالت",
+                "shield",
+                ["devices.labels.issue", "devices.units.manage", "devices.labels.void"],
+            ),
             ("repairs", "تعمیرات", "wrench", ["repairs.tickets.view"]),
             ("inventory", "انبار", "box", ["inventory.view", "catalog.pricing.update"]),
             ("orders", "سفارش‌ها", "cart", ["orders.view"]),

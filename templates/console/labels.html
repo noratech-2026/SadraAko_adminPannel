@@ -1,0 +1,46 @@
+{% extends "console/shell.html" %}
+{% block title %}برچسب اصالت{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">برچسب اصالت</h2><p class="t-small t-muted">هر دستگاه کنار برچسب IMED یک برچسب صدرا آکو با QR می‌گیرد؛ اسکن آن صفحه‌ی <bdi class="ltr">/q/…</bdi> را باز می‌کند و مدل، سریال و IMED را نشان می‌دهد. کد فعال‌سازی روی کارت جداست، نه روی دستگاه.</p></div></div>
+
+<div class="grid grid-2 mt-4">
+  {% if can.issue %}<form class="card card-pad stack" method="post" action="/labels">{% csrf_token %}<input type="hidden" name="action" value="issue">
+    <h3 class="t-h4">{% icon "qr" %} صدور دسته‌ی برچسب</h3>
+    <div class="field"><label class="field__label" for="lq">تعداد برچسب</label><input id="lq" name="quantity" class="input input-ltr" type="number" min="1" max="500" required value="20" style="max-width:160px">{% include "console/partials/_field_error.html" with msg=errors.quantity %}</div>
+    <div class="field"><label class="field__label" for="ln">یادداشت (اختیاری)</label><input id="ln" name="note" class="input" maxlength="200" placeholder="مثلاً محموله‌ی آذر"></div>
+    <p class="alert alert-warning">{% icon "alert" %}<span>صفحه‌ی چاپ فقط <b>یک بار</b> نمایش داده می‌شود؛ QR و کد فعال‌سازی در سامانه ذخیره نمی‌شوند. پس از باز شدن، همان‌جا چاپ کنید. اگر چاپ خراب شد، برچسب‌های آن دسته را باطل کنید.</span></p>
+    <button class="btn btn-primary">{% icon "qr" %}صدور و باز کردن صفحه‌ی چاپ</button></form>{% endif %}
+
+  {% if can.units %}<form class="card card-pad stack" method="post" action="/labels">{% csrf_token %}<input type="hidden" name="action" value="register">
+    <h3 class="t-h4">{% icon "plus" %} ثبت دستگاه با برچسب</h3>
+    <div class="field"><label class="field__label" for="ul">شماره‌ی برچسب</label><input id="ul" name="label_number" class="input input-ltr" required placeholder="SA-L-7K4M-2QXP" value="{{ values.label_number|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.label_number %}</div>
+    <div class="field"><label class="field__label" for="um">مدل</label><select id="um" name="model_id" class="select" required><option value="">انتخاب کنید</option>{% for m in units.models %}<option value="{{ m.id }}" {% if values.model_id == m.id|stringformat:"s" %}selected{% endif %}>{{ m.brand__name }} — {{ m.name }}</option>{% endfor %}</select>{% include "console/partials/_field_error.html" with msg=errors.model_id %}</div>
+    <div class="field"><label class="field__label" for="us">سریال (روی پلاک دستگاه)</label><input id="us" name="serial" class="input input-ltr" required value="{{ values.serial|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.serial %}</div>
+    <div class="field"><label class="field__label" for="ui">شناسه‌ی IMED (۲۰ رقم)</label><input id="ui" name="imed_uid" class="input input-ltr" inputmode="numeric" required maxlength="40" value="{{ values.imed_uid|default:'' }}">{% include "console/partials/_field_error.html" with msg=errors.imed_uid %}<p class="field__hint">از برچسب IMED بخوانید؛ لایه‌ی تراشیدنی IMED را خراش ندهید.</p></div>
+    <button class="btn btn-primary">{% icon "check" %}ثبت دستگاه</button></form>{% endif %}
+</div>
+
+<h3 class="t-h4 mt-8">دستگاه‌های ثبت‌شده</h3>
+<form class="card card-pad-sm mt-2" method="get" action="/labels" data-autosubmit aria-label="فیلتر دستگاه‌ها">
+  <div class="filter-bar"><label class="sr-only" for="lfq">جستجو</label><input id="lfq" name="q" class="input" type="search" placeholder="شماره‌ی برچسب، IMED یا سریال…" value="{{ f.q }}">
+    <select name="status" class="select" aria-label="وضعیت"><option value="">همه‌ی وضعیت‌ها</option>{% for k, label in units.statuses %}<option value="{{ k }}" {% if f.status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <span class="t-caption">{{ units.total|fa_num }} دستگاه</span>{% if filtered %}<a class="link-btn t-small" href="/labels">{% icon "close" %}حذف فیلترها</a>{% endif %}<button class="sr-only">اعمال فیلتر</button></div></form>
+{% if units.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">دستگاه‌های دارای برچسب اصالت</caption>
+  <thead><tr><th scope="col">دستگاه</th><th scope="col">IMED</th><th scope="col">برچسب</th><th scope="col">وضعیت</th><th scope="col"><span class="sr-only">عملیات</span></th></tr></thead>
+  <tbody>{% for u in units.items %}<tr><td><a href="/labels/units/{{ u.id }}"><b><bdi class="ltr">{{ u.model.name }}</bdi></b></a><div class="cell-sub">سریال <bdi class="ltr">{{ u.serial }}</bdi></div></td>
+    <td><bdi class="ltr">{{ u.imed_uid }}</bdi></td><td><bdi class="ltr">{{ u.label }}</bdi></td><td><span class="badge">{{ u.status_label }}</span></td>
+    <td><a class="btn btn-ghost btn-sm" href="/labels/units/{{ u.id }}">{% icon "eye" %}جزئیات</a></td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}
+{% else %}{% include "components/state.html" with art="search" title="دستگاهی پیدا نشد" text="دستگاه‌ها پس از ثبت با برچسب اینجا دیده می‌شوند." %}{% endif %}
+
+<div class="grid grid-2 mt-8">
+  <section class="card card-pad"><h3 class="t-h4">دسته‌های اخیر</h3>
+    {% if batches.items %}<div class="table-wrap mt-2"><table class="data-table"><caption class="sr-only">دسته‌های صادرشده</caption><thead><tr><th scope="col">دسته</th><th scope="col">تعداد</th><th scope="col">متصل</th><th scope="col">باطل</th></tr></thead>
+      <tbody>{% for b in batches.items %}<tr><td><bdi class="ltr">{{ b.code }}</bdi><div class="cell-sub">{{ b.issued_by }}{% if b.note %} · {{ b.note }}{% endif %}</div></td><td>{{ b.quantity|fa_num }}</td><td>{{ b.bound|fa_num }}</td><td>{{ b.void|fa_num }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="t-muted t-small mt-2">هنوز دسته‌ای صادر نشده است.</p>{% endif %}</section>
+  {% if can.void %}<form class="card card-pad stack" method="post" action="/labels">{% csrf_token %}<input type="hidden" name="action" value="void">
+    <h3 class="t-h4">{% icon "close" %} باطل کردن برچسب</h3>
+    <p class="t-small t-muted">برای برچسبی که گم شده یا خراب چاپ شده و روی دستگاهی نیست. برچسب روی دستگاه را از صفحه‌ی همان دستگاه تعویض کنید.</p>
+    <div class="field"><label class="field__label" for="vn">شماره‌ی برچسب</label><input id="vn" name="number" class="input input-ltr" required placeholder="SA-L-…"></div>
+    <div class="field"><label class="field__label" for="vr">علت</label><input id="vr" name="reason" class="input" required maxlength="200">{% include "console/partials/_field_error.html" with msg=errors.reason %}</div>
+    <button class="btn btn-danger">{% icon "close" %}باطل کن</button></form>{% endif %}
+</div>{% endblock %}
