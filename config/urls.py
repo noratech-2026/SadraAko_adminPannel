@@ -148,7 +148,10 @@ urlpatterns = [
     path("labels/units/<int:pk>", lv.unit_detail),
     path("dealers", dv.dealers),  # core 020 phase 2: dealer network
     path("dealers/shipments/<str:code>", dv.shipment_detail),
+    path("dealers/sales/new", dv.sale_new),  # core 021: HQ pre-registers the sale + label
     path("dealers/sales/<str:code>", dv.sale_detail),
+    path("dealers/issues/<str:code>", dv.issue_detail),  # core 021: handover mismatches
+    path("dealers/reports/<str:code>", dv.report_detail),  # core 020 phase 3
     path("dealers/<str:code>", dv.dealer_detail),
     path("<slug:key>", v.placeholder),
 ]

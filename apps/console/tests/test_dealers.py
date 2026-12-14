@@ -13,6 +13,8 @@ CAN = {
     "sales": True,
     "correct": True,
     "deliver": True,
+    "register": True,
+    "resolve": True,
 }
 PAGE = {"page": 1, "page_size": 25, "total": 1, "can": CAN}
 CHOICES = {
@@ -78,6 +80,13 @@ SALE = {
     "delivery_late": None,
     "delivery_due": "2026-12-12T10:00:00+03:30",
     "created_at": "2026-12-10T10:00:00+03:30",
+    "buyer_first_name": "خریدار",
+    "buyer_last_name": "آزمایشی",
+    "unit_id": 41,
+    "unit_status": "ready",
+    "unit_status_label": "ثبت‌شده، آماده‌ی ارسال",
+    "step_due_at": None,
+    "overdue": False,
 }
 CORRECTION = {
     "id": 9,
@@ -108,6 +117,38 @@ SHIPMENT = {
     "received": 1,
 }
 DEALERS = [{"code": "SA-D-0001", "name": "شرکت آزمایشی شمال"}]
+HANDOVER = {  # core 021
+    "stage": "dealer",
+    "stage_label": "تحویل به نمایندگی",
+    "outcome": "mismatch",
+    "outcome_label": "مغایرت دارد",
+    "items": ["سریال"],
+    "note": "سریال روی بدنه فرق دارد",
+    "photo_url": "",
+    "phone": "0912***0001",
+    "by": "فروشنده‌ی آزمایشی",
+    "late": False,
+    "created_at": "2026-12-11T10:00:00+03:30",
+}
+ISSUE = {
+    "code": "SA-M-4KQ7PX",
+    "status": "open",
+    "status_label": "باز",
+    "resolution": "",
+    "resolution_label": "",
+    "resolution_note": "",
+    "resolved_by": "",
+    "resolved_at": None,
+    "created_at": "2026-12-11T10:00:00+03:30",
+    "label": "SA-L-7K4M-2QXP",
+    "model": "Soprano Titanium",
+    "serial": "STI-1",
+    "imed_uid": "12345678901234567890",
+    "dealer_name": "شرکت آزمایشی شمال",
+    "sale": "SA-S-7K4M2Q",
+    "buyer_name": "خریدار آزمایشی",
+    "handover": HANDOVER,
+}
 GETS = {
     "/network/dealers": {
         **PAGE,
@@ -179,6 +220,16 @@ GETS = {
         "dealers": DEALERS,
         "provinces": ["گیلان"],
         "pending_corrections": 1,
+        "stages": {
+            "ready": 1,
+            "dealer": 0,
+            "at_dealer": 0,
+            "customer": 0,
+            "disputed": 1,
+            "active": 0,
+            "overdue": 0,
+        },
+        "open_issues": 1,
     },
     "/devices/sales/SA-S-7K4M2Q": {
         **SALE,
@@ -190,6 +241,30 @@ GETS = {
         "replaced_by": None,
         "history": [],
         "corrections": [CORRECTION],
+        "handovers": [HANDOVER],
+        "can": CAN,
+    },
+    "/devices/sales/options": {
+        "models": [{"id": 3, "name": "Soprano Titanium", "name_fa": "", "brand__name": "Alma"}],
+        "dealers": [
+            {
+                "code": "SA-D-0001",
+                "name": "شرکت آزمایشی شمال",
+                "province": "گیلان",
+                "sellers": [
+                    {"id": 77, "name": "فروشنده‌ی آزمایشی", "role": "کارشناس فروش", "phone": "09120000001"}
+                ],
+            }
+        ],
+        "provinces": ["گیلان", "تهران"],
+        "can": CAN,
+    },
+    "/devices/issues": {**PAGE, "items": [ISSUE], "can": CAN},
+    "/devices/issues/SA-M-4KQ7PX": {
+        **ISSUE,
+        "current_sale": {**SALE, "buyer_national_code": "0012345679", "buyer_clinic": "", "seller_id": 77},
+        "resolutions": [["corrected", "اصلاح"], ["relabelled", "برچسب تازه"], ["rejected", "رد ادعا"]],
+        "provinces": ["گیلان", "تهران"],
         "can": CAN,
     },
     "/devices/sale-corrections": {
@@ -199,6 +274,102 @@ GETS = {
     },
 }
 
+# phase 3: activations, reports, scan alerts
+REPORT = {
+    "code": "SA-R-9WXT2M",
+    "kind": "counterfeit",
+    "kind_label": "برچسب یا دستگاه مشکوک به جعل",
+    "status": "new",
+    "status_label": "تازه",
+    "label": "SA-L-0000-0000",
+    "label_known": False,
+    "model": "",
+    "passport": "",
+    "dealer": None,
+    "dealer_name": "",
+    "reporter_name": "گزارش‌دهنده‌ی آزمایشی",
+    "reporter_phone": "09140000001",
+    "signed_in": False,
+    "city": "رشت",
+    "created_at": "2026-12-12T10:00:00+03:30",
+    "decided_at": None,
+}
+GETS |= {
+    "/devices/activations": {
+        **PAGE,
+        "dealers": DEALERS,
+        "items": [
+            {
+                "label": "SA-L-7K4M-2QXP",
+                "model": "Soprano Titanium",
+                "serial": "STI-1",
+                "passport": "SA-AAAA-BBBB-CCCC",
+                "sale": "SA-S-7K4M2Q",
+                "dealer": "SA-D-0001",
+                "dealer_name": "شرکت آزمایشی شمال",
+                "customer": "مالک آزمایشی",
+                "customer_phone": "09120000002",
+                "warranty_from": "2026-12-10",
+                "warranty_until": "2027-12-10",
+                "warranty_months": 12,
+                "activated_at": "2026-12-11T10:00:00+03:30",
+            }
+        ],
+    },
+    "/devices/reports": {
+        **PAGE,
+        "items": [REPORT],
+        "open": 1,
+        "kinds": [{"key": "counterfeit", "label": "جعل"}],
+        "statuses": [{"key": "new", "label": "تازه"}, {"key": "confirmed", "label": "تأیید شد"}],
+    },
+    "/devices/reports/SA-R-9WXT2M": {
+        **REPORT,
+        "description": "سریال بدنه با صفحه فرق داشت",
+        "decision_note": "",
+        "decided_by": "",
+        "photo_url": None,
+        "ip_prefix": "5.6.7.x",
+        "scans": [],
+        "can": {"decide": True, "unlock": True, "void": True},
+    },
+    "/devices/alerts": {
+        "items": [
+            {
+                "kind": "pin",
+                "title": "کد پیامکی اشتباه پیاپی",
+                "detail": "۳ کد اشتباه در ۲۴ ساعت",
+                "count": 5,
+                "last": "2026-12-12T10:00:00+03:30",
+                "label": "SA-L-7K4M-2QXP",
+                "label_status": "bound",
+                "locked_until": None,
+                "model": "Soprano Titanium",
+                "serial": "STI-1",
+                "unit_status": "sold",
+            }
+        ],
+        "total": 1,
+        "page": 1,
+        "page_size": 1,
+        "can": {"unlock": True, "void": True},
+    },
+}
+PHASE_PATHS = (
+    "/network",
+    "/devices/shipments",
+    "/devices/sale",
+    "/devices/activations",
+    "/devices/reports",
+    "/devices/alerts",
+    "/devices/labels/",
+    "/devices/units/",
+    "/devices/issues",
+)
+
+
+LABEL = {"number": "SA-L-9QWE-RTY1", "url": "https://x/q/" + "T" * 26, "qr_svg": "<svg></svg>"}
+
 
 @pytest.fixture
 def net(core, monkeypatch):
@@ -206,13 +377,17 @@ def net(core, monkeypatch):
     real = client.call
 
     def fake(request, method, path, **kwargs):
-        if not path.startswith(("/network", "/devices/shipments", "/devices/sale")):
+        if not path.startswith(PHASE_PATHS):
             return real(request, method, path, **kwargs)
         calls.append((method, path, kwargs))
         if method == "GET":
             return GETS[path]
         if path == "/network/dealers":
             return {"code": "SA-D-0002"}
+        if path == "/devices/sales":
+            return {"sale": SALE, "label": {**LABEL}, "once": True}
+        if path.endswith("/resolve") and kwargs["json"]["resolution"] == "relabelled":
+            return {"issue": {**ISSUE, "status": "resolved"}, "label": {**LABEL}, "once": True}
         return {}
 
     monkeypatch.setattr(client, "call", fake)
@@ -231,12 +406,37 @@ def net(core, monkeypatch):
         ("/dealers/SA-D-0001", "کمبود نیرو"),
         ("/dealers/shipments/SA-SH-AB12CD", "منتظر اسکن"),
         ("/dealers/sales/SA-S-7K4M2Q", "0012345679"),
+        ("/dealers?tab=activations", "مالک آزمایشی"),
+        ("/dealers?tab=reports", "SA-R-9WXT2M"),
+        ("/dealers?tab=alerts", "کد پیامکی اشتباه پیاپی"),
+        ("/dealers?tab=sales&stage=ready", "ارسال شد"),
+        ("/dealers?tab=issues", "SA-M-4KQ7PX"),
+        ("/dealers/issues/SA-M-4KQ7PX", "سریال روی بدنه فرق دارد"),
+        ("/dealers/sales/new", "فروشنده‌ی آزمایشی"),
+        ("/dealers/reports/SA-R-9WXT2M", "سریال بدنه با صفحه فرق داشت"),
     ],
 )
 def test_pages_render(signed_in, net, path, text):
     r = signed_in.get(path)
     assert r.status_code == 200, path
     assert text in r.content.decode(), path
+
+
+@pytest.mark.parametrize(
+    ("tab", "path"),
+    [
+        ("members", "/network/members"),
+        ("corrections", "/devices/sale-corrections"),
+        ("reports", "/devices/reports"),
+        ("alerts", "/devices/alerts"),
+    ],
+)
+def test_empty_tabs_render(signed_in, net, monkeypatch, tab, path):
+    """Each empty list shows its empty state (the art file must exist; «check» did not)."""
+    key = next(k for k in GETS if k.startswith(path))
+    monkeypatch.setitem(GETS, key, GETS[key] | {"items": [], "total": 0})
+    r = signed_in.get(f"/dealers?tab={tab}")
+    assert r.status_code == 200, tab
 
 
 def test_unknown_tab_is_404(signed_in, net):
@@ -289,3 +489,61 @@ def test_forms_send_the_right_calls(signed_in, net):
         },
     )
     assert net[-1][2]["json"]["dealer"] == "SA-D-0001"
+
+
+def test_phase3_forms_send_the_right_calls(signed_in, net):
+    r = signed_in.post(
+        "/dealers/reports/SA-R-9WXT2M",
+        {"action": "decide_report", "code": "SA-R-9WXT2M", "decision": "reject", "note": "نادرست"},
+    )
+    assert r["Location"] == "/dealers/reports/SA-R-9WXT2M"
+    assert net[-1] == (
+        "POST",
+        "/devices/reports/SA-R-9WXT2M/decide",
+        {"json": {"decision": "reject", "note": "نادرست"}},
+    )
+
+
+# core 021: HQ pre-registers the sale, ships it, and resolves handover mismatches
+
+
+def test_preregister_prints_the_label_once(signed_in, net):
+    r = signed_in.post(
+        "/dealers/sales/new",
+        {
+            "buyer_first_name": "مریم",
+            "buyer_last_name": "آزمایشی",
+            "buyer_national_code": "0012345679",
+            "buyer_phone": "09120000002",
+            "buyer_province": "گیلان",
+            "model_id": "3",
+            "serial": "STI-9",
+            "imed_uid": "12345678901234567890",
+            "sold_on": "2026-12-14",
+            "seller": "SA-D-0001|77",
+        },
+    )
+    method, path, kwargs = net[-1]
+    assert (method, path) == ("POST", "/devices/sales") and kwargs["files"] is None
+    assert kwargs["data"]["dealer"] == "SA-D-0001" and kwargs["data"]["seller_id"] == "77"
+    assert "buyer_clinic" not in kwargs["data"] and "seller" not in kwargs["data"]
+    body = r.content.decode()
+    assert r["Cache-Control"] == "no-store" and "SA-L-9QWE-RTY1" in body and "SA-S-7K4M2Q" in body
+    assert "کارت فعال‌سازی" not in body
+
+
+def test_ship_and_resolve_send_the_right_calls(signed_in, net):
+    signed_in.post("/dealers?tab=sales&stage=ready", {"action": "ship_unit", "unit_id": "41"})
+    assert net[-1][:2] == ("POST", "/devices/units/41/ship")
+    r = signed_in.post(
+        "/dealers/issues/SA-M-4KQ7PX",
+        {"resolution": "corrected", "note": "سریال اصلاح شد", "c_serial": "STI-2", "c_buyer_phone": ""},
+    )
+    assert r["Location"] == "/dealers/issues/SA-M-4KQ7PX"
+    assert net[-1] == (
+        "POST",
+        "/devices/issues/SA-M-4KQ7PX/resolve",
+        {"json": {"resolution": "corrected", "note": "سریال اصلاح شد", "changes": {"serial": "STI-2"}}},
+    )
+    r = signed_in.post("/dealers/issues/SA-M-4KQ7PX", {"resolution": "relabelled", "note": "برچسب خراب"})
+    assert r.status_code == 200 and "SA-L-9QWE-RTY1" in r.content.decode()

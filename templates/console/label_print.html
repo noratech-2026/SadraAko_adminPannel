@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>چاپ دسته‌ی {{ batch.code }} | برچسب اصالت صدرا آکو</title>
+<title>{% if batch %}چاپ دسته‌ی {{ batch.code }}{% elif sale %}برچسب فروش {{ sale.code }}{% else %}برچسب تازه{% endif %} | برچسب اصالت صدرا آکو</title>
 <style>
 @font-face { font-family: 'Peyda'; src: url('{% static "fonts/peyda/Peyda-Regular.ttf" %}') format('truetype'); font-weight: 400; }
 @font-face { font-family: 'Peyda'; src: url('{% static "fonts/peyda/Peyda-Bold.ttf" %}') format('truetype'); font-weight: 700; }
@@ -15,6 +15,7 @@ body { margin: 0; font-family: 'Peyda', Tahoma, sans-serif; color: var(--ink); b
 .bar { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #dfe6f3; padding: 14px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; z-index: 1; }
 .bar b { font-size: 18px; }
 .bar p { margin: 0; color: #8a2d00; font-weight: 700; }
+.bar small { color: var(--muted); }
 .bar button, .bar a { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 18px; background: var(--blue); color: #fff; cursor: pointer; text-decoration: none; }
 .bar a { background: #e6ebf5; color: var(--ink); }
 .sheet { padding: 12mm; display: flex; flex-direction: column; gap: 5mm; align-items: center; }
@@ -34,17 +35,6 @@ body { margin: 0; font-family: 'Peyda', Tahoma, sans-serif; color: var(--ink); b
 .label__no { font-size: 2.3mm; font-weight: 800; }
 .label__foot { display: flex; justify-content: space-between; gap: 2mm; padding: 1.2mm 3.6mm; background: var(--soft); border-top: .2mm solid #c9d8f5; font-size: 1.95mm; color: var(--muted); }
 .label__foot strong { color: var(--ink); }
-.card { width: 85.6mm; height: 54mm; background: #fff; border: .35mm solid var(--ink); border-radius: 3.2mm; overflow: hidden; display: flex; flex-direction: column; }
-.card__head { background: var(--ink); color: #fff; padding: 2mm 3.6mm; display: flex; justify-content: space-between; align-items: center; }
-.card__title { font-size: 3.6mm; font-weight: 800; }
-.card__no { font-size: 2.6mm; font-weight: 800; }
-.card__body { flex: 1; display: flex; gap: 2.8mm; padding: 2.4mm 3.6mm 1.6mm; }
-.steps { flex: 1; display: flex; flex-direction: column; gap: 1.2mm; font-size: 2.1mm; line-height: 1.55; }
-.steps b { font-size: 2.6mm; }
-.pin { width: 30mm; display: flex; flex-direction: column; justify-content: center; gap: 1mm; text-align: center; }
-.pin__box { height: 15mm; border: .3mm dashed #8d97a3; border-radius: 2mm; display: flex; align-items: center; justify-content: center; font-size: 4.6mm; font-weight: 800; }
-.pin__note { font-size: 1.8mm; color: var(--muted); }
-.card__foot { padding: 1.3mm 3.6mm; background: #fff0c2; font-size: 1.9mm; color: #4a3800; }
 @media print {
   @page { size: A4; margin: 0; }
   body { background: #fff; }
@@ -54,10 +44,13 @@ body { margin: 0; font-family: 'Peyda', Tahoma, sans-serif; color: var(--ink); b
 </head>
 <body>
 <div class="bar">
-  <b>دسته‌ی <span class="mono">{{ batch.code }}</span> · {{ items|length }} برچسب</b>
-  <p>این صفحه فقط یک بار نمایش داده می‌شود. همین حالا چاپ کنید؛ پس از بستن، کدها قابل بازیابی نیست.</p>
+  {% if sale %}<b>فروش <bdi class="mono">{{ sale.code }}</bdi> · برچسب <bdi class="mono">{{ items.0.number }}</bdi></b>
+  <small>{{ sale.model }} · سریال <bdi class="mono">{{ sale.serial }}</bdi> · {{ sale.buyer_name }} · {{ sale.dealer_name }}</small>
+  {% elif issue %}<b>برچسب تازه برای پرونده‌ی <bdi class="mono">{{ issue.code }}</bdi></b>
+  {% else %}<b>دسته‌ی <bdi class="mono">{{ batch.code }}</bdi> · {{ items|length|fa_num }} برچسب</b>{% endif %}
+  <p>این صفحه فقط یک بار نمایش داده می‌شود. همین حالا چاپ کنید؛ پس از بستن، QR قابل بازیابی نیست.</p>
   <button type="button" onclick="window.print()">چاپ</button>
-  <a href="/labels">بازگشت</a>
+  <a href="{{ back|default:'/labels' }}">بازگشت</a>
 </div>
 <main class="sheet">
 {% for i in items %}<div class="pair">
@@ -65,24 +58,13 @@ body { margin: 0; font-family: 'Peyda', Tahoma, sans-serif; color: var(--ink); b
     <div class="label__head"><div><div class="label__brand">صدرا آکو</div><div class="label__sub">برچسب اصالت و گارانتی</div></div></div>
     <div class="label__body">
       <div class="label__text">
-        <div class="label__cta">برای فعال شدن دستگاه و گارانتی، این کد را اسکن کنید</div>
-        <div class="label__small">مدل، سریال و IMED نمایش‌داده‌شده را با پلاک دستگاه مقایسه کنید.</div>
+        <div class="label__cta">برای ثبت تحویل و فعال شدن گارانتی، این کد را اسکن کنید</div>
+        <div class="label__small">مشخصات کامل فقط پس از کد پیامکی خریدار نمایش داده می‌شود.</div>
         <div class="label__small">بدون دوربین: <b class="mono">sadraako.com/verify</b></div>
       </div>
       <div class="label__qr"><div class="qrbox">{{ i.qr_svg|safe }}</div><div class="label__no mono">{{ i.number }}</div></div>
     </div>
     <div class="label__foot"><span>برچسب امنیتی؛ با کندن باطل می‌شود</span><strong>برچسب IMED را خراش ندهید</strong></div>
-  </div>
-  <div class="card">
-    <div class="card__head"><div class="card__title">کارت فعال‌سازی گارانتی</div><div class="card__no mono">{{ i.number }}</div></div>
-    <div class="card__body">
-      <div class="steps"><b>سه قدم تا فعال شدن گارانتی</b>
-        <span>۱. کد QR روی دستگاه را اسکن کنید.</span>
-        <span>۲. لایه‌ی نقره‌ای را خراش دهید و کد را وارد کنید.</span>
-        <span>۳. کد پیامکی شماره‌ی خودتان را وارد کنید.</span></div>
-      <div class="pin"><div class="pin__box mono">{{ i.pin|slice:":4" }} {{ i.pin|slice:"4:" }}</div><div class="pin__note">زیر لایه‌ی خراشیدنی · مال صدرا آکو، نه IMED</div></div>
-    </div>
-    <div class="card__foot">اگر لایه پیش از تحویل خراشیده شده بود، کارت را نپذیرید.</div>
   </div>
 </div>{% endfor %}
 </main>

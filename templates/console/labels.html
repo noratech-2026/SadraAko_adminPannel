@@ -1,13 +1,13 @@
 {% extends "console/shell.html" %}
 {% block title %}برچسب اصالت{% endblock %}
-{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">برچسب اصالت</h2><p class="t-small t-muted">هر دستگاه کنار برچسب IMED یک برچسب صدرا آکو با QR می‌گیرد؛ اسکن آن صفحه‌ی <bdi class="ltr">/q/…</bdi> را باز می‌کند و مدل، سریال و IMED را نشان می‌دهد. کد فعال‌سازی روی کارت جداست، نه روی دستگاه.</p></div></div>
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">برچسب اصالت</h2><p class="t-small t-muted">هر دستگاه کنار برچسب IMED یک برچسب صدرا آکو با QR می‌گیرد؛ اسکن آن صفحه‌ی <bdi class="ltr">/q/…</bdi> را باز می‌کند. برچسب دستگاه فروخته‌شده از «شبکه‌ی نمایندگی ← فروش‌ها ← ثبت فروش و برچسب» ساخته می‌شود؛ صدور دسته‌ی جدا برای تعویض برچسب و دستگاه‌های قدیمی است.</p></div></div>
 
 <div class="grid grid-2 mt-4">
-  {% if can.issue %}<form class="card card-pad stack" method="post" action="/labels">{% csrf_token %}<input type="hidden" name="action" value="issue">
+  {% if can.issue %}<form class="card card-pad stack" method="post" action="/labels" hx-boost="false">{% csrf_token %}<input type="hidden" name="action" value="issue">{# the print page is its own document (own <style>); a boosted swap drops it #}
     <h3 class="t-h4">{% icon "qr" %} صدور دسته‌ی برچسب</h3>
     <div class="field"><label class="field__label" for="lq">تعداد برچسب</label><input id="lq" name="quantity" class="input input-ltr" type="number" min="1" max="500" required value="20" style="max-width:160px">{% include "console/partials/_field_error.html" with msg=errors.quantity %}</div>
     <div class="field"><label class="field__label" for="ln">یادداشت (اختیاری)</label><input id="ln" name="note" class="input" maxlength="200" placeholder="مثلاً محموله‌ی آذر"></div>
-    <p class="alert alert-warning">{% icon "alert" %}<span>صفحه‌ی چاپ فقط <b>یک بار</b> نمایش داده می‌شود؛ QR و کد فعال‌سازی در سامانه ذخیره نمی‌شوند. پس از باز شدن، همان‌جا چاپ کنید. اگر چاپ خراب شد، برچسب‌های آن دسته را باطل کنید.</span></p>
+    <p class="alert alert-warning">{% icon "alert" %}<span>صفحه‌ی چاپ فقط <b>یک بار</b> نمایش داده می‌شود؛ QR در سامانه ذخیره نمی‌شود. پس از باز شدن، همان‌جا چاپ کنید. اگر چاپ خراب شد، برچسب‌های آن دسته را باطل کنید.</span></p>
     <button class="btn btn-primary">{% icon "qr" %}صدور و باز کردن صفحه‌ی چاپ</button></form>{% endif %}
 
   {% if can.units %}<form class="card card-pad stack" method="post" action="/labels">{% csrf_token %}<input type="hidden" name="action" value="register">

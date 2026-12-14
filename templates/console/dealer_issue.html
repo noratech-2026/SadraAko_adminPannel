@@ -1,0 +1,42 @@
+{% extends "console/shell.html" %}
+{% block title %}مغایرت {{ i.code }}{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">مغایرت <bdi class="ltr">{{ i.code }}</bdi></h2><p class="t-small t-muted">{{ i.handover.stage_label }} · {{ i.handover.outcome_label }} · {{ i.created_at|jdatetime }}{% if i.handover.late %} · <span class="t-danger">پس از مهلت</span>{% endif %}</p></div>
+  <span class="badge">{{ i.status_label }}</span></div>
+
+<div class="grid grid-2 mt-4">
+  <section class="card card-pad"><h3 class="t-h4">{% icon "alert" %} پاسخ</h3><dl class="kv mt-2">
+    <div><dt>پاسخ‌دهنده</dt><dd>{{ i.handover.by|default:"—" }} · <bdi class="ltr">{{ i.handover.phone }}</bdi></dd></div>
+    {% if i.handover.items %}<div><dt>چه فرق دارد</dt><dd>{{ i.handover.items|join:"، " }}</dd></div>{% endif %}
+    <div><dt>توضیح</dt><dd>{{ i.handover.note|default:"—" }}</dd></div></dl>
+    {% if i.handover.photo_url %}<a class="btn btn-ghost btn-sm mt-2" href="{{ i.handover.photo_url }}" target="_blank" rel="noopener">{% icon "image" %}عکس پیوست</a>{% endif %}</section>
+  <section class="card card-pad"><h3 class="t-h4">{% icon "device" %} آنچه ثبت شده</h3><dl class="kv mt-2">
+    <div><dt>دستگاه</dt><dd><bdi class="ltr">{{ i.model }}</bdi> · سریال <bdi class="ltr">{{ i.serial }}</bdi></dd></div>
+    <div><dt>IMED</dt><dd><bdi class="ltr">{{ i.imed_uid }}</bdi></dd></div>
+    <div><dt>برچسب</dt><dd><bdi class="ltr">{{ i.label }}</bdi></dd></div>
+    <div><dt>خریدار</dt><dd>{{ i.current_sale.buyer_name }} · <bdi class="ltr">{{ i.current_sale.buyer_phone }}</bdi> · کد ملی <bdi class="ltr">{{ i.current_sale.buyer_national_code }}</bdi></dd></div>
+    <div><dt>فروش</dt><dd><a href="/dealers/sales/{{ i.current_sale.code }}"><bdi class="ltr">{{ i.current_sale.code }}</bdi></a> · {{ i.dealer_name }} · {{ i.current_sale.seller }}</dd></div></dl></section>
+</div>
+
+{% if i.status == "open" and can.resolve %}
+<form class="card card-pad stack mt-4" method="post" action="/dealers/issues/{{ i.code }}" hx-boost="false">{% csrf_token %}{# «برچسب تازه» opens the print page #}
+  <h3 class="t-h4">{% icon "check" %} بستن پرونده</h3>
+  <fieldset class="stack"><legend class="field__label">نتیجه‌ی بررسی</legend>
+    <label class="check"><input type="radio" name="resolution" value="corrected" required> <span><b>اصلاح</b>: مشخصات اشتباه ثبت شده بود؛ موردهای درست را پایین وارد کنید</span></label>
+    <label class="check"><input type="radio" name="resolution" value="relabelled"> <span><b>برچسب تازه</b>: برچسب قبلی باطل می‌شود و برچسب تازه یک بار برای چاپ باز می‌شود{% if i.handover.stage == "dealer" %}؛ دستگاه به «آماده‌ی ارسال» برمی‌گردد{% endif %}</span></label>
+    <label class="check"><input type="radio" name="resolution" value="rejected"> <span><b>رد ادعا</b>: همه چیز درست است؛ دستگاه با مهلت تازه به همین مرحله برمی‌گردد</span></label>
+  </fieldset>{% include "console/partials/_field_error.html" with msg=errors.resolution %}
+  <details><summary class="t-small">موردهای اصلاح (فقط برای «اصلاح»؛ خالی بماند یعنی بدون تغییر)</summary>
+    <div class="grid grid-2 mt-2">
+      <div class="field"><label class="field__label" for="cf">نام خریدار</label><input id="cf" name="c_buyer_first_name" class="input" maxlength="75" placeholder="{{ i.current_sale.buyer_first_name }}"></div>
+      <div class="field"><label class="field__label" for="cl">نام خانوادگی خریدار</label><input id="cl" name="c_buyer_last_name" class="input" maxlength="75" placeholder="{{ i.current_sale.buyer_last_name }}"></div>
+      <div class="field"><label class="field__label" for="cn">کد ملی</label><input id="cn" name="c_buyer_national_code" class="input input-ltr" maxlength="10" placeholder="{{ i.current_sale.buyer_national_code }}"></div>
+      <div class="field"><label class="field__label" for="cp">موبایل خریدار</label><input id="cp" name="c_buyer_phone" class="input input-ltr" maxlength="11" placeholder="{{ i.current_sale.buyer_phone }}"></div>
+      <div class="field"><label class="field__label" for="cpr">استان</label><select id="cpr" name="c_buyer_province" class="select"><option value="">بدون تغییر</option>{% for pr in i.provinces %}<option>{{ pr }}</option>{% endfor %}</select></div>
+      <div class="field"><label class="field__label" for="cs">سریال</label><input id="cs" name="c_serial" class="input input-ltr" maxlength="40" placeholder="{{ i.serial }}"></div>
+      <div class="field"><label class="field__label" for="ci">شناسه‌ی IMED</label><input id="ci" name="c_imed_uid" class="input input-ltr" maxlength="40" placeholder="{{ i.imed_uid }}"></div>
+    </div>{% for k, msg in errors.items %}{% if k != "_" and k != "resolution" and k != "note" %}<p class="t-small t-danger">{{ field_labels|get:k|default:k }}: {{ msg }}</p>{% endif %}{% endfor %}</details>
+  <div class="field"><label class="field__label" for="rn">یادداشت ستاد</label><input id="rn" name="note" class="input" required maxlength="300" placeholder="مثلاً با نمایندگی تماس گرفته شد؛ سریال در ثبت اشتباه بود">{% include "console/partials/_field_error.html" with msg=errors.note %}</div>
+  <button class="btn btn-primary">{% icon "check" %}بستن پرونده</button></form>
+{% elif i.status != "open" %}
+<section class="card card-pad mt-4"><h3 class="t-h4">{% icon "check" %} نتیجه</h3><p class="mt-2"><b>{{ i.resolution_label }}</b> · {{ i.resolved_by }} · {{ i.resolved_at|jdatetime }}</p><p class="t-small t-muted">{{ i.resolution_note }}</p></section>
+{% endif %}{% endblock %}

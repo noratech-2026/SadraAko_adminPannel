@@ -33,7 +33,12 @@ NAV = [
                 "dealers",
                 "شبکه‌ی نمایندگی",
                 "network",
-                ["network.dealers.view", "devices.sales.view", "devices.shipments.manage"],
+                [
+                    "network.dealers.view",
+                    "devices.sales.view",
+                    "devices.shipments.manage",
+                    "devices.reports.view",
+                ],
             ),
             ("repairs", "تعمیرات", "wrench", ["repairs.tickets.view"]),
             ("inventory", "انبار", "box", ["inventory.view", "catalog.pricing.update"]),

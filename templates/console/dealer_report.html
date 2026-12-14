@@ -1,0 +1,35 @@
+{% extends "console/shell.html" %}
+{% block title %}گزارش {{ r.code }}{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">گزارش <bdi class="ltr">{{ r.code }}</bdi></h2><p class="t-small t-muted">{{ r.kind_label }} · {{ r.created_at|jdatetime }}</p></div><span class="badge">{{ r.status_label }}</span></div>
+
+<div class="grid grid-2 mt-4">
+  <section class="card card-pad stack"><h3 class="t-h4">{% icon "alert" %} گزارش</h3>
+    <p>{{ r.description|linebreaksbr }}</p>
+    <dl class="kv">
+      <div><dt>برچسب</dt><dd>{% if r.label %}<bdi class="ltr">{{ r.label }}</bdi>{% if not r.label_known %} <span class="badge">در سامانه نیست</span>{% endif %}{% else %}—{% endif %}</dd></div>
+      {% if r.model %}<div><dt>دستگاه</dt><dd><bdi class="ltr">{{ r.model }}</bdi> · <bdi class="ltr">{{ r.passport }}</bdi></dd></div>{% endif %}
+      <div><dt>نمایندگی مربوط</dt><dd>{% if r.dealer %}<a href="/dealers/{{ r.dealer }}">{{ r.dealer_name }}</a>{% else %}—{% endif %}</dd></div>
+      <div><dt>گزارش‌دهنده</dt><dd>{{ r.reporter_name }} · <bdi class="ltr">{{ r.reporter_phone }}</bdi>{% if not r.signed_in %} (مهمان){% endif %}</dd></div>
+      {% if r.city %}<div><dt>شهر</dt><dd>{{ r.city }}</dd></div>{% endif %}
+      <div><dt>شبکه</dt><dd><bdi class="ltr">{{ r.ip_prefix|default:"—" }}</bdi></dd></div>
+    </dl>
+    {% if r.photo_url %}<a class="btn btn-ghost btn-sm" href="{{ r.photo_url }}" target="_blank" rel="noopener">{% icon "eye" %}عکس پیوست</a>{% endif %}
+  </section>
+
+  <section class="card card-pad stack"><h3 class="t-h4">{% icon "check" %} تصمیم ستاد</h3>
+    {% if r.decided_at %}<p class="t-small">{{ r.decided_by }} · {{ r.decided_at|jdatetime }}</p>{% if r.decision_note %}<p>{{ r.decision_note }}</p>{% endif %}{% endif %}
+    {% if can.decide and r.status == "new" or can.decide and r.status == "confirmed" %}
+    <form class="stack" method="post" action="/dealers/reports/{{ r.code }}">{% csrf_token %}<input type="hidden" name="action" value="decide_report"><input type="hidden" name="code" value="{{ r.code }}">
+      <div class="field"><label class="field__label" for="dn">یادداشت</label><input id="dn" name="note" class="input" maxlength="300" placeholder="برای رد یا بستن لازم است"></div>
+      <div class="row row-wrap">{% if r.status == "new" %}<button class="btn btn-primary btn-sm" name="decision" value="confirm">{% icon "check" %}تأیید گزارش</button>{% endif %}
+        <button class="btn btn-ghost btn-sm" name="decision" value="reject">{% icon "close" %}رد</button>
+        <button class="btn btn-ghost btn-sm" name="decision" value="close">بستن (پیدا شد / پیگیری تمام شد)</button></div>
+      <p class="field__hint">رد یا بستن مفقودی، دستگاه را دوباره «فعال» نشان می‌دهد. باطل کردن برچسب کار جداست و در بخش برچسب‌ها انجام می‌شود.</p>
+    </form>{% elif r.status == "new" %}<p class="t-small t-muted">تصمیم روی گزارش دسترسی «گزارش جعل، مفقودی و هشدار اسکن ← manage» می‌خواهد.</p>{% endif %}
+  </section>
+</div>
+
+{% if r.scans %}<section class="card card-pad mt-6"><h3 class="t-h4">{% icon "shield" %} آخرین اسکن‌های این برچسب</h3>
+  <div class="table-wrap mt-2"><table class="data-table"><caption class="sr-only">اسکن‌ها</caption><thead><tr><th scope="col">زمان</th><th scope="col">شبکه</th><th scope="col">نتیجه</th></tr></thead>
+    <tbody>{% for s in r.scans %}<tr><td>{{ s.at|jdatetime }}</td><td><bdi class="ltr">{{ s.ip_prefix|default:"—" }}</bdi></td><td>{{ s.outcome_label }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

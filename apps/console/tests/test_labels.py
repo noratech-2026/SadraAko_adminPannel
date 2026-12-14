@@ -92,7 +92,8 @@ def test_issue_shows_print_sheet_once_without_cache(signed_in, lab):
     r = signed_in.post("/labels", {"action": "issue", "quantity": "1", "note": "آزمایشی"})
     html = r.content.decode()
     assert r.status_code == 200 and r["Cache-Control"] == "no-store"
-    assert "SA-L-AAAA-BBBB" in html and "1234 5678" in html and "فقط یک بار" in html
+    assert "SA-L-AAAA-BBBB" in html and "فقط یک بار" in html
+    assert "1234 5678" not in html and "کارت فعال‌سازی" not in html  # core 021: no activation card
     assert lab[-1] == ("POST", "/devices/label-batches", {"json": {"quantity": "1", "note": "آزمایشی"}})
 
 
