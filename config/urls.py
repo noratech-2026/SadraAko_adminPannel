@@ -2,6 +2,7 @@ from django.conf import settings
 from django.http import JsonResponse
 from django.urls import path
 
+from apps.console import care_views as care
 from apps.console import club_views as club
 from apps.console import content_views as cv
 from apps.console import dealer_views as dv
@@ -90,6 +91,13 @@ urlpatterns = [
     path("training/instructors", tv.instructors),
     path("training/reviews", tv.reviews),
     path("training/materials/<int:pk>", tv.material),
+    path("care", care.overview),
+    path("care/list", care.subscriptions),
+    path("care/sell", care.sell),
+    path("care/s/<int:pk>", care.subscription),
+    path("care/s/<int:pk>/<str:action>", care.subscription_action),
+    path("care/visits", care.visits),
+    path("care/plans", care.plans),
     path("club", club.overview),
     path("club/members", club.members),
     path("club/members/<int:pk>", club.member),

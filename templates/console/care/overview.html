@@ -1,0 +1,20 @@
+{% extends "console/shell.html" %}
+{% block title %}طرح‌های مراقبت{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های طرح مراقبت" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3">طرح‌های مراقبت</h2><p class="t-small t-muted">اشتراک سرویس دوره‌ای و پوشش تعمیر برای دستگاه‌های مشتریان. فروش آنلاین از سایت و پنل مشتری، یا حضوری از همین‌جا.</p></div>
+  {% if data.can.sell %}<a class="btn btn-primary btn-sm" href="/care/sell">{% icon "plus" %}فروش طرح</a>{% endif %}</div>
+<div class="sr-kpis mt-4">
+  <a class="kpi kpi--link" href="/care/list?status=running"><span class="kpi__label">{% icon "shield" %}در حال پوشش</span><span class="kpi__value">{{ data.active|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/care/list?status=awaiting_payment"><span class="kpi__label">{% icon "clock" %}منتظر پرداخت</span><span class="kpi__value">{{ data.awaiting|fa_num }}</span></a>
+  <a class="kpi kpi--link" href="/care/list?status=ending"><span class="kpi__label">{% icon "calendar" %}پایان تا ۳۰ روز دیگر</span><span class="kpi__value">{{ data.ending|fa_num }}</span><span class="t-caption">بدون تمدید</span></a>
+  <a class="kpi kpi--link" href="/care/visits"><span class="kpi__label">{% icon "wrench" %}سرویس دوره‌ای</span><span class="kpi__value">{{ data.visits_requested|fa_num }}</span><span class="t-caption">درخواست‌شده · {{ data.visits_overdue|fa_num }} عقب‌افتاده</span></a>
+</div>
+<div class="sr-kpis mt-3">
+  <div class="kpi"><span class="kpi__label">{% icon "trend" %}فروش ۳۰ روز</span><span class="kpi__value">{{ data.sold_30d|fa_num }}</span><span class="t-caption">{{ data.revenue_30d_toman|toman }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "history" %}نرخ تمدید — ۶ ماه</span><span class="kpi__value">{% if data.renewal_rate is None %}—{% else %}{{ data.renewal_rate|fa_num }}٪{% endif %}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "wallet" %}هزینه‌ی پوشش‌ها</span><span class="kpi__value kpi__value--text">{{ data.claims_cost_toman|toman }}</span><span class="t-caption">{{ data.claims|fa_num }} تعمیر تحت پوشش</span></div>
+</div>
+<section class="card mt-4"><div class="card__head"><h2>طرح‌های فعال به تفکیک سطح</h2></div><div class="card__body">
+  {% if data.by_plan %}<ul class="plain-list">{% for r in data.by_plan %}<li class="row row-between"><span class="row">{% icon "shield" %}{{ r.plan__name }}</span><span class="badge">{{ r.n|fa_num }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="t-small t-muted">هنوز طرح فعالی نیست. سطح‌ها و قیمت‌ها را در «سطح‌ها و قیمت» تنظیم کنید.</p>{% endif %}</div></section>
+{% endblock %}

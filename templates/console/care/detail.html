@@ -1,0 +1,68 @@
+{% extends "console/shell.html" %}
+{% block title %}طرح {{ s.code }}{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های طرح مراقبت" %}
+<div class="inv-head mt-4"><div><h2 class="t-h3"><bdi class="ltr">{{ s.code }}</bdi> — {{ s.plan.name }} {{ s.months|fa_num }} ماهه <span class="badge badge-dot badge-{{ s.tone }}">{{ s.phase_label }}</span></h2>
+  <p class="t-small t-muted"><a href="/devices/{{ s.device.id }}"><bdi class="ltr">{{ s.device.model }} · {{ s.device.serial }}</bdi></a> · <a href="/customers/{{ s.device.owner.id }}">{{ s.device.owner.name }}</a> · <bdi class="ltr">{{ s.device.owner.phone|phone }}</bdi> · {{ s.source_label }}{% if s.created_by %} ({{ s.created_by }}){% endif %}</p></div>
+  {% if s.can.sell %}<div class="row row-wrap">
+    {% if s.status == "awaiting_payment" %}<button type="button" class="btn btn-success btn-sm" data-open-drawer="drawer-receipt">{% icon "wallet" %}ثبت دریافت</button>{% endif %}
+    {% if s.waiting %}<button type="button" class="btn btn-secondary btn-sm" data-open-drawer="drawer-waive">{% icon "check" %}برداشتن دوره‌ی انتظار</button>{% endif %}
+    <button type="button" class="btn btn-ghost btn-sm" data-open-drawer="drawer-note">{% icon "edit" %}یادداشت</button>
+    {% if s.status == "awaiting_payment" or s.status == "active" %}<button type="button" class="btn btn-danger btn-sm" data-open-drawer="drawer-cancel">{% icon "close" %}لغو طرح</button>{% endif %}</div>{% endif %}</div>
+{% if s.waiting %}<div class="alert alert-warning mt-4">{% icon "clock" %}<span><b class="alert__title">دوره‌ی انتظار</b>پوشش تعمیر از {{ s.cover_from|jdate }} شروع می‌شود (دستگاه بیرون از گارانتی بوده است). سرویس دوره‌ای از همین حالا برقرار است.</span></div>{% endif %}
+<div class="sr-kpis mt-4">
+  <div class="kpi"><span class="kpi__label">{% icon "calendar" %}دوره</span><span class="kpi__value kpi__value--text">{% if s.starts_on %}{{ s.starts_on|jdate }} تا {{ s.ends_on|jdate }}{% else %}پس از پرداخت{% endif %}</span>{% if s.days_left is not None %}<span class="t-caption">{{ s.days_left|fa_num }} روز مانده</span>{% endif %}</div>
+  <div class="kpi"><span class="kpi__label">{% icon "wallet" %}مبلغ</span><span class="kpi__value kpi__value--text">{{ s.total_toman|toman }}</span>{% if s.discount_toman %}<span class="t-caption">{{ s.discount_toman|toman }} تخفیف{% if s.discount_label %} — {{ s.discount_label }}{% endif %}</span>{% endif %}</div>
+  <div class="kpi"><span class="kpi__label">{% icon "wrench" %}سرویس دوره‌ای</span><span class="kpi__value">{{ s.visits_done|fa_num }} از {{ s.benefits.visits_total|fa_num }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "trend" %}صرفه‌جویی مشتری</span><span class="kpi__value kpi__value--text">{{ s.saved_toman|toman }}</span><span class="t-caption">{{ s.claims|length|fa_num }} تعمیر</span></div>
+</div>
+<section class="card mt-4"><div class="card__head"><h2>سرویس‌های دوره‌ای</h2></div><div class="card__body">{% if s.visits %}<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">نوبت</th><th scope="col">موعد</th><th scope="col">وضعیت</th><th scope="col"></th></tr></thead><tbody>
+      {% for v in s.visits %}<tr><td>{{ v.seq|fa_num }}</td><td>{{ v.due_on|jdate }}{% if v.done_on %}<div class="cell-sub">انجام: {{ v.done_on|jdate }}</div>{% endif %}</td><td><span class="badge {% if v.status == "done" %}badge-success{% elif v.status == "requested" or v.overdue %}badge-warning{% elif v.status == "missed" %}badge-danger{% endif %}">{{ v.status_label }}{% if v.overdue %} — عقب‌افتاده{% endif %}</span>{% if v.ticket %}<div class="cell-sub"><a href="/repairs/{{ v.ticket.id }}"><bdi class="ltr">{{ v.ticket.code }}</bdi></a></div>{% endif %}{% if v.note %}<div class="cell-sub">{{ v.note }}</div>{% endif %}</td>
+        <td>{% if s.can.sell and not v.ticket and s.status == "active" %}<form method="post" action="/care/visits" class="row">{% csrf_token %}<input type="hidden" name="id" value="{{ v.id }}"><input type="hidden" name="next" value="/care/s/{{ s.id }}">{% if v.status != "done" %}<button class="btn btn-soft btn-sm" name="status" value="done">انجام شد</button>{% endif %}{% if v.status == "planned" %}<button class="btn btn-ghost btn-sm" name="status" value="missed">از دست رفت</button>{% else %}<button class="btn btn-ghost btn-sm" name="status" value="planned">برگرداندن</button>{% endif %}</form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="t-small t-muted">{% if s.status == "awaiting_payment" %}پس از پرداخت زمان‌بندی می‌شود.{% else %}این طرح سرویس دوره‌ای ندارد.{% endif %}</p>{% endif %}</div></section>
+<div class="grid grid-2 mt-4" style="align-items:start">
+  <div class="stack">
+    <section class="card"><div class="card__head"><h2>مزایای ثبت‌شده در زمان خرید</h2></div><div class="card__body"><ul class="plain-list">
+      <li class="row row-between"><span>اجرت تعمیر</span><b>{% if s.benefits.labor_covered %}رایگان{% else %}—{% endif %}</b></li>
+      <li class="row row-between"><span>تخفیف قطعه</span><b>{% if s.benefits.parts_discount_pct %}{{ s.benefits.parts_discount_pct|fa_num }}٪{% else %}—{% endif %}</b></li>
+      <li class="row row-between"><span>ایاب‌وذهاب / کارشناسی در محل</span><b>{% if s.benefits.onsite_free %}رایگان{% else %}—{% endif %}</b></li>
+      <li class="row row-between"><span>اولویت در صف تعمیر</span><b>{% if s.benefits.priority %}دارد{% else %}—{% endif %}</b></li>
+      <li class="row row-between"><span>سقف تعمیر تحت پوشش</span><b>{% if s.benefits.repairs_limit %}{{ s.benefits.repairs_limit|fa_num }} بار{% else %}بدون سقف{% endif %}</b></li></ul></div></section>
+    <section class="card"><div class="card__head"><h2>تعمیرهای تحت پوشش</h2></div><div class="card__body">{% if s.claims %}<ul class="plain-list">{% for c in s.claims %}<li class="row row-between row-wrap"><a href="/repairs/{{ c.ticket.id }}"><bdi class="ltr">{{ c.ticket.code }}</bdi></a><span class="cell-sub">اجرت {{ c.labor_saved_toman|toman }} · قطعه {{ c.parts_saved_toman|toman }} · {{ c.created_at|jdate }}</span></li>{% endfor %}</ul>{% else %}<p class="t-small t-muted">—</p>{% endif %}</div></section>
+  </div>
+  <div class="stack">
+    <section class="card"><div class="card__head"><h2>پرداخت و صورتحساب</h2></div><div class="card__body"><ul class="plain-list">
+      {% for x in s.payments %}<li class="row row-between"><span>پرداخت آنلاین · {{ x.created_at|jdate }}</span><span>{{ x.amount_toman|toman }} <span class="badge">{{ x.status_label }}</span></span></li>{% endfor %}
+      {% for x in s.receipts %}<li class="row row-between"><span>دریافت · {{ x.received_on|jdate }}</span><span>{{ x.amount_toman|toman }}</span></li>{% endfor %}
+      {% for x in s.invoices %}<li class="row row-between"><a href="/finance/invoices/{{ x.id }}">صورتحساب <bdi class="ltr">{{ x.number }}</bdi></a><span>{{ x.total_toman|toman }}</span></li>{% endfor %}
+      {% for x in s.refunds %}<li class="row row-between"><span>استرداد</span><span>{{ x.amount_toman|toman }} <span class="badge">{{ x.status_label }}</span></span></li>{% endfor %}
+      {% if not s.payments and not s.receipts and not s.invoices %}<li class="t-small t-muted">هنوز پرداختی ثبت نشده است{% if s.hold_until %} — مهلت تا {{ s.hold_until|jdatetime }}{% endif %}.</li>{% endif %}</ul>
+      {% if s.renewed_from %}<p class="t-caption mt-3">تمدیدِ <a href="/care/s/{{ s.renewed_from.id }}"><bdi class="ltr">{{ s.renewed_from.code }}</bdi></a></p>{% endif %}{% if s.renewal %}<p class="t-caption mt-3">تمدید شده با <a href="/care/s/{{ s.renewal.id }}"><bdi class="ltr">{{ s.renewal.code }}</bdi></a></p>{% endif %}
+      {% if s.close_reason %}<p class="t-caption mt-3">دلیل بسته شدن: {{ s.close_reason }}</p>{% endif %}</div></section>
+    <section class="card"><div class="card__head"><h2>رویدادها</h2></div><div class="card__body">{% if s.events %}<ul class="plain-list">{% for e in s.events %}<li><b>{{ e.kind_label }}</b> <span class="cell-sub">{{ e.created_at|jdatetime }}{% if e.actor %} · {{ e.actor }}{% endif %}</span>{% if e.body %}<div class="t-small">{{ e.body }}</div>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="t-small t-muted">—</p>{% endif %}</div></section>
+  </div>
+</div>
+{% if s.can.sell %}
+<template id="drawer-receipt"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-rc"><div class="drawer__head"><h2 id="dr-rc" class="t-h4">{% icon "wallet" %} ثبت دریافت</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/care/s/{{ s.id }}/receipt">{% csrf_token %}
+    <fieldset class="fieldset-plain"><legend class="field__label">روش</legend><div class="row row-wrap">{% for k, label in methods %}<label class="check"><input type="radio" name="method" value="{{ k }}" {% if forloop.first %}checked{% endif %}>{{ label }}</label>{% endfor %}</div></fieldset>
+    <div class="field"><label class="field__label" for="rc-a">مبلغ (تومان)<span class="req">*</span></label><input id="rc-a" name="amount" class="input input-ltr" inputmode="numeric" data-money value="{{ s.total_toman }}" required></div>
+    <div class="field"><label class="field__label" for="rc-r">شماره‌ی پیگیری / مرجع</label><input id="rc-r" name="reference" class="input input-ltr"></div>
+    <p class="t-caption">با دریافت کامل مبلغ، طرح فعال و صورتحساب آن صادر می‌شود. به مجوز ثبت دریافت مالی نیاز دارد.</p>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-success">{% icon "check" %}ثبت دریافت</button></div></form></aside></div></template>
+<template id="drawer-waive"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-wv"><div class="drawer__head"><h2 id="dr-wv" class="t-h4">برداشتن دوره‌ی انتظار</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/care/s/{{ s.id }}/waive">{% csrf_token %}
+    <div class="field"><label class="field__label" for="wv-n">دلیل<span class="req">*</span></label><input id="wv-n" name="note" class="input" required placeholder="مثلاً دستگاه کارشناسی حضوری شد و سالم بود"></div>
+    <p class="t-caption">پوشش تعمیر از امروز برقرار می‌شود. در لاگ تغییرات ثبت می‌شود.</p>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">ثبت</button></div></form></aside></div></template>
+<template id="drawer-note"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-nt"><div class="drawer__head"><h2 id="dr-nt" class="t-h4">یادداشت داخلی</h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/care/s/{{ s.id }}/note">{% csrf_token %}
+    <div class="field"><label class="field__label" for="nt-b">یادداشت<span class="req">*</span></label><textarea id="nt-b" name="body" class="textarea" rows="4" maxlength="300" required></textarea></div>
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-primary">ثبت</button></div></form></aside></div></template>
+<template id="drawer-cancel"><div class="overlay drawer-overlay"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-cn"><div class="drawer__head"><h2 id="dr-cn" class="t-h4">لغو طرح <bdi class="ltr">{{ s.code }}</bdi></h2><button class="icon-btn" data-close aria-label="بستن">{% icon "close" %}</button></div>
+  <form class="drawer__body stack" method="post" action="/care/s/{{ s.id }}/cancel">{% csrf_token %}
+    <div class="field"><label class="field__label" for="cn-r">دلیل<span class="req">*</span></label><input id="cn-r" name="reason" class="input" required></div>
+    {% if s.status == "active" %}<label class="check"><input type="checkbox" name="refund" value="1" {% if s.refundable %}checked{% endif %}>بازگشت وجه به مشتری (به صف استرداد می‌رود و صورتحساب برگشتی صادر می‌شود)</label>
+    <p class="t-caption">{% if s.refundable %}این طرح در مهلت انصراف است و هنوز استفاده نشده.{% else %}این طرح بیرون از مهلت انصراف است یا از آن استفاده شده؛ بازگشت وجه تصمیم شماست.{% endif %}</p>{% endif %}
+    <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-danger">لغو طرح</button></div></form></aside></div></template>
+{% endif %}
+{% endblock %}

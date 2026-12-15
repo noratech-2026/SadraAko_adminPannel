@@ -1,0 +1,17 @@
+{% extends "console/shell.html" %}
+{% block title %}طرح‌های فروخته‌شده{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های طرح مراقبت" %}
+<form class="filter-bar card card-pad-sm mt-4" method="get" action="/care/list" aria-label="جست‌وجوی طرح‌ها"><label class="sr-only" for="cq">کد طرح، سریال، نام یا موبایل</label><input id="cq" name="q" class="input" type="search" value="{{ f.q }}" placeholder="کد طرح، سریال، نام یا موبایل…">
+  <select name="status" class="select" aria-label="وضعیت"><option value="">همه‌ی وضعیت‌ها</option>{% for o in data.statuses %}<option value="{{ o.value }}" {% if o.value == f.status %}selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+  <select name="plan" class="select" aria-label="سطح"><option value="">همه‌ی سطح‌ها</option>{% for o in data.plans %}<option value="{{ o.code }}" {% if o.code == f.plan %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>
+  <button class="btn btn-secondary btn-sm">{% icon "filter" %}اعمال</button>
+  {% if data.can.sell %}<a class="btn btn-primary btn-sm" href="/care/sell">{% icon "plus" %}فروش طرح</a>{% endif %}</form>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">طرح‌های مراقبت</caption><thead><tr><th scope="col">طرح</th><th scope="col">دستگاه</th><th scope="col">مشتری</th><th scope="col">وضعیت</th><th scope="col">پایان</th><th scope="col" class="num">مبلغ</th></tr></thead><tbody>
+  {% for s in data.items %}<tr><td><a class="cell-main" href="/care/s/{{ s.id }}"><bdi class="ltr">{{ s.code }}</bdi></a><div class="cell-sub">{{ s.plan.name }} · {{ s.months|fa_num }} ماهه · {{ s.source_label }}</div></td>
+    <td><bdi class="ltr">{{ s.device.model }}</bdi><div class="cell-sub"><bdi class="ltr">{{ s.device.serial }}</bdi></div></td>
+    <td>{{ s.device.owner.name }}<div class="cell-sub"><bdi class="ltr">{{ s.device.owner.phone|phone }}</bdi></div></td>
+    <td><span class="badge badge-dot badge-{{ s.tone }}">{{ s.phase_label }}</span></td>
+    <td>{% if s.ends_on %}{{ s.ends_on|jdate }}{% else %}—{% endif %}</td><td class="num">{{ s.total_toman|toman }}</td></tr>{% endfor %}</tbody></table></div>
+{% include "console/partials/_pagination.html" %}
+{% else %}<p class="t-muted mt-4">طرحی با این شرط پیدا نشد.</p>{% endif %}
+{% endblock %}

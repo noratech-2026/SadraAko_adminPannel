@@ -1,0 +1,13 @@
+{% extends "console/shell.html" %}
+{% block title %}سرویس‌های دوره‌ای{% endblock %}
+{% block content %}{% include "console/partials/_section_tabs.html" with tabs_label="بخش‌های طرح مراقبت" %}
+<p class="t-small t-muted mt-4">درخواست‌های مشتریان و سرویس‌هایی که موعدشان تا ۳۰ روز دیگر است یا گذشته. درخواست مشتری یک پرونده‌ی تعمیر «سرویس دوره‌ای» می‌سازد و با تحویل همان پرونده خودکار «انجام‌شده» می‌شود.</p>
+{% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">سرویس‌های دوره‌ای</caption><thead><tr><th scope="col">موعد</th><th scope="col">دستگاه</th><th scope="col">مشتری</th><th scope="col">طرح</th><th scope="col">وضعیت</th><th scope="col"></th></tr></thead><tbody>
+  {% for v in data.items %}<tr><td>{{ v.due_on|jdate }}<div class="cell-sub">نوبت {{ v.seq|fa_num }}</div></td>
+    <td><bdi class="ltr">{{ v.subscription.device.model }}</bdi><div class="cell-sub"><bdi class="ltr">{{ v.subscription.device.serial }}</bdi></div></td>
+    <td>{{ v.subscription.device.owner.name }}<div class="cell-sub"><bdi class="ltr">{{ v.subscription.device.owner.phone|phone }}</bdi></div></td>
+    <td><a href="/care/s/{{ v.subscription.id }}"><bdi class="ltr">{{ v.subscription.code }}</bdi></a><div class="cell-sub">{{ v.subscription.plan }}</div></td>
+    <td><span class="badge {% if v.status == "requested" %}badge-primary{% elif v.overdue %}badge-warning{% endif %}">{{ v.status_label }}{% if v.overdue %} — عقب‌افتاده{% endif %}</span>{% if v.ticket %}<div class="cell-sub"><a href="/repairs/{{ v.ticket.id }}"><bdi class="ltr">{{ v.ticket.code }}</bdi></a></div>{% endif %}</td>
+    <td>{% if data.can.sell and not v.ticket %}<form method="post" action="/care/visits" class="row">{% csrf_token %}<input type="hidden" name="id" value="{{ v.id }}"><button class="btn btn-soft btn-sm" name="status" value="done">انجام شد</button><button class="btn btn-ghost btn-sm" name="status" value="missed">از دست رفت</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="t-muted mt-4">سرویس دوره‌ای نزدیکی نیست.</p>{% endif %}
+{% endblock %}

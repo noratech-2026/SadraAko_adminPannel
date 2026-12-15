@@ -1,0 +1,938 @@
+{
+ "/care/overview": {
+  "active": 4,
+  "awaiting": 1,
+  "ending": 0,
+  "sold_30d": 4,
+  "revenue_30d_toman": 57875000,
+  "renewal_rate": null,
+  "visits_overdue": 0,
+  "visits_requested": 0,
+  "claims": 0,
+  "claims_cost_toman": 0,
+  "by_plan": [
+   {
+    "plan__name": "پایه",
+    "plan__accent": "bronze",
+    "n": 1
+   },
+   {
+    "plan__name": "پلاس",
+    "plan__accent": "silver",
+    "n": 2
+   },
+   {
+    "plan__name": "کامل",
+    "plan__accent": "gold",
+    "n": 1
+   }
+  ],
+  "can": {
+   "view": true,
+   "sell": true,
+   "plans": true
+  }
+ },
+ "/care/subscriptions": {
+  "items": [
+   {
+    "id": 5,
+    "code": "SA-CR-FPR9EA",
+    "plan": {
+     "code": "plus",
+     "name": "پلاس",
+     "accent": "silver"
+    },
+    "months": 6,
+    "status": "active",
+    "status_label": "فعال",
+    "phase": "running",
+    "phase_label": "فعال",
+    "tone": "badge-success",
+    "source": "staff",
+    "source_label": "فروش حضوری",
+    "list_toman": 13500000,
+    "discount_toman": 2025000,
+    "discount_label": "خرید در دوره‌ی گارانتی",
+    "total_toman": 11475000,
+    "starts_on": "2026-12-15",
+    "ends_on": "2027-06-13",
+    "cover_from": "2026-12-15",
+    "hold_until": null,
+    "paid_at": "2026-12-15T09:05:37.284341+00:00",
+    "created_at": "2026-12-15T09:05:37.277515+00:00",
+    "device": {
+     "id": 19,
+     "passport_code": "SA-K7RA-DN5Z-PYJH",
+     "serial": "DEMO-C0009",
+     "model": "Soprano Titanium",
+     "warranty_until": "2027-12-14",
+     "owner": {
+      "id": 28,
+      "name": "دکتر سارا مرادی (آزمایشی)",
+      "phone": "+989121000211"
+     }
+    }
+   },
+   {
+    "id": 4,
+    "code": "SA-CR-A78Y3G",
+    "plan": {
+     "code": "basic",
+     "name": "پایه",
+     "accent": "bronze"
+    },
+    "months": 3,
+    "status": "active",
+    "status_label": "فعال",
+    "phase": "waiting",
+    "phase_label": "فعال — دوره‌ی انتظار تعمیر",
+    "tone": "badge-primary",
+    "source": "staff",
+    "source_label": "فروش حضوری",
+    "list_toman": 4500000,
+    "discount_toman": 0,
+    "discount_label": "",
+    "total_toman": 4500000,
+    "starts_on": "2026-12-15",
+    "ends_on": "2027-03-14",
+    "cover_from": "2026-12-29",
+    "hold_until": null,
+    "paid_at": "2026-12-15T09:05:37.260028+00:00",
+    "created_at": "2026-12-15T09:05:37.253132+00:00",
+    "device": {
+     "id": 4,
+     "passport_code": "SA-EB9E-02Z5-MB31",
+     "serial": "PSP-23-0918",
+     "model": "PicoSure Pro",
+     "warranty_until": null,
+     "owner": {
+      "id": 6,
+      "name": "دکتر نگار رحیمی",
+      "phone": "+989121000302"
+     }
+    }
+   }
+  ],
+  "page": 1,
+  "page_size": 25,
+  "total": 2,
+  "can": {
+   "view": true,
+   "sell": true,
+   "plans": true
+  },
+  "statuses": [
+   {
+    "value": "running",
+    "label": "در حال پوشش"
+   },
+   {
+    "value": "ending",
+    "label": "رو به پایان"
+   },
+   {
+    "value": "awaiting_payment",
+    "label": "در انتظار پرداخت"
+   },
+   {
+    "value": "active",
+    "label": "فعال"
+   },
+   {
+    "value": "expired",
+    "label": "پایان‌یافته"
+   },
+   {
+    "value": "cancelled",
+    "label": "لغوشده"
+   },
+   {
+    "value": "refunded",
+    "label": "بازپرداخت‌شده"
+   }
+  ],
+  "plans": [
+   {
+    "code": "basic",
+    "name": "پایه"
+   },
+   {
+    "code": "plus",
+    "name": "پلاس"
+   },
+   {
+    "code": "full",
+    "name": "کامل"
+   }
+  ]
+ },
+ "/care/subscriptions/5": {
+  "id": 5,
+  "code": "SA-CR-FPR9EA",
+  "plan": {
+   "code": "plus",
+   "name": "پلاس",
+   "accent": "silver"
+  },
+  "months": 6,
+  "status": "active",
+  "status_label": "فعال",
+  "phase": "running",
+  "phase_label": "فعال",
+  "tone": "badge-success",
+  "source": "staff",
+  "source_label": "فروش حضوری",
+  "list_toman": 13500000,
+  "discount_toman": 2025000,
+  "discount_label": "خرید در دوره‌ی گارانتی",
+  "total_toman": 11475000,
+  "starts_on": "2026-12-15",
+  "ends_on": "2027-06-13",
+  "cover_from": "2026-12-15",
+  "hold_until": null,
+  "paid_at": "2026-12-15T09:05:37.284341+00:00",
+  "created_at": "2026-12-15T09:05:37.277515+00:00",
+  "device": {
+   "id": 19,
+   "passport_code": "SA-K7RA-DN5Z-PYJH",
+   "serial": "DEMO-C0009",
+   "model": "Soprano Titanium",
+   "warranty_until": "2027-12-14",
+   "owner": {
+    "id": 28,
+    "name": "دکتر سارا مرادی (آزمایشی)",
+    "phone": "+989121000211"
+   }
+  },
+  "benefits": {
+   "visits_total": 2,
+   "labor_covered": true,
+   "parts_discount_pct": 20,
+   "onsite_free": false,
+   "priority": true,
+   "repairs_limit": null
+  },
+  "visits": [
+   {
+    "id": 8,
+    "seq": 1,
+    "due_on": "2027-01-29",
+    "done_on": null,
+    "status": "planned",
+    "status_label": "برنامه‌ریزی‌شده",
+    "note": "",
+    "ticket": null,
+    "overdue": false
+   },
+   {
+    "id": 9,
+    "seq": 2,
+    "due_on": "2027-04-29",
+    "done_on": null,
+    "status": "planned",
+    "status_label": "برنامه‌ریزی‌شده",
+    "note": "",
+    "ticket": null,
+    "overdue": false
+   }
+  ],
+  "visits_done": 0,
+  "days_left": 181,
+  "progress": 0,
+  "saved_toman": 0,
+  "waiting": false,
+  "refundable": true,
+  "close_reason": "",
+  "closed_at": null,
+  "created_by": "+989121000101",
+  "renewed_from": null,
+  "renewal": null,
+  "claims": [],
+  "events": [
+   {
+    "kind": "activated",
+    "kind_label": "فعال‌سازی",
+    "body": "از ۲۴ آذر ۱۴۰۵ تا ۲۳ خرداد ۱۴۰۶.",
+    "actor": "+989121000101",
+    "created_at": "2026-12-15T09:05:37.285986+00:00"
+   },
+   {
+    "kind": "paid",
+    "kind_label": "پرداخت",
+    "body": "دریافت کارت‌خوان، رسید SA-RC-94HDSNLE.",
+    "actor": "+989121000101",
+    "created_at": "2026-12-15T09:05:37.283984+00:00"
+   },
+   {
+    "kind": "created",
+    "kind_label": "ثبت",
+    "body": "پلاس ۶ ماهه ثبت شد و منتظر پرداخت است.",
+    "actor": "+989121000101",
+    "created_at": "2026-12-15T09:05:37.278176+00:00"
+   }
+  ],
+  "payments": [],
+  "receipts": [
+   {
+    "id": 29,
+    "amount_toman": 11475000,
+    "received_on": "2026-12-15"
+   }
+  ],
+  "invoices": [
+   {
+    "id": 27,
+    "number": "SA-1405-00027",
+    "total_toman": 11475000
+   }
+  ],
+  "refunds": [],
+  "can": {
+   "view": true,
+   "sell": true,
+   "plans": true
+  }
+ },
+ "/care/subscriptions/4": {
+  "id": 4,
+  "code": "SA-CR-A78Y3G",
+  "plan": {
+   "code": "basic",
+   "name": "پایه",
+   "accent": "bronze"
+  },
+  "months": 3,
+  "status": "active",
+  "status_label": "فعال",
+  "phase": "waiting",
+  "phase_label": "فعال — دوره‌ی انتظار تعمیر",
+  "tone": "badge-primary",
+  "source": "staff",
+  "source_label": "فروش حضوری",
+  "list_toman": 4500000,
+  "discount_toman": 0,
+  "discount_label": "",
+  "total_toman": 4500000,
+  "starts_on": "2026-12-15",
+  "ends_on": "2027-03-14",
+  "cover_from": "2026-12-29",
+  "hold_until": null,
+  "paid_at": "2026-12-15T09:05:37.260028+00:00",
+  "created_at": "2026-12-15T09:05:37.253132+00:00",
+  "device": {
+   "id": 4,
+   "passport_code": "SA-EB9E-02Z5-MB31",
+   "serial": "PSP-23-0918",
+   "model": "PicoSure Pro",
+   "warranty_until": null,
+   "owner": {
+    "id": 6,
+    "name": "دکتر نگار رحیمی",
+    "phone": "+989121000302"
+   }
+  },
+  "benefits": {
+   "visits_total": 1,
+   "labor_covered": false,
+   "parts_discount_pct": 10,
+   "onsite_free": false,
+   "priority": false,
+   "repairs_limit": null
+  },
+  "visits": [
+   {
+    "id": 7,
+    "seq": 1,
+    "due_on": "2027-01-29",
+    "done_on": null,
+    "status": "planned",
+    "status_label": "برنامه‌ریزی‌شده",
+    "note": "",
+    "ticket": null,
+    "overdue": false
+   }
+  ],
+  "visits_done": 0,
+  "days_left": 90,
+  "progress": 0,
+  "saved_toman": 0,
+  "waiting": true,
+  "refundable": true,
+  "close_reason": "",
+  "closed_at": null,
+  "created_by": "+989121000101",
+  "renewed_from": null,
+  "renewal": null,
+  "claims": [],
+  "events": [
+   {
+    "kind": "activated",
+    "kind_label": "فعال‌سازی",
+    "body": "از ۲۴ آذر ۱۴۰۵ تا ۲۳ اسفند ۱۴۰۵. پوشش تعمیر از ۸ دی ۱۴۰۵ (دوره‌ی انتظار ۱۴ روز).",
+    "actor": "+989121000101",
+    "created_at": "2026-12-15T09:05:37.261315+00:00"
+   },
+   {
+    "kind": "paid",
+    "kind_label": "پرداخت",
+    "body": "دریافت کارت‌خوان، رسید SA-RC-NQZPBCWY.",
+    "actor": "+989121000101",
+    "created_at": "2026-12-15T09:05:37.259594+00:00"
+   },
+   {
+    "kind": "created",
+    "kind_label": "ثبت",
+    "body": "پایه ۳ ماهه ثبت شد و منتظر پرداخت است.",
+    "actor": "+989121000101",
+    "created_at": "2026-12-15T09:05:37.253777+00:00"
+   }
+  ],
+  "payments": [],
+  "receipts": [
+   {
+    "id": 28,
+    "amount_toman": 4500000,
+    "received_on": "2026-12-15"
+   }
+  ],
+  "invoices": [
+   {
+    "id": 26,
+    "number": "SA-1405-00026",
+    "total_toman": 4500000
+   }
+  ],
+  "refunds": [],
+  "can": {
+   "view": true,
+   "sell": true,
+   "plans": true
+  }
+ },
+ "/care/visits": {
+  "items": [],
+  "can": {
+   "view": true,
+   "sell": true,
+   "plans": true
+  }
+ },
+ "/care/plans": {
+  "items": [
+   {
+    "id": 1,
+    "code": "basic",
+    "name": "پایه",
+    "tagline": "سرویس منظم و خیال راحت",
+    "accent": "bronze",
+    "rank": 1,
+    "labor_covered": false,
+    "parts_discount_pct": 10,
+    "onsite_free": false,
+    "priority": false,
+    "response_hours": null,
+    "repairs_limit": null,
+    "highlights": [
+     "چک‌لیست سلامت دستگاه در هر سرویس",
+     "یادآوری خودکار موعد سرویس"
+    ],
+    "tax_category": "technical",
+    "is_featured": false,
+    "is_active": true,
+    "lines": [
+     [
+      "سرویس دوره‌ای، تمیزکاری و کالیبراسیون",
+      true
+     ],
+     [
+      "اجرت تعمیر رایگان",
+      false
+     ],
+     [
+      "۱۰٪ تخفیف قطعه در تعمیر",
+      true
+     ],
+     [
+      "اولویت در صف تعمیر",
+      false
+     ],
+     [
+      "اعزام کارشناس بدون هزینه",
+      false
+     ]
+    ],
+    "prices": [
+     {
+      "months": 3,
+      "category_id": null,
+      "category": "",
+      "price_toman": 4500000,
+      "value_toman": 6000000,
+      "visits": 1,
+      "is_active": true
+     },
+     {
+      "months": 6,
+      "category_id": null,
+      "category": "",
+      "price_toman": 8000000,
+      "value_toman": 11500000,
+      "visits": 1,
+      "is_active": true
+     },
+     {
+      "months": 12,
+      "category_id": null,
+      "category": "",
+      "price_toman": 14000000,
+      "value_toman": 21000000,
+      "visits": 2,
+      "is_active": true
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "code": "plus",
+    "name": "پلاس",
+    "tagline": "اجرت تعمیر رایگان و اولویت در صف",
+    "accent": "silver",
+    "rank": 2,
+    "labor_covered": true,
+    "parts_discount_pct": 20,
+    "onsite_free": false,
+    "priority": true,
+    "response_hours": 48,
+    "repairs_limit": null,
+    "highlights": [
+     "چک‌لیست سلامت دستگاه در هر سرویس",
+     "کالیبراسیون انرژی در سرویس دوره‌ای"
+    ],
+    "tax_category": "technical",
+    "is_featured": true,
+    "is_active": true,
+    "lines": [
+     [
+      "سرویس دوره‌ای، تمیزکاری و کالیبراسیون",
+      true
+     ],
+     [
+      "اجرت تعمیر رایگان",
+      true
+     ],
+     [
+      "۲۰٪ تخفیف قطعه در تعمیر",
+      true
+     ],
+     [
+      "اولویت در صف تعمیر",
+      true
+     ],
+     [
+      "اعزام کارشناس بدون هزینه",
+      false
+     ]
+    ],
+    "prices": [
+     {
+      "months": 3,
+      "category_id": null,
+      "category": "",
+      "price_toman": 7500000,
+      "value_toman": 11000000,
+      "visits": 1,
+      "is_active": true
+     },
+     {
+      "months": 6,
+      "category_id": null,
+      "category": "",
+      "price_toman": 13500000,
+      "value_toman": 21000000,
+      "visits": 2,
+      "is_active": true
+     },
+     {
+      "months": 12,
+      "category_id": null,
+      "category": "",
+      "price_toman": 24000000,
+      "value_toman": 40000000,
+      "visits": 4,
+      "is_active": true
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "code": "full",
+    "name": "کامل",
+    "tagline": "پوشش کامل، حتی در محل شما",
+    "accent": "gold",
+    "rank": 3,
+    "labor_covered": true,
+    "parts_discount_pct": 30,
+    "onsite_free": true,
+    "priority": true,
+    "response_hours": 24,
+    "repairs_limit": null,
+    "highlights": [
+     "کالیبراسیون انرژی در سرویس دوره‌ای",
+     "گزارش سلامت دستگاه در شناسنامه"
+    ],
+    "tax_category": "technical",
+    "is_featured": false,
+    "is_active": true,
+    "lines": [
+     [
+      "سرویس دوره‌ای، تمیزکاری و کالیبراسیون",
+      true
+     ],
+     [
+      "اجرت تعمیر رایگان",
+      true
+     ],
+     [
+      "۳۰٪ تخفیف قطعه در تعمیر",
+      true
+     ],
+     [
+      "اولویت در صف تعمیر",
+      true
+     ],
+     [
+      "اعزام کارشناس بدون هزینه",
+      true
+     ]
+    ],
+    "prices": [
+     {
+      "months": 3,
+      "category_id": null,
+      "category": "",
+      "price_toman": 12000000,
+      "value_toman": 18000000,
+      "visits": 1,
+      "is_active": true
+     },
+     {
+      "months": 6,
+      "category_id": null,
+      "category": "",
+      "price_toman": 21500000,
+      "value_toman": 35000000,
+      "visits": 2,
+      "is_active": true
+     },
+     {
+      "months": 12,
+      "category_id": null,
+      "category": "",
+      "price_toman": 38000000,
+      "value_toman": 66000000,
+      "visits": 4,
+      "is_active": true
+     }
+    ]
+   }
+  ],
+  "terms": [
+   3,
+   6,
+   12
+  ],
+  "accents": [
+   {
+    "value": "bronze",
+    "label": "برنزی"
+   },
+   {
+    "value": "silver",
+    "label": "نقره‌ای"
+   },
+   {
+    "value": "gold",
+    "label": "طلایی"
+   }
+  ],
+  "categories": [
+   {
+    "id": 17,
+    "name": "CO2 فرکشنال"
+   },
+   {
+    "id": 27,
+    "name": "IPL"
+   },
+   {
+    "id": 8,
+    "name": "لیزر دایود"
+   },
+   {
+    "id": 1,
+    "name": "لیزر موهای زائد"
+   },
+   {
+    "id": 14,
+    "name": "هایفو (HIFU)"
+   },
+   {
+    "id": 23,
+    "name": "هیدرافیشیال"
+   },
+   {
+    "id": 12,
+    "name": "پیکوشور"
+   },
+   {
+    "id": 19,
+    "name": "کرایولیپولیز"
+   },
+   {
+    "id": 28,
+    "name": "DPL"
+   },
+   {
+    "id": 13,
+    "name": "Q-Switch"
+   },
+   {
+    "id": 15,
+    "name": "RF و میکرونیدلینگ فرکشنال"
+   },
+   {
+    "id": 18,
+    "name": "اربیوم"
+   },
+   {
+    "id": 9,
+    "name": "الکساندرایت"
+   },
+   {
+    "id": 24,
+    "name": "میکرودرم‌ابریژن"
+   },
+   {
+    "id": 2,
+    "name": "پیکوشور و لیزر رنگدانه"
+   },
+   {
+    "id": 20,
+    "name": "کویتیشن و RF بدن"
+   },
+   {
+    "id": 21,
+    "name": "EMS"
+   },
+   {
+    "id": 10,
+    "name": "Nd:YAG"
+   },
+   {
+    "id": 25,
+    "name": "اکسیژن‌جت"
+   },
+   {
+    "id": 16,
+    "name": "ترماژ"
+   },
+   {
+    "id": 3,
+    "name": "جوان‌سازی و سفت‌کنندگی"
+   },
+   {
+    "id": 29,
+    "name": "ماسک LED"
+   },
+   {
+    "id": 26,
+    "name": "اسکنر پوست"
+   },
+   {
+    "id": 11,
+    "name": "ترکیبی"
+   },
+   {
+    "id": 4,
+    "name": "لیزر فرکشنال"
+   },
+   {
+    "id": 22,
+    "name": "لیزر لیپو"
+   },
+   {
+    "id": 5,
+    "name": "لاغری و فرم‌دهی"
+   },
+   {
+    "id": 6,
+    "name": "پاک‌سازی و مراقبت پوست"
+   },
+   {
+    "id": 7,
+    "name": "IPL و نوردرمانی"
+   }
+  ],
+  "tax_categories": [
+   {
+    "id": "devices",
+    "name": "دستگاه لیزر و زیبایی"
+   },
+   {
+    "id": "parts",
+    "name": "قطعات و لوازم مصرفی"
+   },
+   {
+    "id": "repair",
+    "name": "خدمات تعمیر و اورهال"
+   },
+   {
+    "id": "technical",
+    "name": "کارشناسی و خدمات فنی"
+   },
+   {
+    "id": "shipping",
+    "name": "حمل و ارسال کالا"
+   },
+   {
+    "id": "training",
+    "name": "دوره‌ی آموزشی"
+   }
+  ],
+  "can": {
+   "view": true,
+   "sell": true,
+   "plans": true
+  }
+ },
+ "/care/quote": {
+  "device": {
+   "id": 15,
+   "passport_code": "SA-QVS1-4WE0-9C84",
+   "serial": "DEMO-A0005",
+   "model": "Soprano Titanium",
+   "warranty_until": "2027-12-14",
+   "owner": {
+    "id": 25,
+    "name": "مشتری آزمایشی دوم",
+    "phone": "+989121000202"
+   }
+  },
+  "blocked": "",
+  "cover": null,
+  "plans": [
+   {
+    "id": 1,
+    "name": "پایه",
+    "accent": "bronze",
+    "terms": [
+     {
+      "months": 3,
+      "label": "۳ ماهه",
+      "visits": 1,
+      "list_toman": 4500000,
+      "discount_toman": 675000,
+      "discount_pct": 15,
+      "total_toman": 3825000,
+      "renewing": false
+     },
+     {
+      "months": 6,
+      "label": "۶ ماهه",
+      "visits": 1,
+      "list_toman": 8000000,
+      "discount_toman": 1200000,
+      "discount_pct": 15,
+      "total_toman": 6800000,
+      "renewing": false
+     },
+     {
+      "months": 12,
+      "label": "یک‌ساله",
+      "visits": 2,
+      "list_toman": 14000000,
+      "discount_toman": 2100000,
+      "discount_pct": 15,
+      "total_toman": 11900000,
+      "renewing": false
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "name": "پلاس",
+    "accent": "silver",
+    "terms": [
+     {
+      "months": 3,
+      "label": "۳ ماهه",
+      "visits": 1,
+      "list_toman": 7500000,
+      "discount_toman": 1125000,
+      "discount_pct": 15,
+      "total_toman": 6375000,
+      "renewing": false
+     },
+     {
+      "months": 6,
+      "label": "۶ ماهه",
+      "visits": 2,
+      "list_toman": 13500000,
+      "discount_toman": 2025000,
+      "discount_pct": 15,
+      "total_toman": 11475000,
+      "renewing": false
+     },
+     {
+      "months": 12,
+      "label": "یک‌ساله",
+      "visits": 4,
+      "list_toman": 24000000,
+      "discount_toman": 3600000,
+      "discount_pct": 15,
+      "total_toman": 20400000,
+      "renewing": false
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "name": "کامل",
+    "accent": "gold",
+    "terms": [
+     {
+      "months": 3,
+      "label": "۳ ماهه",
+      "visits": 1,
+      "list_toman": 12000000,
+      "discount_toman": 1800000,
+      "discount_pct": 15,
+      "total_toman": 10200000,
+      "renewing": false
+     },
+     {
+      "months": 6,
+      "label": "۶ ماهه",
+      "visits": 2,
+      "list_toman": 21500000,
+      "discount_toman": 3225000,
+      "discount_pct": 15,
+      "total_toman": 18275000,
+      "renewing": false
+     },
+     {
+      "months": 12,
+      "label": "یک‌ساله",
+      "visits": 4,
+      "list_toman": 38000000,
+      "discount_toman": 5700000,
+      "discount_pct": 15,
+      "total_toman": 32300000,
+      "renewing": false
+     }
+    ]
+   }
+  ]
+ }
+}
