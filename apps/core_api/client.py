@@ -97,6 +97,10 @@ def _forward_headers(request):
     headers = {}
     if request_id := request.headers.get("X-Request-ID"):
         headers["X-Request-ID"] = request_id
+    # The staff member's address, as set by our Nginx; the core trusts it only from the private network,
+    # so per-IP limits and the audit log see the person, not this container.
+    if real_ip := request.headers.get("X-Real-IP"):
+        headers["X-Real-IP"] = real_ip
     return headers
 
 

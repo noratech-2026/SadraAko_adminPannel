@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.core_api import client
 from apps.core_api.client import CoreError
 
-from .views import _pagination, _query, core_view, page
+from .views import _pagination, _query, _safe_next, core_view, page
 
 TABS = [
     ("/care", "dashboard", "نمای کلی"),
@@ -189,7 +189,7 @@ def visits(request):
             json={"status": request.POST.get("status", ""), "note": request.POST.get("note", "")},
         )
         messages.success(request, "وضعیت سرویس دوره‌ای ثبت شد.")
-        return redirect(request.POST.get("next") or "/care/visits")
+        return redirect(_safe_next(request, "/care/visits"))
     data = client.get(request, "/care/visits")
     return _page(
         request, "console/care/visits.html", "سرویس‌های دوره‌ای", [{"label": "سرویس‌های دوره‌ای"}], data=data

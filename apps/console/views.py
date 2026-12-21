@@ -106,6 +106,17 @@ def _login_next(request):
     return next_url
 
 
+def _safe_next(request, default):
+    """A posted `next` (it comes from a ?next= link, so an attacker can choose it) only if it is a path on
+    this host; otherwise the default. Keeps a save from bouncing staff to a phishing page."""
+    next_url = request.POST.get("next", "")
+    if next_url.startswith("/") and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return next_url
+    return default
+
+
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     """Step 1: phone only (+ «ارسال کد») for OTP, or phone + password as fallback."""
@@ -1238,7 +1249,7 @@ def catalog_brand_new(request):
         try:
             client.call(request, "POST", "/catalog/brands", json=values)
             messages.success(request, "برند ثبت شد.")
-            return redirect(request.POST.get("next") or "/catalog/models/new")
+            return redirect(_safe_next(request, "/catalog/models/new"))
         except CoreError as error:
             if error.status not in (403, 409, 422):
                 raise

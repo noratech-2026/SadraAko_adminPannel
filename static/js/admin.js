@@ -663,7 +663,10 @@ document.addEventListener('htmx:load', (e) => {
 });
 
 // ── resend countdown (login code page): [data-countdown] counts down then re-enables ──────────────
-document.querySelectorAll('[data-countdown]').forEach((btn) => {
+// Bound on htmx:load: hx-boost swaps <body>, so a one-off query at module load never sees the code page.
+function startCountdown(btn) {
+  if (btn.dataset.countdownBound) return;
+  btn.dataset.countdownBound = '1';
   let left = Number(btn.dataset.countdown) || 0;
   if (left <= 0) return;
   const label = btn.dataset.countdownLabel || 'ارسال مجدد کد';
@@ -678,4 +681,10 @@ document.querySelectorAll('[data-countdown]').forEach((btn) => {
     setTimeout(tick, 1000);
   };
   tick();
-});
+}
+const startCountdowns = (root) => {
+  if (root.matches?.('[data-countdown]')) startCountdown(root);
+  root.querySelectorAll?.('[data-countdown]').forEach(startCountdown);
+};
+startCountdowns(document);
+document.addEventListener('htmx:load', (e) => startCountdowns(e.target));
