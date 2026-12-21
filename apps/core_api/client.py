@@ -24,10 +24,27 @@ def _transport():
     return None
 
 
+# One client per process: httpx.Client is thread-safe and pools connections, so a console page that
+# makes several API calls (or /me + data) reuses the TCP connection to the core instead of paying a
+# handshake per call. Headers (Authorization, X-Request-ID) stay per-request. The client is rebuilt
+# only when the transport changes (tests swap in a fresh MockTransport per case).
+_client = None
+_client_transport = object()
+
+
 def _http():
-    return httpx.Client(
-        base_url=settings.CORE_API_URL, timeout=settings.CORE_API_TIMEOUT, transport=_transport()
-    )
+    global _client, _client_transport
+    transport = _transport()
+    if _client is None or transport is not _client_transport:
+        if _client is not None:
+            _client.close()
+        _client = httpx.Client(
+            base_url=settings.CORE_API_URL,
+            timeout=settings.CORE_API_TIMEOUT,
+            transport=transport,
+        )
+        _client_transport = transport
+    return _client
 
 
 def _raise_for(response):
@@ -43,10 +60,10 @@ def _raise_for(response):
 
 
 def login(request, phone, password):
-    with _http() as http:
-        response = http.post(
-            "/auth/token", json={"phone": phone, "password": password}, headers=_forward_headers(request)
-        )
+    http = _http()
+    response = http.post(
+        "/auth/token", json={"phone": phone, "password": password}, headers=_forward_headers(request)
+    )
     _raise_for(response)
     request.session.cycle_key()  # new session id at privilege change
     request.session[SESSION_KEY] = response.json()
@@ -76,15 +93,15 @@ def call(request, method, path, **kwargs):
     """JSON request as the signed-in staff member; returns the decoded body (or None for 204)."""
     if not request.session.get(SESSION_KEY):
         raise NotAuthenticated(401, "ابتدا وارد شوید.")
-    with _http() as http:
-        for attempt in (1, 2):
-            access = request.session[SESSION_KEY]["access"]
-            headers = {"Authorization": f"Bearer {access}", **_forward_headers(request)}
-            response = http.request(method, path, headers=headers, **kwargs)
-            if response.status_code == 401 and attempt == 1:
-                _refresh(request, http)
-                continue
-            break
+    http = _http()
+    for attempt in (1, 2):
+        access = request.session[SESSION_KEY]["access"]
+        headers = {"Authorization": f"Bearer {access}", **_forward_headers(request)}
+        response = http.request(method, path, headers=headers, **kwargs)
+        if response.status_code == 401 and attempt == 1:
+            _refresh(request, http)
+            continue
+        break
     if response.status_code == 401:
         request.session.flush()
     _raise_for(response)
@@ -100,17 +117,17 @@ def download(request, path, **params):
     if not request.session.get(SESSION_KEY):
         raise NotAuthenticated(401, "ابتدا وارد شوید.")
     query = {k: v for k, v in params.items() if v not in (None, "")}
-    with _http() as http:
-        for attempt in (1, 2):
-            headers = {
-                "Authorization": f"Bearer {request.session[SESSION_KEY]['access']}",
-                **_forward_headers(request),
-            }
-            response = http.get(path, params=query, headers=headers)
-            if response.status_code == 401 and attempt == 1:
-                _refresh(request, http)
-                continue
-            break
+    http = _http()
+    for attempt in (1, 2):
+        headers = {
+            "Authorization": f"Bearer {request.session[SESSION_KEY]['access']}",
+            **_forward_headers(request),
+        }
+        response = http.get(path, params=query, headers=headers)
+        if response.status_code == 401 and attempt == 1:
+            _refresh(request, http)
+            continue
+        break
     _raise_for(response)
     return (
         response.content,

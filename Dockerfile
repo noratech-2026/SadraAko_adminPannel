@@ -34,4 +34,6 @@ USER sadra
 EXPOSE 8001
 HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
   CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=2).status == 200 else 1)"
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8001", "--workers", "3", "--timeout", "30", "--access-logfile", "-"]
+# 4 workers: the BFF is I/O-bound (each page fans out to several core API calls); ~55 MB RSS/worker.
+# See ../SadraAko_main/audit/LOAD_TEST_REPORT.md.
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8001", "--workers", "4", "--timeout", "30", "--access-logfile", "-"]
