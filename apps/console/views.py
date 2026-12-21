@@ -91,23 +91,46 @@ def core_view(key):
 # ── auth ──────────────────────────────────────────────────────────────────────────────────────────────
 
 
-@require_http_methods(["GET", "POST"])
-def login_view(request):
+OTP_PHONE_KEY = "otp_login_phone"
+OTP_NEXT_KEY = "otp_login_next"
+OTP_DEV_CODE_KEY = "otp_login_dev_code"
+OTP_RESEND_KEY = "otp_login_resend_at"
+
+
+def _login_next(request):
     next_url = request.GET.get("next", "")
     if not url_has_allowed_host_and_scheme(
         next_url, allowed_hosts={request.get_host()}
     ) or next_url.startswith("/login"):
-        next_url = "/dashboard"
+        return "/dashboard"
+    return next_url
+
+
+@require_http_methods(["GET", "POST"])
+def login_view(request):
+    """Step 1: phone only (+ «ارسال کد») for OTP, or phone + password as fallback."""
+    next_url = _login_next(request)
+    method = request.GET.get("method") or request.POST.get("method") or "otp"
+    if method not in ("otp", "password"):
+        method = "otp"
     context = {
         "next": next_url,
+        "method": method,
         "phone": "",
         "test_accounts": test_accounts.accounts(settings.TEST_ACCOUNTS_PASSWORD),
     }
     if request.method == "POST":
         context["phone"] = request.POST.get("phone", "")
         try:
-            client.login(request, context["phone"], request.POST.get("password", ""))
-            return redirect(next_url)
+            if method == "password":
+                client.login(request, context["phone"], request.POST.get("password", ""))
+                return redirect(next_url)
+            data = client.request_login_code(request, context["phone"])
+            request.session[OTP_PHONE_KEY] = context["phone"]
+            request.session[OTP_NEXT_KEY] = next_url
+            request.session[OTP_DEV_CODE_KEY] = data.get("dev_code")
+            request.session[OTP_RESEND_KEY] = time.time() + data.get("resend_after", 0)
+            return redirect("/login/code")
         except CoreError as error:
             context["error"] = (
                 "تعداد تلاش‌های ورود زیاد است؛ یک دقیقه دیگر دوباره امتحان کنید."
@@ -115,6 +138,44 @@ def login_view(request):
                 else error.message
             )
     return render(request, "console/login.html", context, status=200 if "error" not in context else 400)
+
+
+@require_http_methods(["GET", "POST"])
+def login_code_view(request):
+    """Step 2: only the 6-digit code. The phone lives in the session, never in the URL."""
+    phone = request.session.get(OTP_PHONE_KEY)
+    if not phone:
+        return redirect("/login")
+    next_url = request.session.get(OTP_NEXT_KEY) or "/dashboard"
+    resend_at = request.session.get(OTP_RESEND_KEY) or 0
+    context = {
+        "next": next_url,
+        "phone": phone,
+        "dev_code": request.session.get(OTP_DEV_CODE_KEY),
+        "resend_after": max(0, int(resend_at - time.time())),
+        "error": None,
+        "info": None,
+    }
+    if request.method == "POST":
+        try:
+            if request.POST.get("resend"):
+                data = client.request_login_code(request, phone)
+                request.session[OTP_DEV_CODE_KEY] = data.get("dev_code")
+                request.session[OTP_RESEND_KEY] = time.time() + data.get("resend_after", 0)
+                context["info"] = "کد جدید پیامک شد."
+                context["resend_after"] = data.get("resend_after", 0)
+            else:
+                client.login_with_code(request, phone, request.POST.get("code", ""))
+                for key in (OTP_PHONE_KEY, OTP_NEXT_KEY, OTP_DEV_CODE_KEY, OTP_RESEND_KEY):
+                    request.session.pop(key, None)
+                return redirect(next_url)
+        except CoreError as error:
+            context["error"] = (
+                "تعداد تلاش‌های ورود زیاد است؛ یک دقیقه دیگر دوباره امتحان کنید."
+                if error.status == 429
+                else error.message
+            )
+    return render(request, "console/login_code.html", context, status=400 if context["error"] else 200)
 
 
 @require_POST

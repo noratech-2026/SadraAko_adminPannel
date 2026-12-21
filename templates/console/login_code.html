@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}ورود با کد پیامکی{% endblock %}
+{% block body_class %}is-site{% endblock %}
+{% block body %}<main id="main" tabindex="-1" class="section">
+  <div class="container" style="max-width:520px">
+    <div class="card card-pad stack">
+      <div class="row" style="justify-content:center"><img src="{% static 'assets/brand/logo-full.png' %}" alt="صدرا آکو" style="max-height:96px"></div>
+      <div style="text-align:center"><h1 class="t-h3">ورود با کد پیامکی</h1><p class="t-small t-muted mt-2">کد ۶ رقمی به <bdi class="ltr t-semibold">{{ phone }}</bdi> پیامک شد.</p></div>
+      {% if error %}<div class="alert alert-danger" role="alert">{% icon "alert" %}<div>{{ error }}</div></div>{% endif %}
+      {% if info %}<div class="alert alert-success" role="status">{% icon "check" %}<div>{{ info }}</div></div>{% endif %}
+      <form method="post" action="/login/code{% if next %}?next={{ next|urlencode }}{% endif %}" class="stack" novalidate>{% csrf_token %}
+        {% if dev_code %}<p class="t-small" style="text-align:center"><bdi class="ltr">کد آزمایشی: {{ dev_code }}</bdi> <span class="badge badge-demo">فقط محیط توسعه</span></p>{% endif %}
+        <div class="field"><label class="field__label" for="code">کد تأیید</label><input id="code" name="code" class="input input-ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9۰-۹]*" required autofocus dir="ltr" style="text-align:center;letter-spacing:.5em"></div>
+        <button class="btn btn-primary btn-block btn-lg">{% icon "login" %}ورود</button>
+      </form>
+      <form method="post" action="/login/code" class="t-caption" style="text-align:center">{% csrf_token %}
+        <button class="link-btn" name="resend" value="1" data-countdown="{{ resend_after }}" data-countdown-label="ارسال مجدد کد"{% if resend_after %} disabled{% endif %}>ارسال مجدد کد{% if resend_after %} ({{ resend_after|fa_num }} ثانیه){% endif %}</button>
+      </form>
+      <p class="t-caption" style="text-align:center"><a href="/login{% if next %}?next={{ next|urlencode }}{% endif %}">{% icon "edit" %} شماره‌ی دیگری</a> · <a href="/login{% if next %}?next={{ next|urlencode }}&amp;method=password{% endif %}">{% icon "lock" %} ورود با رمز عبور</a></p>
+      <p class="t-caption" style="text-align:center">{% icon "lock" %} هر ورود موفق یا ناموفق در لاگ امنیتی ثبت می‌شود.</p>
+    </div>
+  </div>
+</main>{% endblock %}

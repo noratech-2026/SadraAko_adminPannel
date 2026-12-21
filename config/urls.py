@@ -24,6 +24,7 @@ def health_live(request):
 urlpatterns = [
     path("health/live", health_live),
     path("login", v.login_view),
+    path("login/code", v.login_code_view),
     path("logout", v.logout_view),
     path("", v.home),
     path("dashboard", v.dashboard),

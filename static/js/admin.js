@@ -147,7 +147,8 @@ document.addEventListener('click', (e) => {
   if (!card) return;
   const form = document.querySelector('form[action^="/login"]');
   form.querySelector('#phone').value = card.dataset.fillPhone;
-  form.querySelector('#password').value = card.dataset.fillPassword;
+  const pw = form.querySelector('#password');
+  if (pw) pw.value = card.dataset.fillPassword || '';
   form.requestSubmit();
 });
 
@@ -659,4 +660,22 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('htmx:load', (e) => {
   const root = e.target.matches?.('[data-journal-editor]') ? e.target : e.target.querySelector?.('[data-journal-editor]');
   if (root && !root.dataset.bound) { root.dataset.bound = '1'; journalEditor(root, { openOverlay, closeOverlay }); }
+});
+
+// ── resend countdown (login code page): [data-countdown] counts down then re-enables ──────────────
+document.querySelectorAll('[data-countdown]').forEach((btn) => {
+  let left = Number(btn.dataset.countdown) || 0;
+  if (left <= 0) return;
+  const label = btn.dataset.countdownLabel || 'ارسال مجدد کد';
+  const tick = () => {
+    left -= 1;
+    if (left <= 0) {
+      btn.disabled = false;
+      btn.textContent = label;
+      return;
+    }
+    btn.textContent = `${label} (${new Intl.NumberFormat('fa-IR').format(left)} ثانیه)`;
+    setTimeout(tick, 1000);
+  };
+  tick();
 });

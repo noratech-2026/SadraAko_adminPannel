@@ -69,6 +69,26 @@ def login(request, phone, password):
     request.session[SESSION_KEY] = response.json()
 
 
+def request_login_code(request, phone):
+    """Admin-panel OTP step 1: ask the core to SMS a 6-digit code to a staff phone."""
+    response = _http().post(
+        "/auth/otp/request", json={"phone": phone}, headers=_forward_headers(request)
+    )
+    _raise_for(response)
+    return response.json()
+
+
+def login_with_code(request, phone, code):
+    """Admin-panel OTP step 2: a correct code stores the same JWT pair as password login."""
+    http = _http()
+    response = http.post(
+        "/auth/otp/verify", json={"phone": phone, "code": code}, headers=_forward_headers(request)
+    )
+    _raise_for(response)
+    request.session.cycle_key()  # new session id at privilege change
+    request.session[SESSION_KEY] = response.json()
+
+
 def logout(request):
     request.session.flush()
 

@@ -144,6 +144,17 @@ class FakeCore:
                 403,
                 json={"error": {"status": 403, "message": "شماره یا رمز عبور نادرست است.", "details": {}}},
             )
+        if path == "/auth/otp/request":
+            return httpx.Response(
+                200, json={"resend_after": 60, "ttl": 120, "dev_code": "123456"}
+            )
+        if path == "/auth/otp/verify":
+            if body.get("code") == "123456":
+                return httpx.Response(200, json={"access": "tok-access-one", "refresh": "tok-refresh-one"})
+            return httpx.Response(
+                422,
+                json={"error": {"status": 422, "message": "کد درست نیست.", "details": {}}},
+            )
         if path == "/auth/refresh":
             return (
                 httpx.Response(401, json={"error": {"status": 401, "message": "revoked"}})
@@ -194,9 +205,45 @@ def core(monkeypatch):
 
 @pytest.fixture
 def signed_in(client_django, core):
-    r = client_django.post("/login", {"phone": "09121000002", "password": "right-password"})
+    r = client_django.post("/login?method=password", {"phone": "09121000002", "password": "right-password"})
     assert r.status_code == 302
     return client_django
+
+
+def otp_sign_in(client_django):
+    r = client_django.post("/login", {"phone": "09121000002"})
+    assert r.status_code == 302 and r["Location"] == "/login/code"
+    page = client_django.get("/login/code")
+    assert page.status_code == 200 and "کد تأیید" in page.content.decode()
+    return client_django.post("/login/code", {"code": "123456"})
+
+
+def test_otp_login_two_pages(client, core):
+    r = otp_sign_in(client)
+    assert r.status_code == 302 and r["Location"] == "/dashboard"
+    assert "tok-" not in client.get("/dashboard").content.decode()
+
+
+def test_otp_code_page_needs_a_pending_phone(client, core):
+    assert client.get("/login/code").status_code == 302  # no session → back to step 1
+
+
+def test_otp_wrong_code_stays_on_code_page(client, core):
+    client.post("/login", {"phone": "09121000002"})
+    r = client.post("/login/code", {"code": "999999"})
+    assert r.status_code == 400 and "کد درست نیست" in r.content.decode()
+    assert client.get("/dashboard").status_code == 302  # not signed in
+
+
+def test_otp_request_error_shows_core_message(client, core, monkeypatch):
+    from apps.core_api import client as core_api_client
+
+    def boom(request, phone):
+        raise core_api_client.CoreError(429, "زیاد")
+
+    monkeypatch.setattr(core_api_client, "request_login_code", boom)
+    r = client.post("/login", {"phone": "09121000002"})
+    assert r.status_code == 400 and "زیاد" in r.content.decode()
 
 
 @pytest.fixture
@@ -210,7 +257,7 @@ def test_anonymous_is_sent_to_login(client, core):
 
 
 def test_wrong_password_shows_core_message(client, core):
-    r = client.post("/login", {"phone": "09121000002", "password": "nope"})
+    r = client.post("/login?method=password", {"phone": "09121000002", "password": "nope"})
     assert r.status_code == 400 and "نادرست" in r.content.decode()
 
 
@@ -223,7 +270,10 @@ def test_login_keeps_tokens_server_side(signed_in, core):
 
 
 def test_safe_next_redirect_only(client, core):
-    r = client.post("/login?next=https://evil.example/x", {"phone": "0912", "password": "right-password"})
+    r = client.post(
+        "/login?next=https://evil.example/x&method=password",
+        {"phone": "0912", "password": "right-password"},
+    )
     assert r["Location"] == "/dashboard"
 
 
