@@ -9,10 +9,9 @@
     </div></fieldset>
     {% if create %}<fieldset class="form-section"><legend>{% icon "wallet" %} قیمت (تومان) <small>— «بازه‌ی قیمت این واریانت»</small></legend>{% if m.can.pricing %}<div class="form-grid"><div class="field"><label class="field__label" for="pmin">حداقل</label><input id="pmin" name="price_min" class="input input-ltr" inputmode="numeric" value="{{ v.price_min_toman|default_if_none:'' }}" data-money></div><div class="field"><label class="field__label" for="pmax">حداکثر</label><input id="pmax" name="price_max" class="input input-ltr" inputmode="numeric" value="{{ v.price_max_toman|default_if_none:'' }}" data-money></div></div><p class="field__hint">خالی = «استعلام قیمت» در سایت.</p>
       {% else %}<p class="t-caption">{% icon "lock" %} قیمت را کارکنان دارای مجوز تغییر قیمت (مالی، فروش ارشد) بعداً وارد می‌کنند؛ تا آن زمان «استعلام قیمت» نمایش داده می‌شود.</p>{% endif %}</fieldset>{% endif %}
-    <fieldset class="form-section"><legend>{% icon "gauge" %} مشخصات کلیدی <small>— نوار زیر قیمت (سال ساخت، هندپیس، گارانتی)</small></legend><div class="form-grid">
+    <fieldset class="form-section"><legend>{% icon "gauge" %} مشخصات کلیدی <small>— نوار زیر قیمت (سال ساخت، هندپیس)</small></legend><div class="form-grid">
       <div class="field"><label class="field__label" for="vy">سال ساخت</label><input id="vy" name="manufacture_year" type="number" min="1990" max="2100" class="input input-ltr" value="{{ v.manufacture_year|default_if_none:'' }}"></div>
       <div class="field"><label class="field__label" for="vh">تعداد هندپیس</label><input id="vh" name="handpieces" type="number" min="0" max="50" class="input input-ltr" value="{{ v.handpieces|default_if_none:'' }}"></div>
-      <div class="field"><label class="field__label" for="vw">گارانتی (ماه)</label><input id="vw" name="warranty_months" type="number" min="0" max="120" class="input input-ltr" value="{{ v.warranty_months|default_if_none:12 }}"></div>
     </div></fieldset>
     <fieldset class="form-section" data-when="condition" data-values="used refurbished"><legend>{% icon "shield" %} کارشناسی <small>— فقط کارکرده / بازسازی‌شده؛ شمارنده‌ی شات و سلامت در نوار مشخصات</small></legend><div class="form-grid">
       <div class="field"><label class="field__label" for="vis">وضعیت کارشناسی</label><select id="vis" name="inspection_status" class="select">{% for k, label in inspections %}<option value="{{ k }}" {% if v.inspection_status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
@@ -20,8 +19,7 @@
       <div class="field"><label class="field__label" for="vsc">شمارنده‌ی شات</label><input id="vsc" name="shot_count" type="number" min="0" class="input input-ltr" value="{{ v.shot_count|default_if_none:'' }}"></div>
     </div></fieldset>
     <fieldset class="form-section"><legend>{% icon "list" %} مشخصات فنی <small>— جدول «مشخصات فنی» و صفحه‌ی مقایسه؛ خالی‌ها نمایش داده نمی‌شوند</small></legend><div class="form-grid">{% for key, label in spec_fields %}<div class="field"><label class="field__label" for="sp-{{ key }}">{{ label }}</label><input id="sp-{{ key }}" name="spec_{{ key }}" class="input" value="{{ v.specs|get:key|default:'' }}" data-spec-label="{{ label }}"></div>{% endfor %}</div></fieldset>
-    <fieldset class="form-section"><legend>{% icon "tag" %} گارانتی، نشان‌ها و دمو <small>— کارت «گارانتی» و نشان‌های زیر قیمت</small></legend><div class="form-grid">
-      <div class="field"><label class="field__label" for="vwt">متن گارانتی</label><input id="vwt" name="warranty_text" class="input" value="{{ v.warranty_text|default:'' }}" placeholder="۲۴ ماه گارانتی صدرا آکو + سرویس اول رایگان"><p class="field__hint">خالی = «… ماه گارانتی صدرا آکو»</p></div>
+    <fieldset class="form-section"><legend>{% icon "tag" %} نشان‌ها و دمو <small>— نشان‌های زیر قیمت</small></legend><div class="form-grid">
       <div class="field"><label class="field__label" for="vd">مدت دمو در شوروم (دقیقه)</label><input id="vd" name="demo_minutes" type="number" min="0" max="600" class="input input-ltr" value="{{ v.demo_minutes|default_if_none:45 }}"></div></div>
       <div class="row row-wrap mt-2"><label class="switch"><input type="checkbox" name="installment_eligible" {% if v.installment_eligible %}checked{% endif %}><span>امکان خرید اقساطی</span></label><label class="switch"><input type="checkbox" name="is_rentable" {% if v.is_rentable %}checked{% endif %}><span>قابل اجاره</span></label><label class="switch"><input type="checkbox" name="is_active" {% if v.is_active %}checked{% endif %}><span>فعال (در سایت)</span></label></div></fieldset>
   </div>
@@ -31,7 +29,7 @@
     <div class="vp-badges" data-p="badges"></div>
     <div class="vp-facts" data-p="facts"></div>
     <dl class="vp-specs" data-p="specs"></dl>
-    <p class="t-caption" data-p="warranty"></p>
+    <p class="t-caption" data-p="activation"></p>
     <p class="t-caption" data-p="inactive" hidden>{% icon "alert" %} غیرفعال: این واریانت در سایت نمایش داده نمی‌شود.</p>
   </aside>
 </div>

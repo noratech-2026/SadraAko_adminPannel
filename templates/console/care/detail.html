@@ -8,7 +8,7 @@
     {% if s.waiting %}<button type="button" class="btn btn-secondary btn-sm" data-open-drawer="drawer-waive">{% icon "check" %}برداشتن دوره‌ی انتظار</button>{% endif %}
     <button type="button" class="btn btn-ghost btn-sm" data-open-drawer="drawer-note">{% icon "edit" %}یادداشت</button>
     {% if s.status == "awaiting_payment" or s.status == "active" %}<button type="button" class="btn btn-danger btn-sm" data-open-drawer="drawer-cancel">{% icon "close" %}لغو طرح</button>{% endif %}</div>{% endif %}</div>
-{% if s.waiting %}<div class="alert alert-warning mt-4">{% icon "clock" %}<span><b class="alert__title">دوره‌ی انتظار</b>پوشش تعمیر از {{ s.cover_from|jdate }} شروع می‌شود (دستگاه بیرون از گارانتی بوده است). سرویس دوره‌ای از همین حالا برقرار است.</span></div>{% endif %}
+{% if s.waiting %}<div class="alert alert-warning mt-4">{% icon "clock" %}<span><b class="alert__title">دوره‌ی انتظار</b>پوشش تعمیر از {{ s.cover_from|jdate }} شروع می‌شود (دستگاه بیرون از پوشش قبلی بوده است). سرویس دوره‌ای از همین حالا برقرار است.</span></div>{% endif %}
 <div class="sr-kpis mt-4">
   <div class="kpi"><span class="kpi__label">{% icon "calendar" %}دوره</span><span class="kpi__value kpi__value--text">{% if s.starts_on %}{{ s.starts_on|jdate }} تا {{ s.ends_on|jdate }}{% else %}پس از پرداخت{% endif %}</span>{% if s.days_left is not None %}<span class="t-caption">{{ s.days_left|fa_num }} روز مانده</span>{% endif %}</div>
   <div class="kpi"><span class="kpi__label">{% icon "wallet" %}مبلغ</span><span class="kpi__value kpi__value--text">{{ s.total_toman|toman }}</span>{% if s.discount_toman %}<span class="t-caption">{{ s.discount_toman|toman }} تخفیف{% if s.discount_label %} — {{ s.discount_label }}{% endif %}</span>{% endif %}</div>

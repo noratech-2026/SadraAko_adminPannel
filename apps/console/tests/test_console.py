@@ -913,14 +913,13 @@ def test_device_register_sends_typed_values(signed_in, devices_core):
             "source": "external",
             "sold_variant_id": "70",
             "purchased_at": "2025-09-01",
-            "warranty_until": "",
             "shot_count": "۱۲۰,۰۰۰",
         },
     )
     assert r.status_code == 302 and r["Location"] == "/devices/4"
     body = next(k["json"] for m, p, k in devices_core if (m, p) == ("POST", "/devices"))
     assert body["shot_count"] == 120000 and body["sold_variant_id"] is None  # external → no sold variant
-    assert body["warranty_until"] is None and body["model_id"] == 2
+    assert "warranty_until" not in body and body["model_id"] == 2
 
 
 @pytest.mark.parametrize(

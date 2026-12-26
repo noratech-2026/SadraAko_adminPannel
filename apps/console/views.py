@@ -1163,8 +1163,6 @@ def _variant_body(post):
         "manufacture_year": _int(post.get("manufacture_year"), None),
         "handpieces": _int(post.get("handpieces"), None),
         "specs": specs,
-        "warranty_months": _int(post.get("warranty_months"), 12),
-        "warranty_text": post.get("warranty_text", "").strip(),
         "demo_minutes": _int(post.get("demo_minutes"), 45),
         "installment_eligible": post.get("installment_eligible") == "on",
         "is_rentable": post.get("is_rentable") == "on",
@@ -1194,7 +1192,6 @@ def catalog_variant_new(request, pk):
         {
             "condition": "new",
             "availability": "in_showroom",
-            "warranty_months": 12,
             "demo_minutes": 45,
             "installment_eligible": True,
             "is_active": True,
@@ -1302,13 +1299,7 @@ def catalog_category(request, pk):
 
 # ── customer devices + QR passport (proposal 003) ─────────────────────────────────────────────────────
 
-DEVICE_FILTERS = ("q", "model", "verification", "warranty", "status", "source")
-WARRANTY_FILTERS = [
-    ("valid", "گارانتی فعال"),
-    ("soon", "پایان گارانتی تا ۳۰ روز"),
-    ("expired", "گارانتی تمام‌شده"),
-    ("none", "بدون گارانتی"),
-]
+DEVICE_FILTERS = ("q", "model", "verification", "status", "source")
 
 
 @require_GET
@@ -1323,7 +1314,6 @@ def devices(request):
         "دستگاه‌های مشتریان",
         data=data,
         f=f,
-        warranty_filters=WARRANTY_FILTERS,
         filtered=any(f.values()),
         pagination=_pagination(data["page"], data["pages"]),
         query=_query(request, exclude=("page",)),
@@ -1345,7 +1335,6 @@ def _device_body(post):
         "sold_variant_id": _int(post.get("sold_variant_id"), None),
         "manufacture_year": _int(post.get("manufacture_year"), None),
         "purchased_at": _date(post.get("purchased_at")),
-        "warranty_until": _date(post.get("warranty_until")),
         "nickname": post.get("nickname", "").strip(),
         "shot_count": _toman(post.get("shot_count")),  # digits only, Persian digits accepted
     }
@@ -1423,7 +1412,6 @@ def device_detail(request, pk):
                 "nickname": post.get("nickname", "").strip(),
                 "manufacture_year": _int(post.get("manufacture_year"), None),
                 "purchased_at": _date(post.get("purchased_at")),
-                "warranty_until": _date(post.get("warranty_until")),
             }
             client.call(request, "PATCH", f"/devices/{pk}", json=body)
             messages.success(request, "مشخصات دستگاه ذخیره شد.")

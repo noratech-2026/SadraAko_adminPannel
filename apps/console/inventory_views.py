@@ -121,10 +121,9 @@ def _part_body(post):
             "category_id",
         )
     }
-    for key in ("deposit_percent", "warranty_months", "lead_time_days", "lifetime_value"):
+    for key in ("deposit_percent", "lead_time_days", "lifetime_value"):
         body[key] = _digits(post.get(key))
     body["deposit_percent"] = body["deposit_percent"] or "0"
-    body["warranty_months"] = body["warranty_months"] or "0"
     if body["supply_type"] != "custom":
         body["deposit_percent"] = "0"
     if not body["lifetime_value"]:

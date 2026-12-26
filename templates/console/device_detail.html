@@ -16,7 +16,7 @@
       <div><dt>منبع</dt><dd>{% if d.source == "sadra_ako" %}فروش صدرا آکو{% if d.sold_variant %} — {{ d.sold_variant.title }} (<bdi class="ltr">{{ d.sold_variant.sku }}</bdi>){% endif %}{% else %}خرید از جای دیگر{% endif %}</dd></div>
       <div><dt>سال ساخت</dt><dd>{% if d.manufacture_year %}{{ d.manufacture_year|fa_digits }}{% else %}—{% endif %}</dd></div>
       <div><dt>تاریخ خرید</dt><dd>{% if d.purchased_at %}{{ d.purchased_at|jdate }}{% else %}—{% endif %}</dd></div>
-      <div><dt>گارانتی</dt><dd>{% include "console/partials/_warranty_badge.html" %}</dd></div>
+      <div><dt>وضعیت شبکه</dt><dd>{{ d.network_status|default:"نیازمند بررسی" }}</dd></div>
       <div><dt>آخرین شمارنده‌ی شات</dt><dd>{% if d.shot_count is not None %}{{ d.shot_count|fa_num }}{% else %}—{% endif %}</dd></div>
       {% if d.verified_by %}<div><dt>تأیید</dt><dd>{{ d.verified_by }} · {{ d.verified_at|relative }}</dd></div>{% endif %}
       {% if d.status == "retired" %}<div><dt>خروج از سرویس</dt><dd>{{ d.retired_reason }}</dd></div>{% endif %}
@@ -27,7 +27,7 @@
         <div class="field"><label class="field__label" for="en">نام نزد مشتری</label><input id="en" name="nickname" class="input" value="{{ d.nickname }}"></div>
         <div class="field"><label class="field__label" for="ey">سال ساخت</label><input id="ey" name="manufacture_year" type="number" min="1990" max="2100" class="input input-ltr" value="{{ d.manufacture_year|default_if_none:'' }}"></div>
         <div class="field"><label class="field__label" for="ep">تاریخ خرید</label><input id="ep" name="purchased_at" type="date" class="input input-ltr" value="{{ d.purchased_at|default_if_none:'' }}"></div>
-        <div class="field"><label class="field__label" for="ew">پایان گارانتی</label><input id="ew" name="warranty_until" type="date" class="input input-ltr" value="{{ d.warranty_until|default_if_none:'' }}"></div></div>
+      </div>
         <div class="row"><button class="btn btn-secondary btn-sm">ذخیره‌ی مشخصات</button></div></form></details>{% endif %}
   </div></section>
   <section class="card" id="owner"><div class="card__head"><h3>{% icon "users" %} مالکیت</h3></div><div class="card__body stack">

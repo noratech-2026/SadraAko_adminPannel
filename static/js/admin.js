@@ -217,7 +217,7 @@ function refreshVariantEditor(box) {
   const facts = [
     ['سال ساخت', val('manufacture_year') ? vpNum(val('manufacture_year')) : '—'],
     ['هندپیس', val('handpieces') ? vpNum(val('handpieces')) : '—'],
-    ['گارانتی', `${vpNum(val('warranty_months') || 0)} ماه`],
+    ['استعلام دستگاه', 'برچسب QR'],
   ];
   if (used && val('shot_count')) facts.push(['شمارنده‌ی شات', groupFa(Number(toLatin(val('shot_count'))))]);
   if (used && val('health_score') !== '') facts.push(['سلامت دستگاه', `${vpNum(val('health_score'))}٪`]);
@@ -226,7 +226,7 @@ function refreshVariantEditor(box) {
   p('specs').innerHTML = specs.length
     ? specs.map((i) => `<dt>${vpEsc(i.dataset.specLabel)}</dt><dd><bdi>${vpEsc(i.value.trim())}</bdi></dd>`).join('')
     : '<dt>مشخصات فنی</dt><dd>هنوز واردنشده</dd>';
-  p('warranty').textContent = `گارانتی: ${val('warranty_text') || `${vpNum(val('warranty_months') || 0)} ماه گارانتی صدرا آکو`}`;
+  p('activation').textContent = 'فعال‌سازی دستگاه با اسکن برچسب QR و تأیید تحویل';
   p('inactive').hidden = !!form.elements.is_active?.checked;
 }
 function initVariantEditors(root = document) { root.querySelectorAll('[data-variant-editor]').forEach(refreshVariantEditor); }

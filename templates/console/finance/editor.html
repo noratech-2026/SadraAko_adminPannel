@@ -7,7 +7,7 @@
     <section class="card"><div class="card__head"><h3>{% icon "user" %} مشتری</h3></div><div class="card__body stack">
       {% if data %}<p><b>{{ data.customer.name }}</b> <span class="t-caption"><bdi class="ltr">{{ data.customer.phone|phone }}</bdi></span></p><input type="hidden" name="customer_id" value="{{ data.customer.id }}" data-customer-id>
       {% else %}<div class="field lookup"><label class="field__label" for="ed-c">جست‌وجوی مشتری (نام یا موبایل)<span class="req">*</span></label><input id="ed-c" name="customer_label" class="input" value="{{ values.customer_label|default:'' }}" data-lookup="customer" autocomplete="off" required><input type="hidden" name="customer_id" value="{{ values.customer_id|default:'' }}" data-lookup-id="customer" data-customer-id><ul class="lookup__list" role="listbox" hidden></ul>{% include "console/partials/_field_error.html" with msg=errors.customer_id %}<p class="t-caption">مشتری تازه را اول در «کاربران» یا هنگام ثبت دستگاه بسازید.</p></div>{% endif %}
-      <div class="field"><label class="field__label" for="ed-d">دستگاه فروخته‌شده (شناسنامه‌ی QR)</label><select id="ed-d" name="device_id" class="select" data-devices data-selected="{{ values.device_id|default:'' }}"><option value="">— بدون دستگاه —</option></select><p class="t-caption">برای فروش دستگاه، اول شناسنامه را در «دستگاه‌های مشتریان» ثبت کنید تا گارانتی و سریال روی صورتحساب بیاید.</p></div>
+      <div class="field"><label class="field__label" for="ed-d">دستگاه فروخته‌شده (شناسنامه‌ی QR)</label><select id="ed-d" name="device_id" class="select" data-devices data-selected="{{ values.device_id|default:'' }}"><option value="">— بدون دستگاه —</option></select><p class="t-caption">برای فروش دستگاه، اول شناسنامه را در «دستگاه‌های مشتریان» ثبت کنید تا مدل و سریال روی صورتحساب بیاید.</p></div>
     </div></section>
 
     <section class="card"><div class="card__head"><h3>{% icon "building" %} خریدار</h3></div><div class="card__body stack">
@@ -28,7 +28,7 @@
       <div class="stack stack-sm" data-spec-rows>{% for ln in values.lines %}{% include "console/finance/_line_row.html" %}{% endfor %}</div>
       {% include "console/partials/_field_error.html" with msg=errors.lines %}
       <button type="button" class="btn btn-ghost btn-sm" data-add-row="tpl-fin-line">{% icon "plus" %}ردیف تازه</button>
-      <div class="field"><label class="field__label" for="ed-n">یادداشت روی صورتحساب</label><input id="ed-n" name="note" class="input" value="{{ values.note|default:'' }}" placeholder="مثلاً شرایط گارانتی یا تحویل"></div>
+      <div class="field"><label class="field__label" for="ed-n">یادداشت روی صورتحساب</label><input id="ed-n" name="note" class="input" value="{{ values.note|default:'' }}" placeholder="مثلاً شرایط تحویل"></div>
     </div></section>
   </div>
   <aside class="fin-editor__sum card"><div class="card__body stack">

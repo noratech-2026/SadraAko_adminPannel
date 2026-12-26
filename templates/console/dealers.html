@@ -113,11 +113,11 @@
     <select name="dealer" class="select" aria-label="نمایندگی"><option value="">همه‌ی فروشندگان</option><option value="hq" {% if f.dealer == "hq" %}selected{% endif %}>فروش مستقیم ستاد</option>{% for d in data.dealers %}<option value="{{ d.code }}" {% if f.dealer == d.code %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
     <span class="t-caption">{{ data.total|fa_num }} فعال‌سازی</span><button class="sr-only">اعمال فیلتر</button></div></form>
 {% if data.items %}<div class="table-wrap mt-4"><table class="data-table"><caption class="sr-only">فعال‌سازی‌ها</caption>
-  <thead><tr><th scope="col">دستگاه</th><th scope="col">مالک اول</th><th scope="col">فروشنده</th><th scope="col">گارانتی</th><th scope="col">فعال‌سازی</th></tr></thead>
+  <thead><tr><th scope="col">دستگاه</th><th scope="col">مالک اول</th><th scope="col">فروشنده</th><th scope="col">وضعیت شبکه</th><th scope="col">فعال‌سازی</th></tr></thead>
   <tbody>{% for a in data.items %}<tr><td><bdi class="ltr">{{ a.model }}</bdi><div class="cell-sub"><bdi class="ltr">{{ a.label }}</bdi> · <bdi class="ltr">{{ a.serial }}</bdi></div></td>
     <td>{{ a.customer }}<div class="cell-sub"><bdi class="ltr">{{ a.customer_phone }}</bdi></div></td>
     <td>{{ a.dealer_name }}<div class="cell-sub"><a href="/dealers/sales/{{ a.sale }}"><bdi class="ltr">{{ a.sale }}</bdi></a></div></td>
-    <td>{{ a.warranty_from|jdate }} تا {{ a.warranty_until|jdate }}<div class="cell-sub">{{ a.warranty_months|fa_num }} ماه</div></td>
+    <td>{{ a.network_status|default:"نیازمند بررسی" }}</td>
     <td>{{ a.activated_at|jdatetime }}</td></tr>{% endfor %}</tbody></table></div>
 {% include "console/partials/_pagination.html" %}
 {% else %}{% include "components/state.html" with art="search" title="فعال‌سازی‌ای نیست" text="خریدار پس از اسکن QR و کد پیامکی «تحویل گرفتم» را می‌زند؛ دستگاه‌های فعال‌شده اینجا می‌آیند." %}{% endif %}

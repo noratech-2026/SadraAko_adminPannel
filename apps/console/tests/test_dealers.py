@@ -309,9 +309,7 @@ GETS |= {
                 "dealer_name": "شرکت آزمایشی شمال",
                 "customer": "مالک آزمایشی",
                 "customer_phone": "09120000002",
-                "warranty_from": "2026-12-10",
-                "warranty_until": "2027-12-10",
-                "warranty_months": 12,
+                "network_status": "مجاز در شبکه صدرا آکو",
                 "activated_at": "2026-12-11T10:00:00+03:30",
             }
         ],

@@ -33,7 +33,7 @@
           <div class="quote-rows" data-spec-rows>{% for ln in lines %}{% include "console/repairs/_quote_row.html" %}{% endfor %}</div>
           <div class="row row-wrap"><button type="button" class="btn btn-ghost btn-sm" data-add-row="tpl-quote-row">{% icon "plus" %}ردیف</button>{% if t.express %}<span class="t-caption">{% icon "clock" %} هزینه‌ی سرویس فوری ({{ meta.express_fee_toman|toman }}) خودکار اضافه می‌شود.</span>{% endif %}</div>
           <div class="quote-total"><span>جمع تقریبی</span><b data-quote-total>—</b></div>
-          <p class="t-caption">قیمت قطعه‌ها را سرور از قیمت فروش انبار می‌گذارد؛ فقط برای قطعه‌ی «استعلام قیمت» مبلغ را وارد کنید. {% if t.coverage != "none" %}ردیف‌های «گارانتی» از جمع مشتری کم می‌شوند.{% endif %}{% if not can.quote_update %} تخفیف فقط با مجوز «اصلاح پیش‌فاکتور».{% endif %}</p>
+          <p class="t-caption">قیمت قطعه‌ها را سرور از قیمت فروش انبار می‌گذارد؛ فقط برای قطعه‌ی «استعلام قیمت» مبلغ را وارد کنید. {% if t.coverage != "none" %}ردیف‌های «پوشش خدمات» از جمع مشتری کم می‌شوند.{% endif %}{% if not can.quote_update %} تخفیف فقط با مجوز «اصلاح پیش‌فاکتور».{% endif %}</p>
           <div class="form-grid"><div class="field"><label class="field__label" for="qe">زمان تقریبی (روز کاری)</label><input id="qe" name="estimated_days" class="input input-ltr" inputmode="numeric" value="{{ draft.estimated_days|default_if_none:'' }}"></div></div>
           <div class="row"><button class="btn btn-primary btn-sm">{% icon "check" %}ذخیره‌ی پیش‌نویس</button></div></form></details>{% endif %}
       {% if draft and can.quote %}<form method="post" action="/repairs/{{ t.id }}" class="quote-send">{% csrf_token %}<input type="hidden" name="action" value="send-quote"><div><b>پیش‌نویس نسخه‌ی {{ draft.version|fa_num }} — {{ draft.total_toman|toman }}</b><p class="t-caption">با ارسال، پیش‌فاکتور در صفحه‌ی پیگیری مشتری و با پیامک می‌رود و ۴۸ ساعت اعتبار دارد.</p></div><button class="btn btn-primary btn-sm">{% icon "message" %}ارسال برای مشتری</button></form>{% endif %}
@@ -86,8 +86,8 @@
   <aside class="stack">
     <section class="card" aria-labelledby="h-cust"><div class="card__head"><h3 id="h-cust">{% icon "user" %} مشتری و دستگاه</h3></div><div class="card__body stack"><dl class="summary-list">
       <div><dt>مشتری</dt><dd>{{ t.customer.full_name }}<br><a class="t-caption" href="/customers/{{ t.customer.id }}">پرونده‌ی مشتری ←</a></dd></div>
-      <div><dt>دستگاه</dt><dd><bdi class="ltr">{{ t.model.brand }} {{ t.model.name }}</bdi>{% if t.device %}<br><a class="t-caption" href="/devices/{{ t.device.id }}">شناسنامه‌ی <bdi class="ltr">{{ t.device.passport_code }}</bdi></a>{% if t.device.warranty_until %}<br><span class="t-caption">گارانتی دستگاه تا {{ t.device.warranty_until|jdate }}</span>{% endif %}{% endif %}</dd></div>
-      {% if t.rework_of %}<div><dt>پیگیری گارانتی</dt><dd><a href="/repairs/{{ t.rework_of.id }}"><bdi class="ltr">{{ t.rework_of.code }}</bdi></a></dd></div>{% endif %}
+      <div><dt>دستگاه</dt><dd><bdi class="ltr">{{ t.model.brand }} {{ t.model.name }}</bdi>{% if t.device %}<br><a class="t-caption" href="/devices/{{ t.device.id }}">شناسنامه‌ی <bdi class="ltr">{{ t.device.passport_code }}</bdi></a>{% if t.device.warranty_until %}<br><span class="t-caption">پوشش پیشین دستگاه تا {{ t.device.warranty_until|jdate }}</span>{% endif %}{% endif %}</dd></div>
+      {% if t.rework_of %}<div><dt>پیگیری پوشش خدمات</dt><dd><a href="/repairs/{{ t.rework_of.id }}"><bdi class="ltr">{{ t.rework_of.code }}</bdi></a></dd></div>{% endif %}
       {% for a in t.answers %}<div><dt class="t-caption">{{ a.label }}</dt><dd class="t-caption">{{ a.value }}</dd></div>{% endfor %}
       {% if t.description %}<div><dt>شرح مشتری</dt><dd class="t-caption">{{ t.description|linebreaksbr }}</dd></div>{% endif %}</dl>
       {% if d.earlier %}<div><p class="t-label mb-2">پرونده‌های قبلی این دستگاه</p><ul class="inv-list">{% for x in d.earlier %}<li class="inv-list__row"><a class="grow" href="/repairs/{{ x.id }}"><bdi class="ltr">{{ x.code }}</bdi></a><span class="t-caption">{{ x.status_label }} · {{ x.created_at|jdate }}</span></li>{% endfor %}</ul></div>{% endif %}
@@ -112,17 +112,17 @@
     </div></section>
 
     <section class="card" id="triage" aria-labelledby="h-triage"><div class="card__head"><h3 id="h-triage">{% icon "route" %} تریاژ</h3></div><div class="card__body stack">
-      <dl class="summary-list"><div><dt>حوزه</dt><dd>{{ t.discipline_label|default:"—" }}</dd></div><div><dt>اولویت</dt><dd><span class="priority priority-{{ t.priority }}">{{ t.priority_label }}</span></dd></div><div><dt>گارانتی</dt><dd>{{ t.coverage_label }}</dd></div></dl>
+      <dl class="summary-list"><div><dt>حوزه</dt><dd>{{ t.discipline_label|default:"—" }}</dd></div><div><dt>اولویت</dt><dd><span class="priority priority-{{ t.priority }}">{{ t.priority_label }}</span></dd></div><div><dt>پوشش خدمات</dt><dd>{{ t.coverage_label }}</dd></div></dl>
       {% if can.triage and t.closed_at is None %}<details><summary class="link-btn t-small">{% icon "edit" %}تغییر تریاژ</summary><form method="post" action="/repairs/{{ t.id }}" class="stack mt-2">{% csrf_token %}<input type="hidden" name="action" value="retriage">
         <div class="form-grid"><div class="field"><label class="field__label" for="td">حوزه</label><select id="td" name="discipline" class="select"><option value="">—</option>{% for k, label in meta.disciplines %}<option value="{{ k }}" {% if t.discipline == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
           <div class="field"><label class="field__label" for="tp">اولویت</label><select id="tp" name="priority" class="select">{% for k, label in meta.priorities %}<option value="{{ k }}" {% if t.priority == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-          <div class="field span-2"><label class="field__label" for="tc">گارانتی</label><select id="tc" name="coverage" class="select">{% for k, label in meta.coverages %}<option value="{{ k }}" {% if t.coverage == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></div>
+          <div class="field span-2"><label class="field__label" for="tc">پوشش خدمات</label><select id="tc" name="coverage" class="select">{% for k, label in meta.coverages %}<option value="{{ k }}" {% if t.coverage == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></div>
         <div class="field"><label class="field__label" for="tr">دلیل<span class="req">*</span></label><input id="tr" name="reason" class="input" required></div><div class="row"><button class="btn btn-secondary btn-sm">ذخیره</button></div></form></details>{% endif %}
     </div></section>
 
     {% if t.status == "delivered" or t.status == "returned" %}<section class="card" aria-labelledby="h-done"><div class="card__head"><h3 id="h-done">{% icon "checkCircle" %} تحویل</h3></div><div class="card__body"><dl class="summary-list">
       <div><dt>روش</dt><dd>{{ t.return_method_label|default:"—" }}{% if t.return_tracking %} · <bdi class="ltr">{{ t.return_tracking }}</bdi>{% endif %}</dd></div><div><dt>تسویه</dt><dd>{{ t.settlement_label|default:"—" }}{% if t.settlement_ref %} · {{ t.settlement_ref }}{% endif %}</dd></div>
-      {% if t.warranty_until %}<div><dt>گارانتی تعمیر</dt><dd>تا {{ t.warranty_until|jdate }}</dd></div>{% endif %}
+      {% if t.warranty_until %}<div><dt>پوشش تعمیر</dt><dd>تا {{ t.warranty_until|jdate }}</dd></div>{% endif %}
       {% if d.review %}<div><dt>امتیاز مشتری</dt><dd>{{ d.review.rating|fa_num }} از ۵{% if d.review.body %} · <a href="/reviews?kind=repairs&status={{ d.review.status }}">{{ d.review.status_label }}</a>{% endif %}</dd></div>{% endif %}</dl></div></section>{% endif %}
   </aside>
 </div>
@@ -138,6 +138,6 @@
       <div class="field"><label class="field__label" for="drt">کد رهگیری (ارسال)</label><input id="drt" name="return_tracking" class="input input-ltr"></div>
       <div class="field"><label class="field__label" for="drs">تسویه</label><select id="drs" name="settlement" class="select">{% for k, label in meta.settlements %}<option value="{{ k }}" {% if k == "warranty" and t.coverage == "none" %}disabled{% elif k == "online" and t.pay_due != 0 %}disabled{% elif k == "online" and t.paid_online %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
       <div class="field"><label class="field__label" for="drr">شماره‌ی پیگیری پرداخت</label><input id="drr" name="settlement_ref" class="input input-ltr" placeholder="برای کارت‌خوان و واریز الزامی"></div></div>
-    <p class="t-caption">با تحویل، «تعمیر» در شناسنامه‌ی دستگاه ثبت می‌شود، گارانتی ۹۰ روزه‌ی تعمیر شروع می‌شود و از مشتری امتیاز خواسته می‌شود (پیامک).</p>
+    <p class="t-caption">با تحویل، «تعمیر» در شناسنامه‌ی دستگاه ثبت می‌شود، پوشش خدمات ۹۰ روزه‌ی تعمیر شروع می‌شود و از مشتری امتیاز خواسته می‌شود (پیامک).</p>
     <div class="drawer__actions"><button type="button" class="btn btn-ghost" data-close>انصراف</button><button class="btn btn-success">{% icon "check" %}ثبت تحویل</button></div></form></aside></div></template>{% endif %}
 {% endblock %}
