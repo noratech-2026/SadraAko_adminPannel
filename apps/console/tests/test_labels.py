@@ -27,10 +27,12 @@ GETS = {
         "models": [{"id": 2, "name": "Soprano Titanium", "name_fa": "", "brand__name": "Alma Lasers"}],
     },
     "/devices/label-batches": {
+        "stock": {"total": 20, "available": 19, "bound": 1, "void": 0, "printed": 2},
         "items": [
             {
                 "code": "B-20261213-AB1",
                 "quantity": 20,
+                "numbers": ["SA-L-TEST-1234"],
                 "note": "",
                 "issued_by": "انبار",
                 "bound": 1,
@@ -60,6 +62,8 @@ def lab(core, monkeypatch):
         calls.append((method, path, kwargs))
         if method == "GET":
             return GETS[path]
+        if path == "/devices/labels/print":
+            return {"item": {"number": "SA-L-AAAA-BBBB", "qr_svg": "<svg></svg>"}}
         if path == "/devices/label-batches":
             return {
                 "batch": {"code": "B-20261213-XYZ", "quantity": 1},
@@ -119,3 +123,20 @@ def test_register_void_and_replace_send_the_right_calls(signed_in, lab):
 
 def test_unknown_action_is_404(signed_in, lab):
     assert signed_in.post("/labels", {"action": "drop"}).status_code == 404
+
+
+def test_print_recovery_and_confirmation(signed_in, lab):
+    page = signed_in.get("/labels").content.decode()
+    assert "SA-L-TEST-1234" in page and "موجودی برچسب‌ها" in page
+    data = {"action": "reprint", "number": "SA-L-AAAA-BBBB", "reason": "گیر کردن کاغذ"}
+    response = signed_in.post("/labels", data)
+    assert response["Cache-Control"] == "no-store"
+    assert "sadraako.ir/verify" in response.content.decode()
+    assert lab[-1][2]["json"]["numbers"] == [data["number"]]
+    assert (
+        signed_in.post(
+            "/labels", {"action": "printed", "number": [data["number"], "SA-L-CCCC-DDDD"]}
+        ).status_code
+        == 302
+    )
+    assert len(lab[-1][2]["json"]["numbers"]) == 2

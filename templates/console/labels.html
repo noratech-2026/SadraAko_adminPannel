@@ -2,12 +2,26 @@
 {% block title %}برچسب اصالت{% endblock %}
 {% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">برچسب اصالت</h2><p class="t-small t-muted">هر دستگاه کنار برچسب IMED یک برچسب صدرا آکو با QR می‌گیرد؛ اسکن آن صفحه‌ی <bdi class="ltr">/q/…</bdi> را باز می‌کند. برچسب دستگاه فروخته‌شده از «شبکه‌ی نمایندگی ← فروش‌ها ← ثبت فروش و برچسب» ساخته می‌شود؛ صدور دسته‌ی جدا برای تعویض برچسب و دستگاه‌های قدیمی است.</p></div></div>
 
+{% if batches.stock %}<section class="card card-pad stack mt-4">
+<h3 class="t-h4">موجودی برچسب‌ها</h3>
+<div class="row row-wrap">{% for key,count in batches.stock.items %}
+<div class="card card-pad"><span class="t-small t-muted">{% if key == "total" %}کل صادرشده{% elif key == "available" %}آزاد{% elif key == "bound" %}متصل به دستگاه{% elif key == "void" %}باطل{% elif key == "printed" %}چاپ تأییدشده{% endif %}</span><div class="t-h3">{{ count|fa_num }}</div></div>
+{% endfor %}</div><p class="t-small t-muted">چاپ تأییدشده بر اساس تأیید اپراتور است و جدا از وضعیت مصرف شمارش می‌شود.</p></section>{% endif %}
+{% if can.issue %}<section class="card card-pad stack mt-4">
+<h3 class="t-h4">پیگیری چاپ دفتر مرکزی</h3>
+<p class="t-small t-muted">فقط صادرکننده تا ۳۰ دقیقه پس از صدور، پیش از ارسال و تأیید چاپ، یک بار می‌تواند برچسب را بازیابی کند. نسخهٔ خراب را از بین ببرید.</p>
+<form method="post" action="/labels" class="row row-wrap" hx-boost="false">{% csrf_token %}
+<label>شماره برچسب<input class="input input-ltr" name="number" placeholder="SA-L-XXXX-XXXX" maxlength="30" required></label>
+<label>دلیل چاپ مجدد<input class="input" name="reason" maxlength="200" minlength="3" placeholder="مثلاً گیر کردن کاغذ"></label>
+<button class="btn btn-primary" name="action" value="reprint">چاپ مجدد</button>
+<button class="btn btn-ghost" name="action" value="printed">تأیید چاپ موفق این شماره</button>
+</form></section>{% endif %}
 <div class="grid grid-2 mt-4">
   {% if can.issue %}<form class="card card-pad stack" method="post" action="/labels" hx-boost="false">{% csrf_token %}<input type="hidden" name="action" value="issue">{# the print page is its own document (own <style>); a boosted swap drops it #}
     <h3 class="t-h4">{% icon "qr" %} صدور دسته‌ی برچسب</h3>
     <div class="field"><label class="field__label" for="lq">تعداد برچسب</label><input id="lq" name="quantity" class="input input-ltr" type="number" min="1" max="500" required value="20" style="max-width:160px">{% include "console/partials/_field_error.html" with msg=errors.quantity %}</div>
     <div class="field"><label class="field__label" for="ln">یادداشت (اختیاری)</label><input id="ln" name="note" class="input" maxlength="200" placeholder="مثلاً محموله‌ی آذر"></div>
-    <p class="alert alert-warning">{% icon "alert" %}<span>صفحه‌ی چاپ فقط <b>یک بار</b> نمایش داده می‌شود؛ QR در سامانه ذخیره نمی‌شود. پس از باز شدن، همان‌جا چاپ کنید. اگر چاپ خراب شد، برچسب‌های آن دسته را باطل کنید.</span></p>
+    <p class="alert alert-warning">{% icon "alert" %}<span>پس از بررسی خروجی چاپگر، چاپ موفق را تأیید کنید. برای چاپ ناقص فقط شماره‌های سالم را جداگانه تأیید کنید.</span></p>
     <button class="btn btn-primary">{% icon "qr" %}صدور و باز کردن صفحه‌ی چاپ</button></form>{% endif %}
 
   {% if can.units %}<form class="card card-pad stack" method="post" action="/labels">{% csrf_token %}<input type="hidden" name="action" value="register">
@@ -35,7 +49,7 @@
 <div class="grid grid-2 mt-8">
   <section class="card card-pad"><h3 class="t-h4">دسته‌های اخیر</h3>
     {% if batches.items %}<div class="table-wrap mt-2"><table class="data-table"><caption class="sr-only">دسته‌های صادرشده</caption><thead><tr><th scope="col">دسته</th><th scope="col">تعداد</th><th scope="col">متصل</th><th scope="col">باطل</th></tr></thead>
-      <tbody>{% for b in batches.items %}<tr><td><bdi class="ltr">{{ b.code }}</bdi><div class="cell-sub">{{ b.issued_by }}{% if b.note %} · {{ b.note }}{% endif %}</div></td><td>{{ b.quantity|fa_num }}</td><td>{{ b.bound|fa_num }}</td><td>{{ b.void|fa_num }}</td></tr>{% endfor %}</tbody></table></div>
+      <tbody>{% for b in batches.items %}<tr><td><bdi class="ltr">{{ b.code }}</bdi><div class="cell-sub">{{ b.issued_by }}{% if b.note %} · {{ b.note }}{% endif %}</div>{% if b.numbers %}<details><summary>شماره‌های معتبر</summary>{% for number in b.numbers %}<div><bdi class="ltr">{{ number }}</bdi></div>{% endfor %}</details>{% endif %}</td><td>{{ b.quantity|fa_num }}</td><td>{{ b.bound|fa_num }}</td><td>{{ b.void|fa_num }}</td></tr>{% endfor %}</tbody></table></div>
     {% else %}<p class="t-muted t-small mt-2">هنوز دسته‌ای صادر نشده است.</p>{% endif %}</section>
   {% if can.void %}<form class="card card-pad stack" method="post" action="/labels">{% csrf_token %}<input type="hidden" name="action" value="void">
     <h3 class="t-h4">{% icon "close" %} باطل کردن برچسب</h3>

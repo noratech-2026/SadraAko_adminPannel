@@ -14,7 +14,7 @@ from apps.core_api.client import CoreError
 from .views import _pagination, core_view, page
 
 UNIT_FILTERS = ("q", "status")
-ACTIONS = {"issue", "register", "void"}
+ACTIONS = {"issue", "register", "void", "printed", "reprint"}
 
 
 def _write_error(request, error):
@@ -32,7 +32,26 @@ def labels(request):
         action = request.POST.get("action")
         if action not in ACTIONS:
             raise Http404
-        if action == "issue":
+        if action in ("reprint", "printed"):
+            body = {
+                "action": action,
+                "numbers": request.POST.getlist("number"),
+                "reason": request.POST.get("reason", ""),
+            }
+            try:
+                result = client.call(request, "POST", "/devices/labels/print", json=body)
+            except CoreError as error:
+                errors = _write_error(request, error)
+            else:
+                if action == "printed":
+                    messages.success(request, "چاپ موفق ثبت شد.")
+                    return redirect("/labels")
+                response = render(
+                    request, "console/label_print.html", {"items": [result["item"]], "reprint": True}
+                )
+                response["Cache-Control"] = "no-store"
+                return response
+        elif action == "issue":
             body = {
                 "quantity": request.POST.get("quantity", "").strip(),
                 "note": request.POST.get("note", "").strip(),
@@ -42,7 +61,6 @@ def labels(request):
             except CoreError as error:
                 errors = _write_error(request, error)
             else:
-                # Printed straight from this response: the core keeps only hashes (020), so no reprint.
                 response = render(
                     request, "console/label_print.html", {"batch": issued["batch"], "items": issued["items"]}
                 )

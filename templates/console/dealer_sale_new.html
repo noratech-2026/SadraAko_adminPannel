@@ -1,6 +1,6 @@
 {% extends "console/shell.html" %}
 {% block title %}ثبت فروش و ساخت برچسب{% endblock %}
-{% block content %}<div><h2 class="t-h3">ثبت فروش و ساخت برچسب</h2><p class="t-small t-muted">برچسب فقط برای فروشی ساخته می‌شود که خریدارش معلوم است. پس از ثبت، صفحه‌ی چاپ برچسب <b>یک بار</b> باز می‌شود؛ QR ذخیره نمی‌شود.</p></div>
+{% block content %}<div><h2 class="t-h3">ثبت فروش و ساخت برچسب</h2><p class="t-small t-muted">برچسب فقط برای فروشی ساخته می‌شود که خریدارش معلوم است. صدور فقط برای دفتر مرکزی است. برای خرابی چاپ تا ۳۰ دقیقه از بخش برچسب‌ها اقدام کنید.</p></div>
 {% if not can.register %}<p class="alert alert-warning mt-4">{% icon "alert" %}<span>ثبت فروش به دسترسی ثبت دستگاه و صدور برچسب نیاز دارد.</span></p>{% else %}
 <form class="stack mt-4" method="post" action="/dealers/sales/new" enctype="multipart/form-data" hx-boost="false">{% csrf_token %}{# the print page is its own document #}
 <div class="grid grid-2">
@@ -23,6 +23,6 @@
     <div class="field"><label class="field__label" for="sd">تاریخ فروش</label><input id="sd" name="sold_on" type="date" class="input input-ltr" required value="{{ values.sold_on|default:today }}">{% include "console/partials/_field_error.html" with msg=errors.sold_on %}</div></div>
   <div class="field"><label class="field__label" for="sf">تصویر فاکتور (اختیاری)</label><input id="sf" name="invoice_file" type="file" class="input" accept=".pdf,image/*">{% include "console/partials/_field_error.html" with msg=errors.invoice_file %}</div>
 </section>
-<p class="alert alert-warning">{% icon "alert" %}<span>پس از ثبت، صفحه‌ی چاپ برچسب فقط یک بار باز می‌شود. همان‌جا چاپ کنید و برچسب را کنار برچسب IMED بچسبانید. سپس در تب «آماده‌ی ارسال»، «ارسال شد» را بزنید.</span></p>
+<p class="alert alert-warning">{% icon "alert" %}<span>پس از ثبت، برچسب را چاپ و نتیجه را تأیید کنید و برچسب را کنار برچسب IMED بچسبانید. سپس در تب «آماده‌ی ارسال»، «ارسال شد» را بزنید.</span></p>
 <div class="row row-wrap"><button class="btn btn-primary">{% icon "qr" %}ثبت فروش و چاپ برچسب</button><a class="btn btn-ghost" href="/dealers?tab=sales">انصراف</a></div>
 </form>{% endif %}{% endblock %}

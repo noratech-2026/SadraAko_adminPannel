@@ -30,10 +30,10 @@ body { margin: 0; font-family: 'Peyda', Tahoma, sans-serif; color: var(--ink); b
 .label__cta { font-size: 3.2mm; font-weight: 800; line-height: 1.45; }
 .label__small { font-size: 2.1mm; line-height: 1.6; color: var(--muted); }
 .label__qr { width: 25mm; display: flex; flex-direction: column; align-items: center; gap: .8mm; }
-.qrbox { width: 25mm; height: 25mm; padding: 1.4mm; border: .3mm solid var(--ink); border-radius: 1.6mm; }
+.qrbox { width: 25mm; height: 25mm; padding: 0; border: .2mm solid #dce6f6; border-radius: 1.6mm; }
 .qrbox svg { width: 100%; height: 100%; display: block; }
 .label__no { font-size: 2.3mm; font-weight: 800; }
-.label__foot { display: flex; justify-content: space-between; gap: 2mm; padding: 1.2mm 3.6mm; background: var(--soft); border-top: .2mm solid #c9d8f5; font-size: 1.95mm; color: var(--muted); }
+.label__foot { display: flex; justify-content: space-between; gap: 2mm; padding: 1.2mm 3.6mm; background: var(--soft); border-top: .2mm solid #c9d8f5; font-size: 2.1mm; color: var(--muted); }
 .label__foot strong { color: var(--ink); }
 @media print {
   @page { size: A4; margin: 0; }
@@ -44,27 +44,30 @@ body { margin: 0; font-family: 'Peyda', Tahoma, sans-serif; color: var(--ink); b
 </head>
 <body>
 <div class="bar">
-  {% if sale %}<b>فروش <bdi class="mono">{{ sale.code }}</bdi> · برچسب <bdi class="mono">{{ items.0.number }}</bdi></b>
+  {% if reprint %}<b>چاپ مجدد · {{ items.0.number }}</b>{% elif sale %}<b>فروش <bdi class="mono">{{ sale.code }}</bdi> · برچسب <bdi class="mono">{{ items.0.number }}</bdi></b>
   <small>{{ sale.model }} · سریال <bdi class="mono">{{ sale.serial }}</bdi> · {{ sale.buyer_name }} · {{ sale.dealer_name }}</small>
   {% elif issue %}<b>برچسب تازه برای پرونده‌ی <bdi class="mono">{{ issue.code }}</bdi></b>
   {% else %}<b>دسته‌ی <bdi class="mono">{{ batch.code }}</bdi> · {{ items|length|fa_num }} برچسب</b>{% endif %}
-  <p>این صفحه فقط یک بار نمایش داده می‌شود. همین حالا چاپ کنید؛ پس از بستن، QR قابل بازیابی نیست.</p>
+  <p>از لیبل تخریب‌شونده استفاده کنید. فقط بعد از بررسی همهٔ برچسب‌ها چاپ را تأیید کنید. {% if not reprint %}در صورت خرابی تا ۳۰ دقیقه فقط یک بار امکان بازیابی از بخش برچسب‌ها دارید.{% endif %}</p>
+  <form method="post" action="/labels" hx-boost="false">{% csrf_token %}<input type="hidden" name="action" value="printed">
+  {% for i in items %}<input type="hidden" name="number" value="{{ i.number }}">{% endfor %}
+  <button type="submit">تأیید چاپ موفق{% if items|length > 1 %} همهٔ برچسب‌ها{% endif %}</button></form>
   <button type="button" onclick="window.print()">چاپ</button>
   <a href="{{ back|default:'/labels' }}">بازگشت</a>
 </div>
 <main class="sheet">
 {% for i in items %}<div class="pair">
   <div class="label">
-    <div class="label__head"><div><div class="label__brand">صدرا آکو</div><div class="label__sub">برچسب اصالت و فعال‌سازی</div></div></div>
+    <div class="label__head"><div><div class="label__brand">صدرا آکو</div><div class="label__sub">برچسب اصالت و فعال‌سازی</div></div><b style="font-size:3mm;letter-spacing:.15mm">{% if sample %}نمونه • غیرقابل فروش{% else %}SADRA AKO{% endif %}</b></div>
     <div class="label__body">
       <div class="label__text">
         <div class="label__cta">برای ثبت تحویل و فعال‌سازی دستگاه، این کد را اسکن کنید</div>
-        <div class="label__small">مشخصات کامل فقط پس از کد پیامکی خریدار نمایش داده می‌شود.</div>
-        <div class="label__small">بدون دوربین: <b class="mono">sadraako.com/verify</b></div>
+        <div class="label__small">کد پیامکی را فقط در سایت صدرا آکو وارد کنید.</div>
+        <div class="label__small">استعلام دستی <b class="mono">sadraako.ir/verify</b></div>
       </div>
       <div class="label__qr"><div class="qrbox">{{ i.qr_svg|safe }}</div><div class="label__no mono">{{ i.number }}</div></div>
     </div>
-    <div class="label__foot"><span>برچسب امنیتی؛ با کندن باطل می‌شود</span><strong>برچسب IMED را خراش ندهید</strong></div>
+    <div class="label__foot"><span>در صورت تخریب پلمب، با پشتیبانی تماس بگیرید</span><strong>برچسب IMED را خراش ندهید</strong></div>
   </div>
 </div>{% endfor %}
 </main>
