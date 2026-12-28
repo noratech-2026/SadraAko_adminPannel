@@ -23,6 +23,7 @@
 @import "./design/pages/messages.css";
 @import "./design/pages/journal.css";
 @import "./design/responsive.css";
+@import "./design/directory.css";
 
 @source "../../../templates";
 @source "../../../apps";

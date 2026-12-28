@@ -1,0 +1,31 @@
+.contacts-tools { display: flex; align-items: center; gap: 12px; margin-block-end: 16px; }
+.contacts-tools input { flex: 1; max-width: 480px; min-width: 0; min-height: 46px; font-size: 16px; }
+.contacts-tools output { white-space: nowrap; font-size: var(--fs-small); }
+.contacts-list { width: 100%; border-spacing: 0; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: var(--shadow-sm); }
+.contacts-list th, .contacts-list td { text-align: start; padding: 15px 20px; border-bottom: 1px solid #e5edf7; }
+.contacts-list th { background: #e4edff; color: #163369; font-size: var(--fs-small); }
+.contacts-list td:first-child { font-weight: 700; }
+.contacts-list tbody tr:hover { background: #f6f9ff; }
+.contacts-list bdi { letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.contact-call { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #093eae; font-weight: 700; }
+.contact-call svg { width: 18px; height: 18px; }
+.contacts-list tr[hidden] { display: none; }
+@media (max-width: 680px) {
+  .app-topbar .admin-date-display { display: none; }
+  .app-topbar .app-menu-btn, .app-sidebar .app-menu-btn { min-width: 44px; min-height: 44px; }
+  .app-sidebar .app-nav-link { min-height: 44px; }
+  .app-content { padding: 16px 12px 32px; }
+  .app-content :is(input, select, textarea) { font-size: 16px; }
+  .contacts-list, .contacts-list tbody { display: block; background: transparent; box-shadow: none; overflow: visible; }
+  .contacts-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .contacts-list tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 10px; padding: 14px; background: white; border-radius: 16px; margin-bottom: 10px; border: 1px solid #dce6f5; }
+  .contacts-list td { border: 0; padding: 0; overflow-wrap: anywhere; }
+  .contacts-list td:nth-child(2) { grid-column: 1; color: #50637d; font-size: .9rem; }
+  .contacts-list td:last-child { grid-column: 2; grid-row: 1 / 3; }
+  .contact-call { min-height: 46px; background: #eaf1ff; padding: 0 10px; border-radius: 12px; }
+  .contacts-tools { gap: 8px; margin-block-end: 12px; }
+}
+@media (max-width: 360px) {
+  .contacts-list td:last-child { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; }
+  .contact-call { width: 100%; }
+}

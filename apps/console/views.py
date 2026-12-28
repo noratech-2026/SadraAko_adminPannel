@@ -117,10 +117,28 @@ def _safe_next(request, default):
     return default
 
 
+def _resume_session(request, next_url):
+    if not request.session.get(client.SESSION_KEY):
+        return None
+    try:
+        client.get(request, "/me")
+    except client.NotAuthenticated:
+        return None
+    return redirect(next_url)
+
+
+def _finish_login(request, next_url):
+    # An absolute deadline keeps a background JWT refresh from extending the shift.
+    request.session.set_expiry(timezone.now() + timedelta(seconds=settings.SESSION_COOKIE_AGE))
+    return redirect(next_url)
+
+
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     """Step 1: phone only (+ «ارسال کد») for OTP, or phone + password as fallback."""
     next_url = _login_next(request)
+    if resumed := _resume_session(request, next_url):
+        return resumed
     method = request.GET.get("method") or request.POST.get("method") or "otp"
     if method not in ("otp", "password"):
         method = "otp"
@@ -135,7 +153,7 @@ def login_view(request):
         try:
             if method == "password":
                 client.login(request, context["phone"], request.POST.get("password", ""))
-                return redirect(next_url)
+                return _finish_login(request, next_url)
             data = client.request_login_code(request, context["phone"])
             request.session[OTP_PHONE_KEY] = context["phone"]
             request.session[OTP_NEXT_KEY] = next_url
@@ -154,6 +172,8 @@ def login_view(request):
 @require_http_methods(["GET", "POST"])
 def login_code_view(request):
     """Step 2: only the 6-digit code. The phone lives in the session, never in the URL."""
+    if resumed := _resume_session(request, "/dashboard"):
+        return resumed
     phone = request.session.get(OTP_PHONE_KEY)
     if not phone:
         return redirect("/login")
@@ -179,7 +199,7 @@ def login_code_view(request):
                 client.login_with_code(request, phone, request.POST.get("code", ""))
                 for key in (OTP_PHONE_KEY, OTP_NEXT_KEY, OTP_DEV_CODE_KEY, OTP_RESEND_KEY):
                     request.session.pop(key, None)
-                return redirect(next_url)
+                return _finish_login(request, next_url)
         except CoreError as error:
             context["error"] = (
                 "تعداد تلاش‌های ورود زیاد است؛ یک دقیقه دیگر دوباره امتحان کنید."
