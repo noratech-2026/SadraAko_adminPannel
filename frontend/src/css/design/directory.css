@@ -21,11 +21,38 @@
   .contacts-list tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 10px; padding: 14px; background: white; border-radius: 16px; margin-bottom: 10px; border: 1px solid #dce6f5; }
   .contacts-list td { border: 0; padding: 0; overflow-wrap: anywhere; }
   .contacts-list td:nth-child(2) { grid-column: 1; color: #50637d; font-size: .9rem; }
-  .contacts-list td:last-child { grid-column: 2; grid-row: 1 / 3; }
+  .contacts-list td:nth-child(3) { grid-column: 2; grid-row: 1 / 3; }
   .contact-call { min-height: 46px; background: #eaf1ff; padding: 0 10px; border-radius: 12px; }
   .contacts-tools { gap: 8px; margin-block-end: 12px; }
 }
 @media (max-width: 360px) {
-  .contacts-list td:last-child { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; }
+  .contacts-list td:nth-child(3) { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; }
   .contact-call { width: 100%; }
 }
+
+.sales-members { padding: 14px 18px; margin-bottom: 16px; }
+.sales-members summary { cursor: pointer; font-weight: 700; color: #103c88; }
+.member-add, .member-list, .member-list form, .assignment-form { display:flex; gap: 8px; align-items:center; }
+.member-add { max-width: 460px; margin-block: 16px 8px; }
+.member-add input { min-width: 0; flex: 1; }
+.member-list { flex-wrap: wrap; }
+.member-list form { background: #edf4ff; padding-inline-start: 12px; margin-top: 8px; border-radius: 20px; overflow-wrap:anywhere; }
+.member-list button { cursor:pointer; font-size: 22px; width:40px; height:40px; }
+.assignment-form { flex-wrap: wrap; }
+.assignment-form label { display: none; }
+.assignment-form select { min-width: 0; flex: 1; max-width: 220px; min-height: 44px; }
+.assignment-form output { font-size: .82rem; color: #214477; }
+.assignment-name { color: #31558a; }
+@media(max-width: 900px) {
+  .contacts-list td, .contacts-list th { padding-inline: 10px; }
+}
+@media(max-width: 680px) {
+  .contacts-list tbody tr td { padding: 0; }
+  .contacts-list .assignment { grid-column: 1 / -1; margin-top: 8px; border-top: 1px solid #e5edf7; }
+  .assignment-form { padding-top: 10px; }
+  .assignment-form label { display: inline; font-size: .86rem; }
+  .assignment-form select { max-width: none; }
+  .assignment-name { display: block; margin-top: 8px; font-size: .9rem; }
+  .assignment-name::before { content: 'اختصاص به  '; }
+}
+

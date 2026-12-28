@@ -32,3 +32,24 @@ def test_sales_directory(client, monkeypatch):
     assert response.content.count(b"data-check-phone") == 2
     assert b"hidden-note" not in response.content and b"hidden-device" not in response.content
     assert "no-store" in response["Cache-Control"]
+    assert b"assignment-form" not in response.content
+    rows[0].update(index=1, assignee="مریم")
+
+    def owner_get(request, path):
+        if path == "/me":
+            return staff(grants=grants)
+        return {"rows": rows[:1], "can_assign": True, "members": ["مریم", "سارا"]}
+
+    monkeypatch.setattr(core_client, "get", owner_get)
+    html = client.get("/sales-contacts").content.decode()
+    assert 'value="مریم" selected' in html and "/sales-contacts/1/assignment" in html
+    assert "/sales-contacts/members" in html
+
+    def send(request, method, path, json):
+        assert method == "POST" and path == "/crm/contacts/1/assignment"
+        assert json == {"previous": "مریم", "assignee": "سارا"}
+        return {"assignee": "سارا"}
+
+    monkeypatch.setattr(core_client, "call", send)
+    result = client.post("/sales-contacts/1/assignment", {"previous": "مریم", "assignee": "سارا"})
+    assert result.json() == {"assignee": "سارا"}

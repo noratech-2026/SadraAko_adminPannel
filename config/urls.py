@@ -4,6 +4,7 @@ from django.urls import path
 
 from apps.console import care_views as care
 from apps.console import club_views as club
+from apps.console import contact_views
 from apps.console import content_views as cv
 from apps.console import dealer_views as dv
 from apps.console import finance_views as fv
@@ -136,6 +137,8 @@ urlpatterns = [
     path("repairs/<int:pk>", rv.ticket),
     path("crm", v.crm),
     path("sales-contacts", v.sales_contacts),
+    path("sales-contacts/members", contact_views.members),
+    path("sales-contacts/<int:pk>/assignment", contact_views.assign_contact),
     path("crm/new", v.crm_new),
     path("crm/followups", v.crm_followups),
     path("crm/leads/<int:pk>", v.crm_lead),

@@ -3,13 +3,32 @@
 {% block title %}فهرست تماس فروش{% endblock %}
 {% block content %}
 <section hx-history="false" id="sales-directory">
+  {% if can_assign %}
+  <details class="sales-members card" {% if not members or request.GET.members %}open{% endif %}>
+    <summary>اعضای فروش ({{ members|length|fa_num }})</summary>
+    <form action="/sales-contacts/members" method="post" hx-boost="false" class="member-add">
+      {% csrf_token %}
+      <input class="input" type="text" name="name" required maxlength="80" placeholder="نام و نام خانوادگی" aria-label="نام عضو فروش">
+      <button class="btn btn-primary" type="submit" name="action" value="add">افزودن عضو</button>
+    </form>
+    <p class="t-caption">ثبت نام در این فهرست برای تقسیم تماس‌هاست و دسترسی به پنل ایجاد نمی‌کند.</p>
+    <div class="member-list">
+      {% for member in members %}
+        <form action="/sales-contacts/members" method="post" hx-boost="false">
+          {% csrf_token %}<input type="hidden" name="name" value="{{ member }}">
+          <span>{{ member }}</span><button type="submit" name="action" value="remove" aria-label="حذف {{ member }}">×</button>
+        </form>
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
   <div class="contacts-tools">
-    <input class="input" id="contact-query" type="search" aria-label="جست‌وجوی مخاطب" autocomplete="off" placeholder="نام، شهر یا شماره تماس">
+    <input class="input" id="contact-query" type="search" aria-label="جست‌وجوی مخاطب" autocomplete="off" placeholder="نام، شهر، تلفن یا مسئول">
     <output for="contact-query"><b id="contact-count">{{ rows|length|fa_num }}</b> مخاطب</output>
   </div>
   <table class="contacts-list">
     <caption class="sr-only">فهرست تماس فروش</caption>
-    <thead><tr><th scope="col">نام و نام خانوادگی</th><th scope="col">شهر یا استان</th><th scope="col">شماره تماس</th></tr></thead>
+    <thead><tr><th scope="col">نام و نام خانوادگی</th><th scope="col">شهر یا استان</th><th scope="col">شماره تماس</th><th scope="col">اختصاص به</th></tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
@@ -21,6 +40,20 @@
             {% icon "phone" %}<bdi dir="ltr">{{ r.phone }}</bdi>
           </a>
         {% else %}—{% endif %}</td>
+        <td class="assignment">
+          {% if can_assign and members %}
+          <form class="assignment-form" method="post" action="/sales-contacts/{{ r.index }}/assignment" hx-boost="false">
+            {% csrf_token %}
+            <input type="hidden" name="previous" value="{{ r.assignee }}">
+            <label for="owner-{{ r.index }}">اختصاص به</label>
+            <select class="select" name="assignee" id="owner-{{ r.index }}" aria-label="مسئول {{ r.first }} {{ r.last }}">
+              <option value="">بدون مسئول</option>
+              {% for member in members %}<option value="{{ member }}" {% if member == r.assignee %}selected{% endif %}>{{ member }}</option>{% endfor %}
+            </select>
+            <output aria-live="polite"></output>
+          </form>
+          {% else %}<span class="assignment-name">{{ r.assignee|default:"بدون مسئول" }}</span>{% endif %}
+        </td>
       </tr>
     {% endfor %}
     </tbody>

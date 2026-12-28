@@ -1762,9 +1762,7 @@ def sales_contacts(request):
     if "crm.contacts.view" not in request.staff["grants"]:
         return denied(request, "sales-contacts")
     data = client.get(request, "/crm/contacts")
-    response = page(
-        request, "console/sales_contacts.html", "sales-contacts", "فهرست تماس فروش", rows=data["rows"]
-    )
+    response = page(request, "console/sales_contacts.html", "sales-contacts", "فهرست تماس فروش", **data)
     response["Cache-Control"] = "private, no-store"
     return response
 
