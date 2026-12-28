@@ -14,10 +14,36 @@
   const normalize = s => s.replace(/[۰-۹٠-٩]/g, d => d.charCodeAt(0) & 15)
     .replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c-]/g, '');
   const rows = Array.from(root.querySelectorAll('tbody tr'));
-  function searchText(row) {
-    const owner = row.querySelector('select')?.value || row.querySelector('.assignment-name')?.textContent || 'بدون مسئول';
-    return normalize([...row.cells].slice(0, 3).map(td => td.textContent).join(' ') + owner);
+  const city = root.querySelector('#filter-city');
+  const province = root.querySelector('#filter-province');
+  const owner = root.querySelector('#filter-owner');
+  const unique = values => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'fa'));
+  function locations(select, options) {
+    const before = select.value;
+    select.length = 1;
+    for (const name of unique(options)) select.add(new Option(name || 'نامشخص', name || '?'));
+    select.value = before;
+    if (select.selectedIndex < 0) select.selectedIndex = 0;
   }
+  function cities() {
+    const available = rows.filter(row => !province.value || (row.dataset.province || '?') === province.value);
+    locations(city, available.map(row => row.dataset.city));
+  }
+  locations(province, rows.map(row => row.dataset.province));
+  cities();
+  for (const name of unique(rows.map(row => row.dataset.owner).filter(Boolean))) {
+    if (![...owner.options].some(opt => opt.value === 'member:' + name)) owner.add(new Option(name, 'member:' + name));
+  }
+  function searchText(row) {
+    return normalize([...row.cells].slice(0, 4).map(td => td.textContent).join(' ') + row.dataset.owner);
+  }
+  province.addEventListener('change', () => { cities(); filter(); });
+  for (const select of [city, owner]) select.addEventListener('change', filter);
+  root.querySelector('#clear-filters').addEventListener('click', () => {
+    query.value = city.value = province.value = owner.value = '';
+    cities();
+    filter();
+  });
   root.addEventListener('change', async event => {
     const select = event.target.closest('.assignment-form select');
     if (!select) return;
@@ -36,6 +62,7 @@
         return;
       }
       previous.value = select.value = result.assignee;
+      form.closest('tr').dataset.owner = result.assignee;
       output.textContent = 'ذخیره شد';
       filter();
     } catch {
@@ -49,7 +76,12 @@
     const term = normalize(query.value);
     let count = 0;
     for (const row of rows) {
-      row.hidden = !searchText(row).includes(term);
+      const data = row.dataset;
+      const assigned = data.owner ? 'member:' + data.owner : 'none';
+      row.hidden = Boolean((term && !searchText(row).includes(term)) ||
+        (owner.value && assigned !== owner.value) ||
+        (province.value && (data.province || '?') !== province.value) ||
+        (city.value && (data.city || '?') !== city.value));
       if (!row.hidden) count++;
     }
     root.querySelector('#contact-count').textContent = count.toLocaleString('fa-IR');

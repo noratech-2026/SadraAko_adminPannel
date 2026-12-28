@@ -23,17 +23,24 @@
   </details>
   {% endif %}
   <div class="contacts-tools">
-    <input class="input" id="contact-query" type="search" aria-label="جست‌وجوی مخاطب" autocomplete="off" placeholder="نام، شهر، تلفن یا مسئول">
+    <input class="input" id="contact-query" type="search" aria-label="جست‌وجوی مخاطب" autocomplete="off" placeholder="نام، تلفن یا محل">
     <output for="contact-query"><b id="contact-count">{{ rows|length|fa_num }}</b> مخاطب</output>
+  </div>
+  <div class="directory-filters">
+    <label>اختصاص به<select id="filter-owner" class="select"><option value="">همه</option><option value="none">بدون مسئول</option>{% for member in members %}<option value="member:{{ member }}">{{ member }}</option>{% endfor %}</select></label>
+    <label>استان<select id="filter-province" class="select"><option value="">همه استان‌ها</option></select></label>
+    <label>شهر<select id="filter-city" class="select"><option value="">همه شهرها</option></select></label>
+    <button class="btn btn-ghost" type="button" id="clear-filters">پاک کردن فیلترها</button>
   </div>
   <table class="contacts-list">
     <caption class="sr-only">فهرست تماس فروش</caption>
-    <thead><tr><th scope="col">نام و نام خانوادگی</th><th scope="col">شهر یا استان</th><th scope="col">شماره تماس</th><th scope="col">اختصاص به</th></tr></thead>
+    <thead><tr><th scope="col">نام و نام خانوادگی</th><th scope="col">شهر</th><th scope="col">استان</th><th scope="col">شماره تماس</th><th scope="col">اختصاص به</th></tr></thead>
     <tbody>
     {% for r in rows %}
-      <tr>
+      <tr data-city="{{ r.city }}" data-province="{{ r.province }}" data-owner="{{ r.assignee }}">
         <td>{{ r.title }} {{ r.first }} {{ r.last }}</td>
-        <td>{{ r.city|default:"—" }}</td>
+        <td class="dir-city">{{ r.city|default:"نامشخص" }}</td>
+        <td class="dir-province">{{ r.province|default:"نامشخص" }}</td>
         <td>{% if r.phone %}
           <a class="contact-call" href="tel:{{ r.phone }}" hx-boost="false" aria-label="تماس با {{ r.phone }}"
              {% if r.status != "خوانا" %}data-check-phone="{% if r.status == 'ناقص' %}این شماره ناقص است.{% else %}ممکن است بعضی رقم‌ها اشتباه خوانده شده باشند.{% endif %}"{% endif %}>
