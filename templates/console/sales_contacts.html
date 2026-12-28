@@ -15,7 +15,12 @@
       <tr>
         <td>{{ r.title }} {{ r.first }} {{ r.last }}</td>
         <td>{{ r.city|default:"—" }}</td>
-        <td>{% if r.status == "خوانا" %}<a class="contact-call" href="tel:{{ r.phone }}" hx-boost="false">{% icon "phone" %}<bdi dir="ltr">{{ r.phone }}</bdi></a>{% else %}<bdi dir="ltr">{{ r.phone|default:"—" }}</bdi>{% endif %}</td>
+        <td>{% if r.phone %}
+          <a class="contact-call" href="tel:{{ r.phone }}" hx-boost="false" aria-label="تماس با {{ r.phone }}"
+             {% if r.status != "خوانا" %}data-check-phone="{% if r.status == 'ناقص' %}این شماره ناقص است.{% else %}ممکن است بعضی رقم‌ها اشتباه خوانده شده باشند.{% endif %}"{% endif %}>
+            {% icon "phone" %}<bdi dir="ltr">{{ r.phone }}</bdi>
+          </a>
+        {% else %}—{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
