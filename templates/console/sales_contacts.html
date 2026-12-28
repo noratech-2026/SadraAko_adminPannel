@@ -1,0 +1,37 @@
+{% extends "console/shell.html" %}
+{% load static %}
+{% block title %}فهرست تماس فروش{% endblock %}
+{% block content %}
+<section hx-history="false" id="sales-directory">
+  <div class="filter-bar card card-pad-sm">
+    <label for="contact-query">جست‌وجو</label>
+    <input class="input" id="contact-query" type="search" autocomplete="off" placeholder="نام، شهر، تلفن یا دستگاه">
+    <select class="select" aria-label="وضعیت شماره" id="contact-status">
+      <option value="">همه شماره‌ها</option><option>خوانا</option><option>بازبینی</option>
+      <option>ناقص</option><option>درج نشده</option>
+    </select>
+    <span aria-live="polite"><b id="contact-count">{{ rows|length|fa_num }}</b> ردیف</span>
+  </div>
+  <p class="t-caption mt-4">پیش از تماس، شماره‌های مشخص‌شده برای بازبینی را با دست‌نوشته تطبیق دهید. ردیف‌های تکراری حفظ شده‌اند.</p>
+  <div class="table-wrap mt-4">
+    <table class="data-table appt-table">
+      <caption class="sr-only">فهرست تماس فروش</caption>
+      <thead><tr><th>نام و نام خانوادگی</th><th>شهر یا استان</th><th>تلفن</th><th>وضعیت شماره</th><th>دستگاه</th><th>تاریخ شمسی</th><th>نیاز به بررسی</th><th>عکس / سطر</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr data-status="{{ r.status }}">
+          <td><b>{{ r.title }} {{ r.first }} {{ r.last }}</b></td>
+          <td>{{ r.city|default:"—" }}</td>
+          <td dir="ltr">{% if r.status == "خوانا" %}<a href="tel:{{ r.phone }}">{{ r.phone }}</a>{% else %}{{ r.phone|default:"—" }}{% endif %}</td>
+          <td><span class="badge {% if r.status == 'خوانا' %}badge-success{% else %}badge-warning{% endif %}">{{ r.status }}</span> {{ r.repeat }}</td>
+          <td>{{ r.device }}</td><td dir="ltr">{{ r.date|default:"—" }}</td>
+          <td>{{ r.note|default:"—" }}</td><td>{{ r.photo|fa_num }} / {{ r.line|fa_num }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p id="contact-empty" hidden>موردی پیدا نشد.</p>
+</section>
+<script src="{% static 'js/sales-contacts.js' %}" defer></script>
+{% endblock %}

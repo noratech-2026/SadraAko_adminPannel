@@ -135,6 +135,7 @@ urlpatterns = [
     path("repairs/new", rv.new),
     path("repairs/<int:pk>", rv.ticket),
     path("crm", v.crm),
+    path("sales-contacts", v.sales_contacts),
     path("crm/new", v.crm_new),
     path("crm/followups", v.crm_followups),
     path("crm/leads/<int:pk>", v.crm_lead),

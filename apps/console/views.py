@@ -207,6 +207,8 @@ def home(request):
 def dashboard(request):
     staff = request.staff
     if "dashboard.view" not in staff["grants"]:
+        if "crm.contacts.view" in staff["grants"]:
+            return redirect("/sales-contacts")
         return denied(request, "dashboard")
     return page(request, "console/dashboard.html", "dashboard", "داشبورد", me=staff)
 
@@ -1732,6 +1734,19 @@ CRM_TABS = [
 def _crm_page(request, template, key, title, **context):
     tabs = [{"href": h, "icon": i, "label": label, "active": request.path == h} for h, i, label in CRM_TABS]
     return page(request, template, key, title, [{"label": "CRM", "href": "/crm"}], tabs=tabs, **context)
+
+
+@require_GET
+@core_view("sales-contacts")
+def sales_contacts(request):
+    if "crm.contacts.view" not in request.staff["grants"]:
+        return denied(request, "sales-contacts")
+    data = client.get(request, "/crm/contacts")
+    response = page(
+        request, "console/sales_contacts.html", "sales-contacts", "فهرست تماس فروش", rows=data["rows"]
+    )
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @require_GET
