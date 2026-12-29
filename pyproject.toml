@@ -19,7 +19,7 @@ dev = [
     "pytest-django>=4.11,<5",
     "ruff>=0.12,<1",
     "playwright==1.64.0",
-    "pillow>=12,<13",
+    "pillow>=13,<14",
 ]
 
 [tool.uv]
