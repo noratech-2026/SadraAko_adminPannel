@@ -1131,6 +1131,7 @@ def test_showroom_actions_send_the_right_bodies(signed_in, showroom_core):
         "/showroom/slots",
         {
             "action": "preview",
+            "agency": "demo",
             "first_day": "2026-10-20",
             "last_day": "2026-10-30",
             "weekdays": ["5", "6"],
@@ -1141,8 +1142,9 @@ def test_showroom_actions_send_the_right_bodies(signed_in, showroom_core):
         },
     )
     assert "۴۲ زمان جدید" in r.content.decode() and showroom_core[-1][2]["json"]["weekdays"] == [5, 6]
-    signed_in.post("/showroom/day", {"date": "2026-10-20", "capacity": "0"})
-    assert showroom_core[-1][2]["json"] == {"date": "2026-10-20", "capacity": 0}
+    assert showroom_core[-1][2]["json"]["agency"] == "demo"
+    signed_in.post("/showroom/day", {"date": "2026-10-20", "capacity": "0", "agency": "demo"})
+    assert showroom_core[-1][2]["json"] == {"date": "2026-10-20", "capacity": 0, "agency": "demo"}
     signed_in.post("/showroom/waitlist", {"variant_id": "3", "count": "2"})
     assert showroom_core[-1][1] == "/showroom/waitlist/offer"
 
@@ -1357,3 +1359,29 @@ def test_crm_actions_send_the_right_bodies(signed_in, crm_core):
     assert crm_core[-1][2]["json"]["due_at"] == "2026-10-20T11:00"
     r = signed_in.post("/crm/leads/7", {"action": "note", "body": "x", "back": "https://evil.example"})
     assert r["Location"] == "/crm/leads/7"
+
+
+def test_showroom_filter_by_agency(signed_in, showroom_core, monkeypatch):
+    branch = {"name": "شعبه نمونه", "slug": "demo", "city": "تهران"}
+    payload = SHOWROOM["/showroom/appointments"]
+    monkeypatch.setitem(payload, "agencies", [branch])
+    monkeypatch.setitem(payload["items"][0], "agency", branch)
+    html = signed_in.get("/showroom/appointments?agency=demo").content.decode()
+    assert 'value="demo" selected' in html and html.count("شعبه نمونه") >= 2
+    assert showroom_core[-1][2]["params"]["agency"] == "demo"
+
+
+def test_personal_showroom_alert(signed_in, showroom_core, monkeypatch):
+    alert = {
+        "id": 17,
+        "agency": "تهران",
+        "appointment": 5,
+        "device": "Example",
+        "code": "SA-A-TEST",
+        "starts_at": APPT["starts_at"],
+    }
+    monkeypatch.setitem(SHOWROOM["/showroom/dashboard"], "alerts", [alert])
+    html = signed_in.get("/showroom").content.decode()
+    assert "رزرو جدید" in html and "SA-A-TEST" in html and "/showroom/alerts/17/read" in html
+    assert signed_in.post("/showroom/alerts/17/read").status_code == 302
+    assert showroom_core[-1][:2] == ("POST", "/showroom/alerts/17/read")

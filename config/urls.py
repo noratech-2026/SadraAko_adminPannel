@@ -145,6 +145,7 @@ urlpatterns = [
     path("customers", v.customers),
     path("customers/<int:pk>", v.customer_detail),
     path("showroom", v.showroom),
+    path("showroom/alerts/<int:pk>/read", v.read_showroom_alert),
     path("showroom/week", v.showroom_week),
     path("showroom/slots", v.showroom_slots),
     path("showroom/day", v.showroom_day),

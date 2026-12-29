@@ -1556,15 +1556,24 @@ def showroom(request):
     )
 
 
+@require_POST
+@core_view("showroom")
+def read_showroom_alert(request, pk):
+    client.call(request, "POST", f"/showroom/alerts/{pk}/read", json={})
+    return redirect("/showroom")
+
+
 @require_GET
 @core_view("showroom")
 def showroom_week(request):
-    data = client.get(request, "/showroom/week", start=request.GET.get("start"))
+    agency = request.GET.get("agency", "")
+    data = client.get(request, "/showroom/week", start=request.GET.get("start"), agency=agency)
     return _showroom_page(
         request,
         "console/showroom_week.html",
         "تقویم هفته",
         data=data,
+        agency=agency,
         prev_week=_shift(data["start"], -7),
         next_week=_shift(data["start"], 7),
     )
@@ -1573,6 +1582,8 @@ def showroom_week(request):
 @require_http_methods(["GET", "POST"])
 @core_view("showroom")
 def showroom_slots(request):
+    agencies = client.get(request, "/showroom/week").get("agencies", [])
+    agency = request.POST.get("agency") if request.method == "POST" else request.GET.get("agency")
     values = {"weekdays": [5, 6, 0, 1, 2], "from_hour": 10, "to_hour": 19, "minutes": 60, "capacity": 2}
     preview = None
     if request.method == "POST":
@@ -1586,13 +1597,18 @@ def showroom_slots(request):
             "capacity": _int(request.POST.get("capacity"), 2),
             "dry_run": request.POST.get("action") == "preview",
         }
+        if agency:
+            body["agency"] = agency
+        else:
+            messages.error(request, "نمایندگی را انتخاب کنید.")
+            return redirect("/showroom/slots")
         values = body
         result = client.call(request, "POST", "/showroom/slots/generate", json=body)
         if body["dry_run"]:
             preview = result["created"]
         else:
             messages.success(request, f"{formatting.fa(result['created'])} زمان ساخته شد.")
-            return redirect("/showroom/week?start=" + body["first_day"])
+            return redirect("/showroom/week?start=" + body["first_day"] + "&agency=" + (agency or ""))
     if "first_day" not in values:
         from datetime import timedelta
 
@@ -1607,6 +1623,8 @@ def showroom_slots(request):
         "ساخت زمان‌ها",
         values=values,
         preview=preview,
+        agencies=agencies,
+        agency=agency,
         weekdays=WEEKDAYS_FA,
     )
 
@@ -1614,12 +1632,15 @@ def showroom_slots(request):
 @require_POST
 @core_view("showroom")
 def showroom_day(request):
+    if not request.POST.get("agency"):
+        messages.error(request, "ابتدا نمایندگی را انتخاب کنید.")
+        return redirect("/showroom/week")
     capacity = _int(request.POST.get("capacity"), 0)
     result = client.call(
         request,
         "POST",
         "/showroom/days/capacity",
-        json={"date": request.POST.get("date"), "capacity": capacity},
+        json={"date": request.POST.get("date"), "capacity": capacity, "agency": request.POST["agency"]},
     )
     if capacity == 0:
         note = (
@@ -1638,7 +1659,7 @@ def showroom_day(request):
 @require_GET
 @core_view("showroom")
 def showroom_appointments(request):
-    f = {k: request.GET.get(k, "").strip() for k in ("q", "status", "mine", "rep", "when")}
+    f = {k: request.GET.get(k, "").strip() for k in ("q", "status", "mine", "rep", "when", "agency")}
     f["when"] = f["when"] if f["when"] in ("upcoming", "past", "all") else "upcoming"
     data = client.get(request, "/showroom/appointments", page=request.GET.get("page"), **f)
     return _showroom_page(

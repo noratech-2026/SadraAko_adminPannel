@@ -1,6 +1,15 @@
 {% extends "console/shell.html" %}
 {% block title %}شوروم{% endblock %}
 {% block content %}{% include "console/partials/_showroom_tabs.html" %}
+{% for alert in data.alerts %}
+<form class="card card-pad row row-wrap row-between mt-4" method="post" action="/showroom/alerts/{{ alert.id }}/read">
+  {% csrf_token %}
+  <div>{% icon "bell" %} <b>رزرو جدید · {{ alert.agency }} · <bdi>{{ alert.device }}</bdi></b>
+    <p>{{ alert.starts_at|jdate }} ساعت {{ alert.starts_at|hm }} · <a href="/showroom/appointments/{{ alert.appointment }}">مشاهده {{ alert.code }}</a></p>
+  </div>
+  <button class="btn btn-secondary btn-sm">خواندم</button>
+</form>
+{% endfor %}
 <div class="sr-head mt-4"><div><h2 class="t-h3">{{ data.date|weekday }} {{ data.date|jdate }}</h2><p class="t-small t-muted">برنامه‌ی بازدیدهای شوروم به تفکیک کارشناس فروش.</p></div>
   <div class="sr-head__tools">
     <div class="segmented" role="group" aria-label="روز"><a class="segmented__btn" href="/showroom?date={{ prev_day }}" aria-label="روز قبل">{% icon "chevronRight" %}</a><a class="segmented__btn{% if data.date == today %} is-on{% endif %}" href="/showroom">امروز</a><a class="segmented__btn" href="/showroom?date={{ next_day }}" aria-label="روز بعد">{% icon "chevronLeft" %}</a></div>

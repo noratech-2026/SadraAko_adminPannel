@@ -2,7 +2,7 @@
 {% block title %}{{ a.code }}{% endblock %}
 {% block content %}{% include "console/partials/_showroom_tabs.html" %}
 <section class="card card-pad profile-head mt-4"><div class="row row-wrap row-between"><div><div class="row row-wrap" style="--row-gap:8px"><h2 class="t-h3">{{ a.customer.full_name }}</h2>{% include "console/partials/_appt_status.html" %}</div>
-  <p class="t-caption"><bdi class="ltr">{{ a.code }}</bdi> · {{ a.starts_at|weekday }} {{ a.starts_at|jdate }}، {{ a.starts_at|hm }} تا {{ a.ends_at|hm }} · کارشناس {{ a.rep.full_name }}{% if a.reschedules %} · {{ a.reschedules|fa_num }} بار جابه‌جا شده{% endif %}</p></div>
+  <p class="t-caption"><bdi class="ltr">{{ a.code }}</bdi> · {{ a.starts_at|weekday }} {{ a.starts_at|jdate }}، {{ a.starts_at|hm }} تا {{ a.ends_at|hm }} · نمایندگی {{ a.agency.name }} · کارشناس {{ a.rep.full_name }}{% if a.reschedules %} · {{ a.reschedules|fa_num }} بار جابه‌جا شده{% endif %}</p></div>
   <a class="btn btn-secondary btn-sm" href="tel:{{ a.customer.phone|phone }}" hx-boost="false">{% icon "phone" %}تماس <bdi class="ltr">{{ a.customer.phone|phone }}</bdi></a></div></section>
 <div class="device-grid mt-4">
   <section class="card"><div class="card__head"><h3>{% icon "device" %} بازدید</h3></div><div class="card__body stack"><dl class="summary-list">
