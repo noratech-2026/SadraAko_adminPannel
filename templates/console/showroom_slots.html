@@ -6,7 +6,7 @@
   <label class="field">نمایندگی
     <select class="select" name="agency" required>
       <option value="">شوروم را انتخاب کنید</option>
-      {% for a in agencies %}<option value="{{ a.slug }}" {% if a.slug == agency %}selected{% endif %}>{{ a.name }} · {{ a.city }}</option>{% endfor %}
+      {% for a in agencies %}<option value="{{ a.slug }}" {% if a.slug == agency %}selected{% endif %}>{{ a.name }}{% if a.city != a.name %} · {{ a.city }}{% endif %}</option>{% endfor %}
     </select>
   </label>
   <div class="form-grid"><div class="field"><label class="field__label" for="g1">از روز</label><input id="g1" name="first_day" type="date" class="input input-ltr" value="{{ values.first_day }}" required></div>

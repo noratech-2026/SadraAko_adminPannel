@@ -8,7 +8,7 @@
   <input type="hidden" name="start" value="{{ data.start }}">
   <select class="select" name="agency" aria-label="نمایندگی">
     <option value="">همه نمایندگی‌ها</option>
-    {% for a in data.agencies %}<option value="{{ a.slug }}" {% if agency == a.slug %}selected{% endif %}>{{ a.name }} · {{ a.city }}</option>{% endfor %}
+    {% for a in data.agencies %}<option value="{{ a.slug }}" {% if agency == a.slug %}selected{% endif %}>{{ a.name }}{% if a.city != a.name %} · {{ a.city }}{% endif %}</option>{% endfor %}
   </select>
   <button class="btn btn-secondary">نمایش تقویم</button>
 </form>
@@ -16,6 +16,7 @@
   <header class="week__head"><div><b>{{ d.date|weekday }}</b><span class="t-caption">{{ d.date|jdate }}</span></div>
     {% if data.can.slots and d.slots and agency %}<form method="post" action="/showroom/day">{% csrf_token %}<input type="hidden" name="agency" value="{{ agency }}"><input type="hidden" name="date" value="{{ d.date }}"><input type="hidden" name="capacity" value="{% if d.closed %}2{% else %}0{% endif %}"><button class="btn btn-ghost btn-xs" title="{% if d.closed %}باز کردن روز{% else %}بستن روز (تعطیلی){% endif %}">{% icon "power" %}{% if d.closed %}باز کن{% else %}ببند{% endif %}</button></form>{% endif %}</header>
   {% if d.slots %}<ol class="week__slots">{% for s in d.slots %}<li class="week__slot{% if s.capacity == 0 %} is-closed{% elif s.appointments|length >= s.capacity %} is-full{% elif s.appointments %} is-busy{% endif %}">
+    {% if not agency %}<div class="t-caption">{{ s.agency_name }}</div>{% endif %}
     <div class="week__slot-top"><b>{{ s.starts_at|hm }}</b><span class="t-caption">{% if s.capacity == 0 %}بسته{% else %}{{ s.appointments|length|fa_num }} از {{ s.capacity|fa_num }}{% endif %}</span></div>
     {% if s.capacity %}<span class="week__meter" style="--fill: {% widthratio s.appointments|length s.capacity 100 %}%" aria-hidden="true"></span>{% endif %}
     {% for a in s.appointments %}<a class="week__appt week__appt--{{ a.status }}" href="/showroom/appointments/{{ a.id }}" title="{{ a.customer }} — {{ a.device }} — {{ a.rep }}"><b>{{ a.customer }}</b><span><bdi class="ltr">{{ a.device }}</bdi></span></a>{% endfor %}</li>{% endfor %}</ol>

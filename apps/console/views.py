@@ -1750,7 +1750,11 @@ def showroom_waitlist(request):
 @core_view("showroom")
 def showroom_reps(request):
     if request.method == "POST":
+        if not request.POST.get("agency"):
+            messages.error(request, "نمایندگی کارشناس را انتخاب کنید.")
+            return redirect("/showroom/reps")
         body = {
+            "agency": request.POST["agency"],
             "user_id": _int(request.POST.get("user_id"), 0),
             "specialty": request.POST.get("specialty", ""),
             "is_active": request.POST.get("is_active") == "on",

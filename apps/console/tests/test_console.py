@@ -1385,3 +1385,12 @@ def test_personal_showroom_alert(signed_in, showroom_core, monkeypatch):
     assert "رزرو جدید" in html and "SA-A-TEST" in html and "/showroom/alerts/17/read" in html
     assert signed_in.post("/showroom/alerts/17/read").status_code == 302
     assert showroom_core[-1][:2] == ("POST", "/showroom/alerts/17/read")
+
+
+def test_rep_update_preserves_agency(signed_in, showroom_core):
+    response = signed_in.post("/showroom/reps", {"user_id": "1", "agency": "rasht", "is_active": "on"})
+    assert response.status_code == 302
+    assert showroom_core[-1][2]["json"]["agency"] == "rasht"
+    count = len(showroom_core)
+    signed_in.post("/showroom/reps", {"user_id": "1"})
+    assert len(showroom_core) == count
