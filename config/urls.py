@@ -29,6 +29,7 @@ urlpatterns = [
     path("logout", v.logout_view),
     path("", v.home),
     path("dashboard", v.dashboard),
+    path("site-stats", v.site_stats),
     path("profile", v.profile),
     path("users", v.users),
     path("users/new", v.user_new),

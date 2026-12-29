@@ -1,0 +1,37 @@
+{% extends "console/shell.html" %}
+{% load stats_admin %}
+{% block title %}آمار بازدید{% endblock %}
+{% block content %}<div class="row row-between row-wrap"><div><h2 class="t-h3">آمار بازدید سایت</h2><p class="t-small t-muted">از {{ data.from|jdate }} تا {{ data.to|jdate }}، در مقایسه با {{ days|fa_num }} روز پیش از آن</p></div>
+  <nav class="tabs" aria-label="بازه‌ی زمانی">{% for value, label in ranges %}<a class="tab" href="/site-stats?days={{ value }}" {% if value == days %}aria-selected="true"{% endif %}>{{ label }}</a>{% endfor %}</nav></div>
+{% if not data.has_data %}<div class="card mt-4"><div class="card__body"><p class="t-muted">هنوز بازدیدی در این بازه ثبت نشده است. شمارش از روزی شروع می‌شود که این بخش روی سایت فعال شده؛ عددها هر ده دقیقه به‌روز می‌شوند.</p></div></div>{% endif %}
+<div class="kpi-row mt-4">
+  <div class="kpi"><span class="kpi__label">{% icon "user" %}بازدیدکننده</span><span class="kpi__value">{{ data.totals.visitors|fa_num }}</span><span class="kpi__foot">{{ data.change.visitors|trend }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "trend" %}بازدید</span><span class="kpi__value">{{ data.totals.visits|fa_num }}</span><span class="kpi__foot">{{ data.change.visits|trend }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "eye" %}صفحه‌ی دیده‌شده</span><span class="kpi__value">{{ data.totals.views|fa_num }}</span><span class="kpi__foot">{{ data.totals.pages_per_visit|fa_num }} صفحه در هر بازدید</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "history" %}میانگین ماندن</span><span class="kpi__value stats-time">{{ data.totals.avg_seconds|duration }}</span><span class="kpi__foot">{{ data.change.avg_seconds|trend }}</span></div>
+  <div class="kpi"><span class="kpi__label">{% icon "arrowLeft" %}خروج بدون ادامه</span><span class="kpi__value">{{ data.totals.bounce_percent|fa_num }}٪</span><span class="kpi__foot">فقط یک صفحه دیده‌اند</span></div>
+</div>
+<section class="card mt-4"><div class="card__head"><h2>بازدید روزانه</h2></div><div class="card__body"><div class="chart chart--scroll">{% visits_chart data.series %}</div>
+  <div class="chart-legend"><span><i style="background:var(--chart-1)"></i>بازدیدکننده</span><span><i style="background:var(--chart-2)"></i>بازدید</span></div></div></section>
+<section class="card mt-4"><div class="card__head"><h2>میانگین زمان ماندن در هر روز (دقیقه)</h2></div><div class="card__body"><div class="chart chart--scroll">{% bars_chart data.series "avg_seconds" "میانگین ماندن" %}</div></div></section>
+<div class="stats-grid mt-4">
+  <section class="card"><div class="card__head"><h2>کلیک‌ها</h2></div><div class="card__body">
+    {% for e in data.events %}<div class="stats-event"><div class="row row-between"><b>{{ e.label }}</b><span class="stats-num">{{ e.clicks|fa_num }}</span></div>
+      {% if e.pages %}<ul class="stats-list">{% for p in e.pages %}<li><span class="stats-path" dir="ltr">{{ p.path|path_label }}</span><span>{{ p.clicks|fa_num }}</span></li>{% endfor %}</ul>{% else %}<p class="t-caption t-muted">هنوز کلیکی ثبت نشده است.</p>{% endif %}</div>{% endfor %}
+  </div></section>
+  <section class="card"><div class="card__head"><h2>نتیجه‌ی همین روزها</h2></div><div class="card__body">
+    <ul class="stats-list stats-list--big"><li><span>درخواست تماس و استعلام از سایت</span><span class="stats-num">{{ data.outcomes.leads|fa_num }}</span></li><li><span>نوبت بازدید شوروم</span><span class="stats-num">{{ data.outcomes.bookings|fa_num }}</span></li><li><span>درخواست تعمیر</span><span class="stats-num">{{ data.outcomes.repairs|fa_num }}</span></li></ul>
+  </div></section>
+  <section class="card"><div class="card__head"><h2>از کجا آمده‌اند</h2></div><div class="card__body">
+    {% for s in data.sources %}<div class="stats-bar"><div class="row row-between"><span>{{ s.label }}</span><span>{{ s.visits|fa_num }} <small class="t-muted">({{ s.percent|fa_num }}٪)</small></span></div><div class="progress progress-sm"><div class="progress__bar" style="width:{{ s.percent }}%"></div></div>
+      {% if s.names %}<p class="t-caption t-muted" dir="ltr">{% for n in s.names %}{{ n.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}</div>{% empty %}<p class="t-muted">داده‌ای نیست.</p>{% endfor %}
+  </div></section>
+  <section class="card"><div class="card__head"><h2>با چه دستگاهی</h2></div><div class="card__body">
+    {% for d in data.devices %}<div class="stats-bar"><div class="row row-between"><span>{{ d.label }}</span><span>{{ d.visits|fa_num }} <small class="t-muted">({{ d.percent|fa_num }}٪)</small></span></div><div class="progress progress-sm"><div class="progress__bar" style="width:{{ d.percent }}%"></div></div></div>{% empty %}<p class="t-muted">داده‌ای نیست.</p>{% endfor %}
+  </div></section>
+</div>
+<section class="card mt-4"><div class="card__head"><h2>پربازدیدترین صفحه‌ها</h2></div>
+  {% if data.pages %}<div class="table-wrap"><table class="data-table"><caption class="sr-only">پربازدیدترین صفحه‌ها</caption><thead><tr><th scope="col">صفحه</th><th scope="col">دفعات دیده‌شدن</th><th scope="col">بازدیدکننده</th><th scope="col">میانگین ماندن</th></tr></thead><tbody>
+    {% for p in data.pages %}<tr><td><span class="stats-path" dir="ltr">{{ p.value|path_label }}</span></td><td class="num">{{ p.views|fa_num }}</td><td class="num">{{ p.visitors|fa_num }}</td><td>{{ p.avg_seconds|duration }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="card__body"><p class="t-muted">داده‌ای نیست.</p></div>{% endif %}</section>
+<p class="t-caption t-muted mt-3">بازدید کارکنان و ربات‌ها شمرده نمی‌شود. نشانی اینترنتی و هیچ مشخصه‌ای از بازدیدکننده نگه داشته نمی‌شود.</p>{% endblock %}

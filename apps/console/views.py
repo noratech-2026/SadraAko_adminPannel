@@ -227,10 +227,42 @@ def home(request):
 def dashboard(request):
     staff = request.staff
     if "dashboard.view" not in staff["grants"]:
+        if STATS in staff["grants"]:  # the sales manager lands on the site numbers (026)
+            return redirect("/site-stats")
         if "crm.contacts.view" in staff["grants"]:
             return redirect("/sales-contacts")
         return denied(request, "dashboard")
-    return page(request, "console/dashboard.html", "dashboard", "داشبورد", me=staff)
+    stats = None
+    if STATS in staff["grants"]:
+        try:
+            stats = client.get(request, "/analytics/summary", days=7)
+        except CoreError:  # the dashboard must open even when the numbers can't be read
+            stats = None
+    return page(request, "console/dashboard.html", "dashboard", "داشبورد", me=staff, stats=stats)
+
+
+STATS = "analytics.site.view"
+STATS_RANGES = ((7, "۷ روز"), (30, "۳۰ روز"), (90, "۹۰ روز"))
+
+
+@require_GET
+@core_view("site-stats")
+def site_stats(request):
+    """«آمار بازدید» (core proposal 026): visits, time on site, sources and clicks, per day."""
+    if STATS not in request.staff["grants"]:
+        return denied(request, "site-stats")
+    days = request.GET.get("days", "")
+    days = int(days) if days in ("7", "30", "90") else 30
+    data = client.get(request, "/analytics/summary", days=days)
+    return page(
+        request,
+        "console/site_stats.html",
+        "site-stats",
+        "آمار بازدید",
+        data=data,
+        days=days,
+        ranges=STATS_RANGES,
+    )
 
 
 @require_GET

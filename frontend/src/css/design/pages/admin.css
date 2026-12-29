@@ -613,3 +613,23 @@ button.stage-steps__btn:hover { border-color: var(--sa-blue-200); color: var(--c
 .review-card__more summary::-webkit-details-marker { display: none; }
 .review-card__more[open] { flex-basis: 100%; }
 @media (max-width: 560px) { .spec-row { grid-template-columns: minmax(0, 1fr) auto; } .spec-row input:first-of-type { grid-column: 1 / -1; } }
+
+/* ---------- «آمار بازدید» (core 026) ---------- */
+.stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.stats-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--fs-small); }
+.stats-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: 4px; border-bottom: 1px dashed var(--color-border); }
+.stats-list li:last-child { border-bottom: 0; }
+.stats-list--big { font-size: var(--fs-body); margin-top: 0; }
+.stats-num { font-weight: var(--fw-extrabold); font-variant-numeric: tabular-nums; color: var(--color-primary-dark); }
+.stats-path { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.stats-event + .stats-event { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.stats-bar + .stats-bar { margin-top: var(--space-3); }
+.stats-bar .progress { margin-top: 6px; }
+.chart__day circle { opacity: 0; transition: opacity var(--duration-fast, 120ms); }
+.chart__day:hover circle { opacity: 1; }
+.chart__day:hover rect { fill: var(--color-primary); fill-opacity: 0.06; }
+.kpi__value.stats-time { font-size: 1.1rem; line-height: 2.1; }
+.chart--scroll { overflow-x: auto; }
+@media (max-width: 860px) { .stats-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .chart--scroll svg { min-width: 600px; } .kpi__value.stats-time { font-size: 1rem; } }
+.card__head h2:has(> .icon) { display: flex; align-items: center; gap: var(--space-2); }

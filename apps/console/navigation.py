@@ -3,7 +3,13 @@ server/services/permissions.js. An item is shown when the user holds ANY of its 
 convenience: every core API call is authorized again by the core."""
 
 NAV = [
-    ("", [("dashboard", "داشبورد", "dashboard", ["dashboard.view"])]),
+    (
+        "",
+        [
+            ("dashboard", "داشبورد", "dashboard", ["dashboard.view"]),
+            ("site-stats", "آمار بازدید", "trend", ["analytics.site.view"]),  # core 026
+        ],
+    ),
     (
         "فروش",
         [
@@ -100,6 +106,7 @@ NAV = [
 # Sections implemented in this BFF so far; the others show a "being prepared" state until their domain exists.
 READY = {
     "dashboard",
+    "site-stats",
     "users",
     "roles",
     "permissions",

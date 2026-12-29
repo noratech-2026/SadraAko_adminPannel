@@ -1,8 +1,11 @@
 {% extends "console/shell.html" %}
-{% load audit %}
+{% load audit stats_admin %}
 {% block title %}داشبورد{% endblock %}
 {% block content %}{% include "console/partials/_section_header.html" with title="سلام، "|add:me.full_name subtitle="فضای کاری شما بر اساس مجوزهای نقش‌هایتان ساخته می‌شود. ویجت‌های عملیاتی (تعمیرات، فروش، انبار، مالی) همراه با دامنه‌ی داده‌ی هر بخش اضافه می‌شوند." %}
   {% include "console/partials/_summary_tiles.html" with s=me.summary %}
+  {% if stats %}<section class="card mt-4"><div class="card__head"><h2>{% icon "trend" %} بازدید سایت در ۷ روز گذشته</h2><a class="link-btn t-small" href="/site-stats">آمار کامل{% icon "arrowLeft" %}</a></div><div class="card__body">
+    <div class="kpi-row kpi-row--compact"><div class="kpi"><span class="kpi__label">بازدیدکننده</span><span class="kpi__value">{{ stats.totals.visitors|fa_num }}</span><span class="kpi__foot">{{ stats.change.visitors|trend }}</span></div><div class="kpi"><span class="kpi__label">بازدید</span><span class="kpi__value">{{ stats.totals.visits|fa_num }}</span><span class="kpi__foot">{{ stats.change.visits|trend }}</span></div><div class="kpi"><span class="kpi__label">میانگین ماندن</span><span class="kpi__value stats-time">{{ stats.totals.avg_seconds|duration }}</span></div>{% for e in stats.events %}<div class="kpi"><span class="kpi__label">{{ e.label }}</span><span class="kpi__value">{{ e.clicks|fa_num }}</span></div>{% endfor %}</div>
+    <div class="chart chart--scroll mt-3">{% visits_chart stats.series %}</div></div></section>{% endif %}
   <div class="dash-grid">
     <section class="card"><div class="card__head"><h2>{% icon "layers" %} بخش‌های در دسترس شما</h2><a class="link-btn t-small" href="/profile">دسترسی من{% icon "arrowLeft" %}</a></div><div class="card__body">
       <div class="tag-list">{% for group in nav_groups %}{% for item in group.items %}<a class="badge {% if item.ready %}badge-primary{% endif %}" href="/{{ item.key }}">{% icon item.icon %}{{ item.label }}</a>{% endfor %}{% endfor %}</div>
