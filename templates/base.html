@@ -8,7 +8,9 @@
   {# Error statuses (400 form errors, 403 access denied, 404) are full server-rendered pages: swap them too. #}
   <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true}]}'>
   <title>{% block title %}پنل مدیریت{% endblock %} — صدرا آکو</title>
-  <link rel="icon" type="image/png" href="{% static 'assets/brand/logo-symbol-sm.png' %}">
+  <link rel="icon" type="image/png" sizes="96x96" href="{% static 'assets/brand/favicon-96.png' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/brand/favicon-32.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/brand/apple-touch-icon.png' %}">
   <link rel="preload" href="{% static 'fonts/peyda/Peyda-Regular.ttf' %}" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="{% static 'fonts/peyda/Peyda-Bold.ttf' %}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{% static 'dist/admin.css' %}">
