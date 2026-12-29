@@ -3,6 +3,12 @@
 {% block content %}{% include "console/partials/_showroom_tabs.html" %}
 <form class="card card-pad stack mt-4" method="post" action="/showroom/slots" style="max-width:760px">{% csrf_token %}
   <div><h2 class="t-h3">ساخت زمان‌های بازدید</h2><p class="t-small t-muted">زمان‌های تکراری ساخته نمی‌شوند؛ می‌توانید با خیال راحت دوباره اجرا کنید. تعطیلی = بستن روز در تقویم.</p></div>
+  <label class="field">نمایندگی
+    <select class="select" name="agency" required>
+      <option value="">شوروم را انتخاب کنید</option>
+      {% for a in agencies %}<option value="{{ a.slug }}" {% if a.slug == agency %}selected{% endif %}>{{ a.name }} · {{ a.city }}</option>{% endfor %}
+    </select>
+  </label>
   <div class="form-grid"><div class="field"><label class="field__label" for="g1">از روز</label><input id="g1" name="first_day" type="date" class="input input-ltr" value="{{ values.first_day }}" required></div>
     <div class="field"><label class="field__label" for="g2">تا روز (حداکثر ۹۲ روز)</label><input id="g2" name="last_day" type="date" class="input input-ltr" value="{{ values.last_day }}" required></div></div>
   <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="field__label">روزهای کاری</legend><div class="row row-wrap">{% for n, label in weekdays %}<label class="check"><input type="checkbox" name="weekdays" value="{{ n }}" {% if n in values.weekdays %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></fieldset>
